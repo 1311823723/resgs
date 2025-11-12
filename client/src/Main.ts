@@ -165,8 +165,8 @@ export class Main extends Laya.Script {
     public audios: string[] = [];
 
     playAudio(url: string, complete?: Laya.Handler) {
-        Laya.SoundManager.setSoundVolume(this.settings.audioVolume, url);
         Laya.SoundManager.playSound(url, 1, complete);
+        Laya.SoundManager.setSoundVolume(this.settings.audioVolume, url);
     }
 
     public currentBgm: string;
@@ -178,8 +178,8 @@ export class Main extends Laya.Script {
         }
         if (url) {
             this.currentBgm = url;
-            Laya.SoundManager.setSoundVolume(this.settings.bgmVolume, url);
             Laya.SoundManager.playSound(url, loop, complete);
+            Laya.SoundManager.setSoundVolume(this.settings.bgmVolume, url);
         }
     }
 }
