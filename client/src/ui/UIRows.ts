@@ -2,6 +2,8 @@ const { regClass } = Laya;
 import { GameCard } from '../core/card/card';
 import { CustomString } from '../core/custom/custom.type';
 import { General } from '../core/general/general';
+import { EntityTypeEnum } from '../enums';
+import { S } from '../singleton';
 import { UICard } from './UICard';
 import { UIRowItems } from './UIRowItems';
 import { UIRowsBase } from './UIRows.generated';
@@ -9,6 +11,30 @@ import { UIWindow } from './UIWindow';
 
 @regClass()
 export class UIRows extends UIRowsBase {
+    private static prefab: Laya.HierarchyResource;
+
+    public static create(
+        data: {
+            title: CustomString;
+            cards: any[];
+        }[],
+        window: UIWindow
+    ) {
+        if (!this.prefab) {
+            this.prefab = Laya.loader.getRes(
+                'resources/window/templete/rows.lh'
+            );
+        }
+        const node = S.ui.getObjectFromPool(EntityTypeEnum.WindowRows, () => {
+            return this.prefab.create() as UIRows;
+        }) as UIRows;
+        node.pos(0, 0);
+        node.window = window;
+        window.contentNode = node;
+        node.init(data);
+        return node;
+    }
+
     public window: UIWindow;
     public rows: UIRowItems[] = [];
     public items: Map<any, UICard> = new Map();
@@ -62,8 +88,8 @@ export class UIRows extends UIRowsBase {
                 this.window.room.card.cards.push(ui);
             });
         });
-        this.frameOnce(1, this, () => {
-            this.window.setContent(this);
+        this.frameOnce(2, this, () => {
+            this.window?.setContent(this);
         });
     }
 
@@ -81,5 +107,7 @@ export class UIRows extends UIRowsBase {
         });
         this.items.clear();
         this.rows.forEach((v) => (v.visible = false));
+        this.window = undefined;
+        S.ui.retObjectFromPool(EntityTypeEnum.WindowRows, this);
     }
 }

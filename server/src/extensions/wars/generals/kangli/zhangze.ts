@@ -319,7 +319,12 @@ qingke.addEffect(
                             option: room.createChooseOptions({
                                 step: 1,
                                 count: 1,
-                                selectable: ['qingke.drop', 'qingke.draw'],
+                                selectable: [
+                                    (target.hasCanDropCards('he', target, 1)
+                                        ? ''
+                                        : '!') + 'qingke.drop',
+                                    'qingke.draw',
+                                ],
                             }),
                         },
                         options: {

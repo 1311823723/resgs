@@ -50,7 +50,6 @@ export class UILobbyItem extends UILobbyItemBase {
         this.btn_joinroom.on(Laya.Event.CLICK, this, this.onJoinClick);
         this.btn_standroom.on(Laya.Event.CLICK, this, this.onStandClick);
         this.btn_options.on(Laya.Event.CLICK, this, this.onInfoClick);
-        this.btn_confirm.on(Laya.Event.CLICK, this, this.onConfirmClick);
     }
 
     onInfoClick() {
@@ -59,8 +58,22 @@ export class UILobbyItem extends UILobbyItemBase {
 
     onJoinClick() {
         if (this.hasPassWord) {
-            this.showType = 1;
-            this.inputpassword.visible = true;
+            S.ui.onPasswordClick(() => {
+                S.client
+                    .joinRoom(this.room.roomId, {
+                        username: S.client.username,
+                        create: false,
+                        password: S.ui.owner.inputpassword.text,
+                        spectate: false,
+                        token: S.client.token,
+                    })
+                    .then((room) => {
+                        if (room) {
+                            S.ui.openScene(ScenesEnum.Room, [room]);
+                            S.ui.closeScene(ScenesEnum.Lobby);
+                        }
+                    });
+            }, this);
         } else {
             S.client
                 .joinRoom(this.room.roomId, {
@@ -80,8 +93,22 @@ export class UILobbyItem extends UILobbyItemBase {
 
     async onStandClick() {
         if (this.hasPassWord) {
-            this.showType = 2;
-            this.inputpassword.visible = true;
+            S.ui.onPasswordClick(() => {
+                S.client
+                    .joinRoom(this.room.roomId, {
+                        username: S.client.username,
+                        create: false,
+                        password: S.ui.owner.inputpassword.text,
+                        spectate: true,
+                        token: S.client.token,
+                    })
+                    .then((room) => {
+                        if (room) {
+                            S.ui.openScene(ScenesEnum.Room, [room]);
+                            S.ui.closeScene(ScenesEnum.Lobby);
+                        }
+                    });
+            }, this);
         } else {
             S.client
                 .joinRoom(this.room.roomId, {
@@ -97,41 +124,5 @@ export class UILobbyItem extends UILobbyItemBase {
                     }
                 });
         }
-    }
-
-    async onConfirmClick() {
-        if (this.showType === 1) {
-            S.client
-                .joinRoom(this.room.roomId, {
-                    username: S.client.username,
-                    create: false,
-                    password: this.inputpassword.text,
-                    spectate: false,
-                    token: S.client.token,
-                })
-                .then((room) => {
-                    if (room) {
-                        S.ui.openScene(ScenesEnum.Room, [room]);
-                        S.ui.closeScene(ScenesEnum.Lobby);
-                    }
-                });
-        } else if (this.showType === 2) {
-            S.client
-                .joinRoom(this.room.roomId, {
-                    username: S.client.username,
-                    create: false,
-                    password: this.inputpassword.text,
-                    spectate: true,
-                    token: S.client.token,
-                })
-                .then((room) => {
-                    if (room) {
-                        S.ui.openScene(ScenesEnum.Room, [room]);
-                        S.ui.closeScene(ScenesEnum.Lobby);
-                    }
-                });
-        }
-        this.showType = 0;
-        this.inputpassword.visible = false;
     }
 }

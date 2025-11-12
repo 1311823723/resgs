@@ -2,6 +2,12 @@
   "_$ver": 1,
   "_$id": "0eb8lj6f",
   "_$runtime": "res://e02f1660-f87f-4793-94d0-d2d6467c53c9",
+  "_$preloads": [
+    "res://ddac4fe2-392b-4a31-a79e-df0cb4a717cc"
+  ],
+  "_$preloadTypes": {
+    "0": "Spine"
+  },
   "_$type": "Sprite",
   "name": "shitaishici_skill",
   "x": 960,
@@ -16,7 +22,7 @@
       "layer": 0,
       "useFastRender": false,
       "source": "res://ddac4fe2-392b-4a31-a79e-df0cb4a717cc",
-      "animationName": "play2",
+      "animationName": "play5",
       "preview": true,
       "physicsUpdate": 2,
       "externalSkins": []

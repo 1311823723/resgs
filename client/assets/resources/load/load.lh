@@ -15,7 +15,6 @@
       "name": "bg",
       "width": 1920,
       "height": 1080,
-      "visible": false,
       "src": "",
       "autoSize": false
     },
@@ -31,6 +30,7 @@
       "anchorY": 1,
       "scaleX": 1.3,
       "scaleY": 1.3,
+      "visible": false,
       "_$comp": [
         {
           "_$type": "Spine2DRenderNode",
@@ -53,6 +53,7 @@
       "height": 1404,
       "anchorX": 1,
       "anchorY": 1,
+      "visible": false,
       "_$comp": [
         {
           "_$type": "Spine2DRenderNode",

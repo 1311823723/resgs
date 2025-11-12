@@ -6,9 +6,13 @@ import {
     GameCardId,
     VirtualCardData,
 } from '../card/card.types';
+import { ContextJsonData } from '../choose/choose.json';
+import { GameRequest, RequestOptionData } from '../choose/choose.types';
 import { CustomString, MarkOptions, MarkValue } from '../custom/custom.type';
 import { EventData } from '../event/data';
-import { GeneralId } from '../general/general.type';
+import { Gender, GeneralId } from '../general/general.type';
+import { Message } from '../message/message';
+import { GamePlayer } from '../player/player';
 import { Phase } from '../player/player.types';
 import { SkillId, SkillOptions } from '../skill/skill.types';
 import { RoomOption } from '../types';
@@ -61,6 +65,20 @@ export type WindowOptions = {
     prompt?: CustomString;
 };
 
+export type Window1V1Datas = {
+    type: '1v1';
+    selectable: GeneralId[];
+    xianshou: GeneralId[];
+    houshou: GeneralId[];
+};
+
+export type Window3V3Datas = {
+    type: '3v3';
+    selectable: GeneralId[];
+    xianshou: GeneralId[];
+    houshou: GeneralId[];
+};
+
 /** 普通排列窗口 */
 export type WindowDatas = {
     type: 'datas';
@@ -102,11 +120,13 @@ export interface ChatMessage {
 
 export interface RoomReconnectData {
     roomId: string;
+    msgId: number;
+    startMessage: Message;
     options: RoomOption;
-    selfId: string;
     turnCount: number;
     circleCount: number;
     shuffleCount: number;
+    roleList: string;
     players: {
         playerId: string;
         controlId: string;
@@ -114,10 +134,14 @@ export interface RoomReconnectData {
         skipWuxie: boolean;
         seat: number;
         phase: Phase;
+        role: string;
+        rolePut: CardPut;
         kingdom: string;
+        _gender: Gender;
         chained: boolean;
         skip: boolean;
         death: boolean;
+        rest: number;
         inturn: boolean;
         inplayphase: boolean;
         inresponse: boolean;
@@ -167,6 +191,7 @@ export interface RoomReconnectData {
         _mark: {
             [key: string]: { value: MarkValue; options: MarkOptions };
         };
+        _invalids: string[];
     }[];
     effects: {
         id: number;
@@ -176,8 +201,36 @@ export interface RoomReconnectData {
         _mark: {
             [key: string]: { value: MarkValue; options: MarkOptions };
         };
+        _invalids: string[];
     }[];
     _mark: {
         [key: string]: { value: MarkValue; options: MarkOptions };
     };
 }
+
+export type UseCardContext = {
+    //使用牌用到的数据
+    from: GamePlayer;
+    req?: GameRequest;
+    can_use_cards: {
+        name: string;
+        method?: number;
+    }[];
+    skip_card?: VirtualCardData;
+    skip_target?: boolean;
+    options: RequestOptionData;
+    card_selector: {
+        selectorId: string;
+        context: ContextJsonData;
+    };
+    target_selector: {
+        selectorId: string;
+        context: ContextJsonData;
+    };
+    can_use_skills: {
+        selectorId: string;
+        context: ContextJsonData;
+    }[];
+    isPlayPhase: boolean;
+    reason: string;
+};

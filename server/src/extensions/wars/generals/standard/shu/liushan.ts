@@ -73,7 +73,7 @@ export const fangquan_delay = sgs.TriggerEffect({
                     options: {
                         canCancle: true,
                         showMainButtons: true,
-                        prompt: `放权，你可以选择一名其他角色，令他获得一个额外回合`,
+                        prompt: `放权，你可以弃置一张手牌并选择一名其他角色，令他获得一个额外回合`,
                         thinkPrompt: '放权',
                     },
                 };

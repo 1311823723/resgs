@@ -83,7 +83,7 @@ export const jiedaosharen = sgs.CardUse({
         if (cantResponse.includes(current.target)) {
             cards.length = 0;
         }
-        const use = await room.needUseCard({
+        let use = await room.needUseCard({
             from: current.target,
             cards,
             targetSelector: {
@@ -109,6 +109,34 @@ export const jiedaosharen = sgs.CardUse({
                 thinkPrompt: 'jiedaosharen',
             },
         });
+        if (data.data.yuanliang_effect) {
+            use = await room.needUseCard({
+                from: current.target,
+                cards,
+                targetSelector: {
+                    selectorId: s.getSelectorName('target'),
+                    context: {
+                        targets: current.subTargets,
+                    },
+                },
+                source: data,
+                reason: this.name,
+                reqOptions: {
+                    canCancle: true,
+                    prompt: {
+                        text: 'jiedaosharen_response',
+                        values: [
+                            {
+                                type: 'player',
+                                value: current.subTargets.at(0)?.playerId,
+                            },
+                            { type: 'player', value: from.playerId },
+                        ],
+                    },
+                    thinkPrompt: 'jiedaosharen',
+                },
+            });
+        }
         const wuqi = current.target.getEquip(EquipSubType.Weapon);
         if (!use && wuqi) {
             await room.giveCards({

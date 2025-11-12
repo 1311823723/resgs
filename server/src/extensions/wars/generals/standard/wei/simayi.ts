@@ -125,6 +125,7 @@ guicai.addEffect(
                             canCancle: true,
                             showMainButtons: true,
                             prompt: `鬼才：你可以打出一张牌代替判定牌`,
+                            thinkPrompt: this.name,
                         },
                     };
                 },

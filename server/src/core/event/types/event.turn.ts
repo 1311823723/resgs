@@ -1,3 +1,4 @@
+import { General } from '../../general/general';
 import { GamePlayer } from '../../player/player';
 import { Phase } from '../../player/player.types';
 import { SkillTag } from '../../skill/skill.types';
@@ -28,6 +29,8 @@ export class TurnEvent extends EventProcess {
     isCircleStart: boolean = false;
     /** 是否为一轮结束 */
     isCircleEnd: boolean = false;
+    /** 登场的武将 */
+    stage_generals: General[] = [];
 
     protected async init(): Promise<void> {
         this.eventTriggers = [
@@ -85,11 +88,14 @@ export class TurnEvent extends EventProcess {
                         v.isOpen()
                 )
             ) {
-                this.room.broadcast({
-                    type: 'MsgPlayFaceAni',
-                    player: this.player.playerId,
-                    ani: 'array',
-                    data: { type: 'quene' },
+                const players = this.room.getQueue(this.player);
+                players.forEach((v) => {
+                    this.room.broadcast({
+                        type: 'MsgPlayFaceAni',
+                        player: v.playerId,
+                        ani: 'array',
+                        data: { type: 'queue' },
+                    });
                 });
             }
             if (
@@ -100,11 +106,20 @@ export class TurnEvent extends EventProcess {
                         v.isOpen()
                 )
             ) {
-                this.room.broadcast({
-                    type: 'MsgPlayFaceAni',
-                    player: this.player.playerId,
-                    ani: 'array',
-                    data: { type: 'siege' },
+                const sieges = this.room.getSiege(this.player);
+                const players: GamePlayer[] = [this.player];
+                sieges.forEach((v) => {
+                    if (v.from.includes(this.player)) {
+                        players.push(...v.from);
+                    }
+                });
+                new Set(players).forEach((v) => {
+                    this.room.broadcast({
+                        type: 'MsgPlayFaceAni',
+                        player: v.playerId,
+                        ani: 'array',
+                        data: { type: 'siege' },
+                    });
                 });
             }
         }
@@ -124,6 +139,10 @@ export class TurnEvent extends EventProcess {
 
     public async processCompleted(): Promise<void> {
         await super.processCompleted();
+        if (this.room.mode.name === '3v3') {
+            this.player.setMark('3v3.action', true, { visible: true });
+            this.player.head.setMark('3v3.action', true);
+        }
         this.room.sendLog({
             text: '#TurnEnd',
             values: [{ type: 'player', value: this.player.playerId }],
@@ -274,6 +293,9 @@ export class PhaseEvent extends EventProcess {
         }
     }
 
+    protected async [`${EventTriggers.PlayPhaseStarted}_After`]() {
+        this.executor.setMark('__sha_times', 0);
+    }
     protected async [`${EventTriggers.PlayPhaseEnd}_After`]() {
         this.executor.setMark('__sha_times', 0);
     }

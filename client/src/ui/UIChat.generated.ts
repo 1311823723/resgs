@@ -9,6 +9,7 @@ export class UIChatBase extends Laya.GWidget {
     public btn_send!: Laya.GButton;
     public btn_face!: Laya.GButton;
     public btn_random!: Laya.GButton;
+    public btn_clear!: Laya.GButton;
     public btn_show!: Laya.GButton;
     public btn_hide!: Laya.GButton;
     public box!: Laya.GWidget;

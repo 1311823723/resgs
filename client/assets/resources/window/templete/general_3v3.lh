@@ -1,0 +1,562 @@
+{
+  "_$ver": 1,
+  "_$id": "g0okz4x4",
+  "_$runtime": "res://c063a94a-5581-4f84-843c-492dfaf34f81",
+  "_$type": "GBox",
+  "name": "general_3v3",
+  "width": 1155,
+  "height": 677,
+  "layout": {
+    "type": 1,
+    "rowGap": 20,
+    "stretchX": 2,
+    "stretchY": 2
+  },
+  "_$child": [
+    {
+      "_$id": "jz80i731",
+      "_$var": true,
+      "_$type": "GBox",
+      "name": "generals_other",
+      "width": 1155,
+      "height": 195,
+      "layout": {
+        "type": 3,
+        "columns": 8,
+        "rowGap": 5,
+        "columnGap": 5,
+        "stretchX": 2,
+        "stretchY": 2
+      },
+      "_$child": [
+        {
+          "_$id": "k395rb24",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals2",
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "babjq5je",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "iu6phw2x",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals2_1",
+          "x": 145,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "w6y5wulu",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "syqqjviz",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals2_2",
+          "x": 290,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "ehz2j741",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "n5tkfgr4",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals2_3",
+          "x": 435,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "90v55jr0",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "kohc4irl",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals2_4",
+          "x": 580,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "oy4cnbet",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "k0wc0ujs",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals2_5",
+          "x": 725,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "qel1c0xv",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "p3w890ya",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals2_6",
+          "x": 870,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "t638lknm",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "vsbfd1vm",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals2_7",
+          "x": 1015,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "9ktlklh5",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_$id": "br2ufrjz",
+      "_$type": "GImage",
+      "name": "line_1",
+      "y": 215,
+      "width": 1155,
+      "height": 6,
+      "skewX": 180,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "g0okz4x4"
+          },
+          "data": [
+            1,
+            0
+          ]
+        }
+      ],
+      "src": "res://fbc7c04c-db40-43c4-a03e-c41faa8287f9",
+      "autoSize": false
+    },
+    {
+      "_$id": "vpd6wkig",
+      "_$var": true,
+      "_$type": "GBox",
+      "name": "generals",
+      "y": 241,
+      "width": 140,
+      "height": 195,
+      "layout": {
+        "type": 3,
+        "columns": 8,
+        "rowGap": 5,
+        "columnGap": 5,
+        "stretchX": 2,
+        "stretchY": 2
+      }
+    },
+    {
+      "_$id": "3tay6646",
+      "_$type": "GImage",
+      "name": "line",
+      "y": 456,
+      "width": 1155,
+      "height": 6,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "g0okz4x4"
+          },
+          "data": [
+            1,
+            0
+          ]
+        }
+      ],
+      "src": "res://fbc7c04c-db40-43c4-a03e-c41faa8287f9",
+      "autoSize": false
+    },
+    {
+      "_$id": "76xseia5",
+      "_$var": true,
+      "_$type": "GBox",
+      "name": "generals_self",
+      "y": 482,
+      "width": 1155,
+      "height": 195,
+      "layout": {
+        "type": 3,
+        "columns": 8,
+        "rowGap": 5,
+        "columnGap": 5,
+        "stretchX": 2,
+        "stretchY": 2
+      },
+      "_$child": [
+        {
+          "_$id": "36wnp0ox",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals1",
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "8xn18qob",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "abf5zv7j",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals1_1",
+          "x": 145,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "ivlompsl",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "kae7a9b5",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals1_2",
+          "x": 290,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "hc5o0u7w",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "gh3cayon",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals1_3",
+          "x": 435,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "29bdzeev",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "d4d7ln76",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals1_4",
+          "x": 580,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "emj9k7at",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "zwtd7xcc",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals1_5",
+          "x": 725,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "o0v10r62",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "yoisl4jm",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals1_6",
+          "x": 870,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "xb0wrbfc",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        },
+        {
+          "_$id": "3vnucnlh",
+          "_$var": true,
+          "_$type": "GImage",
+          "name": "generals1_7",
+          "x": 1015,
+          "width": 140,
+          "height": 195,
+          "src": "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+          "autoSize": false,
+          "_$child": [
+            {
+              "_$id": "t0b515n9",
+              "_$type": "GTextField",
+              "name": "headLabel",
+              "x": 8,
+              "y": 82,
+              "width": 124,
+              "height": 35,
+              "text": "等待选择",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 30,
+              "color": "#FFFFFF",
+              "align": "center",
+              "valign": "middle"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

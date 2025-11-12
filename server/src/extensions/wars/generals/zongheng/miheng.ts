@@ -41,15 +41,22 @@ kuangcai.addEffect(
         trigger: EventTriggers.DropPhaseStarted,
         can_trigger(room, player, data: PhaseEvent) {
             if (this.isOwner(player) && data.isOwner(player)) {
-                const use = room.getLastOneHistory(
-                    sgs.DataType.UseCardEvent,
-                    (v) => v.from === player,
-                    room.currentTurn
-                );
-                if (use) {
+                if (
+                    room.hasHistorys(
+                        sgs.DataType.UseCardEvent,
+                        (v) => v.from === player,
+                        room.currentTurn
+                    ) ||
+                    room.hasHistorys(
+                        sgs.DataType.UseCardToCardEvent,
+                        (v) => v.from === player,
+                        room.currentTurn
+                    )
+                ) {
                     return !room.hasHistorys(
                         sgs.DataType.DamageEvent,
-                        (v) => v.from === player
+                        (v) => v.from === player,
+                        room.currentTurn
                     );
                 } else {
                     return true;
@@ -58,13 +65,19 @@ kuangcai.addEffect(
         },
         async cost(room, data, context) {
             const { from } = context;
-            const use = room.getLastOneHistory(
-                sgs.DataType.UseCardEvent,
-                (v) => v.from === from,
-                room.currentTurn
-            );
             const mark = from.getMark(this.name, 0);
-            if (use) {
+            if (
+                room.hasHistorys(
+                    sgs.DataType.UseCardEvent,
+                    (v) => v.from === from,
+                    room.currentTurn
+                ) ||
+                room.hasHistorys(
+                    sgs.DataType.UseCardToCardEvent,
+                    (v) => v.from === from,
+                    room.currentTurn
+                )
+            ) {
                 from.setMark(this.name, mark - 1, {
                     visible: true,
                     source: this.name,

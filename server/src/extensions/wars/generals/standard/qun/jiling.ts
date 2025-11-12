@@ -55,16 +55,12 @@ shuangren.addEffect(
                     };
                 },
                 target_limit: () => {
-                    const from = context.from;
-                    const kingdom = context.kindom;
+                    const target = room.getPlayer(context.target);
                     return {
                         selectors: {
                             target: room.createChoosePlayer({
                                 filter(item, selected) {
-                                    return room.sameAsKingdom(
-                                        { kingdom },
-                                        item
-                                    );
+                                    return room.sameAsKingdom(item, target);
                                 },
                                 excluesCardDistanceLimit: true,
                             }),
@@ -103,13 +99,13 @@ shuangren.addEffect(
                         selectorId: this.getSelectorName('target_limit'),
                         context: {
                             from,
-                            kindom: target.kingdom,
+                            target: target.playerId,
                         },
                     },
                     reqOptions: {
                         canCancle: false,
                         showMainButtons: true,
-                        prompt: `@${this.name}`,
+                        prompt: `@shuangren`,
                         thinkPrompt: this.name,
                     },
                     source: data,
@@ -127,7 +123,7 @@ jiling.addSkill(shuangren);
 
 sgs.loadTranslation({
     ['shuangren_pindian']: '双刃：请选择一张牌拼点',
-    [`@${shuangren.name}`]: '双刃：请选择一名角色，视为对他使用【杀】',
+    [`@shuangren`]: '双刃：请选择一名角色，视为对他使用【杀】',
     [`shuangren.delay`]: '双刃',
 });
 
@@ -183,15 +179,12 @@ shuangren_v2025.addEffect(
                 },
                 target_limit: () => {
                     const from = context.from;
-                    const kingdom = context.kindom;
+                    const target = room.getPlayer(context.target);
                     return {
                         selectors: {
                             target: room.createChoosePlayer({
                                 filter(item, selected) {
-                                    return room.sameAsKingdom(
-                                        { kingdom },
-                                        item
-                                    );
+                                    return room.sameAsKingdom(item, target);
                                 },
                                 excluesCardDistanceLimit: true,
                             }),
@@ -230,13 +223,13 @@ shuangren_v2025.addEffect(
                         selectorId: this.getSelectorName('target_limit'),
                         context: {
                             from,
-                            kindom: target.kingdom,
+                            target: target.playerId,
                         },
                     },
                     reqOptions: {
                         canCancle: false,
                         showMainButtons: true,
-                        prompt: `@${this.name}`,
+                        prompt: `@shuangren`,
                         thinkPrompt: this.name,
                     },
                     source: data,

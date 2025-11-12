@@ -42,6 +42,7 @@ export interface DbUser {
     };
     statsByMode: {
         //国战模式
+        wars_temp?: UserWarsState;
         wars_temp_jin?: UserWarsState;
         wars_temp_xl?: UserWarsState;
         doudizhu?: {

@@ -9,4 +9,20 @@ export const enum Phase {
     Play,
     Drop,
     End,
+
+    JiaoDiZhu = 8,
+    ConfirmScore = 9,
+    NotScore = 10,
 }
+
+export const SameCampConfig = [
+    ['zhugong', 'zhongchen'],
+    ['fanzei'],
+    ['neijian'],
+    ['xianshou'],
+    ['houshou'],
+    ['dizhu'],
+    ['nongmin'],
+    ['cool_zhushuai', 'cool_qianfeng'],
+    ['warm_zhushuai', 'warm_qianfeng'],
+];

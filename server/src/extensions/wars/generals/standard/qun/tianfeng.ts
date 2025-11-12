@@ -242,10 +242,10 @@ suishi_v2025.addEffect(
             });
             const result = room.getResult(req, 'option').result as string[];
             if (result.includes('suishi.losehp')) {
-                await room.losehp(losehp);
+                return await room.losehp(losehp);
             }
             if (result.includes('suishi.dropcard')) {
-                await room.dropCards({
+                return await room.dropCards({
                     player: from,
                     cards: from.getHandCards(),
                     source: data,

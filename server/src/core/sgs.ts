@@ -59,7 +59,7 @@ import {
     PutToCardsData,
 } from './event/types/event.move';
 import { Skill } from './skill/skill';
-import { Effect } from './skill/effect';
+import { Effect, StateEffect, TriggerEffect } from './skill/effect';
 import {
     ChainEvent,
     ChangeEvent,
@@ -89,6 +89,7 @@ import {
 import { JudgeEvent } from './event/types/event.judge';
 import { ChangeMaxHpEvent, RecoverHpEvent } from './event/types/event.hp';
 import { UseSkillEvent } from './event/types/event.skill';
+import { RoomFunctionMixin } from './room/mixins/room.function';
 
 export type GeneralTranslationData = {
     id?: string;
@@ -211,7 +212,7 @@ export type GeneralAssetsMappingType = {
                 skinName?: string;
                 aniName?: string;
             };
-        }[];
+        };
     }[];
 };
 
@@ -247,6 +248,8 @@ class RESGS {
         GameCard,
         GamePlayer,
         General,
+        TriggerEffect,
+        StateEffect,
         TurnEvent,
         PhaseEvent,
         NeedUseCardData,
@@ -279,6 +282,40 @@ class RESGS {
         StateChangeEvent,
         ChangeEvent,
         SkipEvent,
+    };
+
+    public readonly card_score: { [key: string]: number[] } = {
+        sha1: [1, 0, 0.5],
+        shan1: [0.5, 0, 0],
+        tao1: [1, 0, 0],
+        tao2: [1, 0, 0],
+        jiu1: [0, 0, 0],
+        jiu2: [1, 0, 0],
+        bingliangcunduan1: [0.5, 0, 0.2],
+        lebusishu1: [1, 0, 0.2],
+        shandian1: [2, 0, 0.1],
+        guohechaiqiao1: [1, 0, 0.2],
+        huogong1: [1, 0.1, 0.2],
+        jiedaosharen1: [1, 0.5, 0.2],
+        juedou1: [1, 0.5, 0.2],
+        nanmanruqin1: [1, 0.2, 0.2],
+        shunshouqianyang1: [1, 0, 0.2],
+        taoyuanjieyi1: [1, 0, 0.2],
+        tiesuolianhuan1: [0.6, 0, 0.2],
+        wanjianqifa1: [1, 0.2, 0.2],
+        wugufengdeng1: [0.2, 0, 0.2],
+        wuxiekeji1: [1.8, 0, 0.9],
+        wuzhongshengyou1: [1, 0, 0.2],
+        chiling1: [0.2, 0, 0.2],
+        diaohulishan1: [0.5, 0, 0.2],
+        huoshaolianying1: [1.2, 0, 0.2],
+        lulitongxin1: [0.4, 0, 0.2],
+        shuiyanqijun1: [1, 0, 0.2],
+        xietianziyilingzhuhou1: [1, 0, 0.2],
+        yiyidailao1: [0.6, 0, 0.2],
+        yuanjiaojingong1: [0.9, 0, 0.2],
+        zhijizhibi1: [1, 0, 0.2],
+        lianjunshengyan1: [0, 0, 0],
     };
 
     public get version() {
@@ -315,6 +352,7 @@ class RESGS {
             RoomChooseMixin,
             RoomJsonMixin,
             RoomCardMixin,
+            RoomFunctionMixin,
         ]);
         Utils.mixins(Skill, [Custom]);
         Utils.mixins(Effect, [Custom]);
@@ -341,12 +379,54 @@ class RESGS {
             require(`../extensions/standard/index`);
             require(`../extensions/shenhua/index`);
             require(`../extensions/yijiang/index`);
-            require(`../extensions/mlongxuexuanhuang/index`);
-            require(`../extensions/mxiuliqiankun/index`);
+            require(`../extensions/wangzhan/index`);
+            require(`../extensions/ex/index`);
+            require(`../extensions/ocuicanxinghe/index`);
+            require(`../extensions/twumiao/index`);
+            require(`../extensions/tactivity/index`);
+            require(`../extensions/tqunyinghuicui/index`);
+            require(`../extensions/xinghuo/index`);
+            require(`../extensions/mbingshipian/index`);
+            require(`../extensions/myunchouweiwo/index`);
+            require(`../extensions/mexclusive/index`);
             require(`../extensions/wars/index`);
             require(`../extensions/doudizhu/index`);
+            require(`../extensions/1v1/index`);
+            require(`../extensions/3v3/index`);
             require(`../extensions/lang/index`);
         }
+        //处理额外武将
+        this.packages.forEach((v) => {
+            v.generals.forEach((g, i) => {
+                if (typeof g === 'string') {
+                    v.generals[i] = this.generals.get(g);
+                }
+            });
+            lodash.remove(v.generals, (g) => !g);
+            const extra: GeneralData[] = [];
+            v.otherGenerals.forEach((g) => {
+                const general = this.generals.get(g);
+                if (
+                    general &&
+                    !extra.includes(general) &&
+                    !v.generals.includes(general)
+                ) {
+                    extra.push(general);
+                }
+            });
+            v.addGenerals(extra);
+        });
+        // console.log(this.copywiths);
+        //处理跨包扩展
+        this.copywiths.forEach((v) => {
+            if (v.type === 'skill') {
+                const skill = this.getSkill(v.id);
+                if (skill) {
+                    const data = this.copy(skill, v.new_data);
+                    this.Skill(data);
+                }
+            }
+        });
     }
 
     /** 所有扩展包 */
@@ -363,6 +443,12 @@ class RESGS {
     protected readonly skills: SkillData[] = [];
     /** 效果 */
     protected readonly effects: (TriggerEffectData | StateEffectData)[] = [];
+    /** 从其他包复制技能 */
+    public readonly copywiths: {
+        type: string;
+        id: string;
+        new_data: any;
+    }[] = [];
 
     public common_rules: Map<string, StateEffectData | TriggerEffectData> =
         new Map();
@@ -383,23 +469,43 @@ class RESGS {
     /** 复制一个数据 */
     public copy(data: any, new_data?: any): any {
         if (new_data) {
-            return Object.assign(
+            const a = Object.assign(
                 lodash.cloneDeep(data),
                 lodash.cloneDeep(new_data)
             );
+            if (!new_data.audio) {
+                a.audio = undefined;
+            }
+            return a;
         } else {
-            return lodash.cloneDeep(data);
+            const a = lodash.cloneDeep(data);
+            a.audio = undefined;
+            return a;
         }
     }
 
+    /** 复制一个技能（可跨包）
+     * @param skill_name 技能id
+     * @param new_data 覆盖的参数
+     * @returns 新技能的id
+     */
+    public copySkillWith(skill_name: string, new_data?: Partial<SkillData>) {
+        this.copywiths.push({
+            type: 'skill',
+            id: skill_name,
+            new_data,
+        });
+        return new_data?.name ?? skill_name;
+    }
+
     /** 创建一个扩展包 */
-    public Package(name: string) {
+    public Package(name: string, icon_url?: string, source?: string) {
         if (this.packages.has(name)) {
             console.log(
                 `The package:${name} already exists and will be overwritten`
             );
         }
-        const pkg = new Package(name);
+        const pkg = new Package(name, icon_url ?? name, source ?? name);
         this.packages.set(name, pkg);
         return pkg;
     }
@@ -626,10 +732,10 @@ class RESGS {
         visible = function () {
             return true;
         },
+        is_rule = false,
         attached_kingdom,
         attached_equip,
         effects = [],
-        regard_skills = [],
     }: CreateSkill): SkillData & {
         addEffect: (
             effect: TriggerEffectData | StateEffectData | string
@@ -641,10 +747,10 @@ class RESGS {
             condition,
             global,
             visible,
+            is_rule,
             attached_kingdom,
             attached_equip,
             effects,
-            regard_skills,
         };
         this.skills.push(skill);
         return Object.assign(skill, {
@@ -679,6 +785,7 @@ class RESGS {
         auto_log = 0,
         auto_directline = 0,
         exclues_limitAni = false,
+        not_viewas = true,
         forced = 'mute',
         getSelectors = function () {
             return {};
@@ -686,12 +793,19 @@ class RESGS {
         can_trigger = function () {
             return false;
         },
+        awakeCondition = function () {
+            return true;
+        },
         context,
+        choose = async function () {
+            return true;
+        },
         cost = async function () {
             return true;
         },
         effect = async function () {},
         lifecycle = [],
+        assets = [],
     }: CreateTriggerEffect): TriggerEffectData {
         const e: TriggerEffectData = {
             name,
@@ -707,13 +821,17 @@ class RESGS {
             auto_log,
             auto_directline,
             exclues_limitAni,
+            not_viewas,
             forced,
             getSelectors,
             can_trigger,
+            awakeCondition,
             context,
+            choose,
             cost,
             effect,
             lifecycle,
+            assets,
         };
         this.effects.push(e);
         return e;
@@ -726,6 +844,9 @@ class RESGS {
         }) as any;
         if (!e.lifecycle) {
             e.lifecycle = [];
+        }
+        if (!e.assets) {
+            e.assets = [];
         }
         if (!e.tag) {
             e.tag = [];
@@ -783,6 +904,8 @@ class RESGS {
             recover: boolean;
             length: number;
             rhyme: string;
+            url: string;
+            audio: string;
         };
     } = {};
 
@@ -795,6 +918,8 @@ class RESGS {
             recover = false,
             length = 1,
             rhyme = 'a',
+            url = card,
+            audio = card,
         }: Partial<{
             type: CardType;
             subtype: CardSubType;
@@ -802,6 +927,8 @@ class RESGS {
             recover: boolean;
             length: number;
             rhyme: string;
+            url: string;
+            audio: string;
         }> = {}
     ) {
         this.card2datas[card] = arguments[1];
@@ -947,9 +1074,9 @@ class RESGS {
         }
         //皮肤部分
         if (skins) {
-            // this.AssetMapping(general, {
-            //     skins,
-            // });
+            this.GeneralAssetMapping(general, {
+                skins,
+            });
             //皮肤名称
             //@skinname_{皮肤ID}:{武将名}
             //皮肤死亡

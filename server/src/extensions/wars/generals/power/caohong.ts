@@ -194,7 +194,8 @@ export const feiying = sgs.Skill({
         return (
             this.sourceEffect &&
             this.sourceEffect.player &&
-            room.getQueue(this.sourceEffect.player).includes(this.player)
+            (this.player === this.sourceEffect.player ||
+                room.getQueue(this.sourceEffect.player).includes(this.player))
         );
     },
     visible(room) {

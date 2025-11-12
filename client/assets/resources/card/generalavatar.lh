@@ -1,0 +1,107 @@
+{
+  "_$ver": 1,
+  "_$id": "255bex5a",
+  "_$runtime": "res://f7a7c778-05b9-4201-8740-626f59d77420",
+  "_$type": "GWidget",
+  "name": "generalavatar",
+  "x": 1187,
+  "y": 1265,
+  "width": 100,
+  "height": 100,
+  "background": {
+    "_$type": "DrawRectCmd",
+    "lineWidth": 1,
+    "lineColor": "#000000"
+  },
+  "_$child": [
+    {
+      "_$id": "6ohahdlj",
+      "_$var": true,
+      "_$type": "GImage",
+      "name": "img",
+      "x": -13,
+      "width": 250,
+      "height": 292,
+      "scaleX": 0.5,
+      "scaleY": 0.5,
+      "mask": {
+        "_$ref": "zrnbg8l6"
+      },
+      "src": "res://dedcbece-f951-4b87-9e7f-f905ec9ed597",
+      "_$child": [
+        {
+          "_$id": "zrnbg8l6",
+          "_$type": "GWidget",
+          "name": "mask",
+          "x": 28,
+          "y": 2,
+          "width": 196,
+          "height": 196,
+          "background": {
+            "_$type": "DrawRectCmd",
+            "fillColor": "#ffffff"
+          }
+        }
+      ]
+    },
+    {
+      "_$id": "13y5754j",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "general_name",
+      "x": 1,
+      "y": 79,
+      "width": 98,
+      "height": 20,
+      "background": {
+        "_$type": "DrawRectCmd",
+        "fillColor": "rgba(0,0,0,0.5882352941176471)"
+      },
+      "text": "[color=#f2ff00]{prefix=界}[/color]{name=孙策}",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 20,
+      "color": "rgba(255, 255, 255, 1)",
+      "ubb": true,
+      "templateVars": true,
+      "align": "center",
+      "valign": "middle",
+      "padding": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "rgba(255,255,255,0.5882352941176471)"
+    },
+    {
+      "_$id": "e4u8v1xz",
+      "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+      "_$var": true,
+      "name": "selected",
+      "active": true,
+      "x": 66,
+      "y": 2,
+      "width": 30,
+      "scaleX": 1,
+      "scaleY": 1,
+      "visible": true,
+      "_filters": [],
+      "title": " ",
+      "titleColor": "#ffffff"
+    },
+    {
+      "_$id": "lbn932p3",
+      "_$var": true,
+      "_$type": "GImage",
+      "name": "dead",
+      "x": 18,
+      "y": 30,
+      "width": 126,
+      "height": 72,
+      "scaleX": 0.5,
+      "scaleY": 0.5,
+      "visible": false,
+      "src": "res://a21de0fc-5038-4833-928d-ccf8e8a71816"
+    }
+  ]
+}

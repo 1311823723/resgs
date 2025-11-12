@@ -3,7 +3,7 @@
 import { UIItemItems } from "./UIItemItems";
 
 /**
- * resources/window/items_rows.lh
+ * resources/window/item/items_rows.lh
  */
 export class UIItemsRowBase extends Laya.GWidget {
     public areabg!: Laya.GWidget;

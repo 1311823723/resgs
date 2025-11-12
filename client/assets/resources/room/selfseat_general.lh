@@ -109,6 +109,8 @@
       "font": "res://f69bd55c-f37d-4938-a7ea-559c8976cc6b",
       "fontSize": 25,
       "color": "#ffffff",
+      "ubb": true,
+      "templateVars": true,
       "align": "center",
       "valign": "middle",
       "leading": 0,
@@ -131,7 +133,8 @@
       "height": 24,
       "scaleX": 1.2,
       "scaleY": 1.2,
-      "src": "res://2ffc2719-f024-4894-aa0d-f38e234983f2"
+      "src": "res://2ffc2719-f024-4894-aa0d-f38e234983f2",
+      "autoSize": false
     },
     {
       "_$id": "pcll78lr",

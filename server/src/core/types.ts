@@ -23,6 +23,8 @@ export interface RoomOption {
     playerCountMax?: number;
     /** 响应时间 */
     responseTime?: number;
+    /** 选将时间 */
+    chooseGeneralTIme?: number;
     /** 启用的扩展包 仅包含非武将扩展包*/
     extensions: string[];
     //将池设置
@@ -32,7 +34,7 @@ export interface RoomOption {
     /** 手气卡次数 */
     luckyCardCount?: number;
     /** 其他设置 */
-    settings: { [key: string]: string };
+    settings: { [key: string]: string | boolean };
 }
 
 export interface LoginData {

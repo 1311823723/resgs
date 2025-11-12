@@ -25,11 +25,12 @@ export const shuiyanqijun_choose = sgs.TriggerEffect({
                     options.push('!shuiyan.drop');
                 }
                 options.push('shuiyan.damage');
+                const count = context.count;
                 return {
                     selectors: {
                         option: room.createChooseOptions({
                             step: 1,
-                            count: 1,
+                            count,
                             selectable: options,
                         }),
                     },
@@ -63,24 +64,7 @@ export const shuiyanqijun = sgs.CardUse({
     },
     async effect(room, target, data: UseCardEvent) {
         const { from, current } = data;
-        const s = room.getData<TriggerEffect>('shuiyanqijun_choose');
-        const req = await room.doRequest({
-            player: current.target,
-            get_selectors: {
-                selectorId: s.getSelectorName('choose'),
-                context: { effect: s, from: current.target },
-            },
-        });
-        const result = room.getResult(req, 'option').result as string[];
-        if (result.includes('shuiyan.drop')) {
-            await room.dropCards({
-                player: current.target,
-                cards: current.target.getEquipCards(),
-                source: data,
-                reason: this.name,
-            });
-        }
-        if (result.includes('shuiyan.damage')) {
+        if (current.target.getEquipCards().length === 0) {
             await room.damage({
                 from,
                 to: current.target,
@@ -89,6 +73,35 @@ export const shuiyanqijun = sgs.CardUse({
                 source: data,
                 reason: this.name,
             });
+        } else {
+            const count = data.data.choose_count ?? 1;
+            const s = room.getData<TriggerEffect>('shuiyanqijun_choose');
+            const req = await room.doRequest({
+                player: current.target,
+                get_selectors: {
+                    selectorId: s.getSelectorName('choose'),
+                    context: { effect: s, from: current.target, count },
+                },
+            });
+            const result = room.getResult(req, 'option').result as string[];
+            if (result.includes('shuiyan.drop')) {
+                await room.dropCards({
+                    player: current.target,
+                    cards: current.target.getEquipCards(),
+                    source: data,
+                    reason: this.name,
+                });
+            }
+            if (result.includes('shuiyan.damage')) {
+                await room.damage({
+                    from,
+                    to: current.target,
+                    damageType: DamageType.Thunder,
+                    channel: data.card,
+                    source: data,
+                    reason: this.name,
+                });
+            }
         }
     },
 });

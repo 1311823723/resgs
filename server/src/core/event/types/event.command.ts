@@ -218,13 +218,14 @@ export class MiaoJiData extends EventProcess {
         if (!this.command) return;
         this.room.insertHistory(this);
         if (this.sourceFrom && this.from) {
+            this.from.miaojis.push(this.command);
             this.room.broadcast({
                 type: 'MsgPlayCardMoveAni',
                 data: [
                     {
                         cards: [this.command],
                         fromArea: this.sourceFrom.handArea.areaId,
-                        toArea: this.from.upArea.areaId,
+                        toArea: this.room.processingArea.areaId,
                         movetype: CardPut.Up,
                         puttype: CardPut.Up,
                         animation: true,
@@ -464,7 +465,7 @@ export class MiaoJiData extends EventProcess {
                                 this.room.base_selectors.getSelectorName(
                                     'choose_command_89'
                                 ),
-                            context: { from: this.from },
+                            context: { from: this.from, targets: [this.to] },
                         },
                     });
                     const cards = this.room.getResultCards(drop);
@@ -487,6 +488,7 @@ export class MiaoJiData extends EventProcess {
                             player: this.to,
                             cards: this.to.getHandCards(),
                             source: this,
+                            defaultDraw: false,
                             reason: 'miaoji',
                         });
                     } else {
@@ -505,6 +507,7 @@ export class MiaoJiData extends EventProcess {
                             player: this.to,
                             cards,
                             source: this,
+                            defaultDraw: false,
                             reason: 'miaoji',
                         });
                     }
@@ -545,7 +548,7 @@ export class MiaoJiData extends EventProcess {
                                 this.room.base_selectors.getSelectorName(
                                     'choose_command_91'
                                 ),
-                            context: { from: this.to },
+                            context: { from: this.from, targets: [this.to] },
                         },
                     });
                     const cards = this.room.getResultCards(req);
@@ -569,6 +572,7 @@ export class MiaoJiData extends EventProcess {
             this.execute = false;
         }
         this.room.miaojis.push(this.command);
+        lodash.remove(this.from.miaojis, (v) => v === this.command);
     }
 
     public check(): boolean {

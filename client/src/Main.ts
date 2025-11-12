@@ -1,6 +1,10 @@
+import { GameWindow } from './comps/window';
 import { ScenesEnum, EntityTypeEnum } from './enums';
 import { S } from './singleton';
 import { ObjectPoolItem } from './types';
+import { UICardsDialog } from './ui/UICardsDialog';
+import { UIGeneralInfoDialog } from './ui/UIGeneralInfoDialog';
+import { UIGeneralsPoolDialog } from './ui/UIGeneralsPoolDialog';
 import { UIMain } from './ui/UIMain';
 import { UIToast } from './ui/UIToast';
 
@@ -15,6 +19,10 @@ export class Main extends Laya.Script {
         audioVolume: 1,
         eggaudio: true,
     };
+
+    public generals_pool_dialog: GameWindow<UIGeneralsPoolDialog>;
+    public cards_pool_dialog: GameWindow<UICardsDialog>;
+    public general_dialog: GameWindow<UIGeneralInfoDialog>;
 
     onAwake(): void {
         S.init();
@@ -42,6 +50,10 @@ export class Main extends Laya.Script {
             this.owner.prompt.visible = false;
             this.owner.windows.visible = false;
         });
+
+        this.generals_pool_dialog = new GameWindow(this.owner.generals_dialog);
+        this.cards_pool_dialog = new GameWindow(this.owner.cards_dialog);
+        this.general_dialog = new GameWindow(this.owner.general_dialog);
     }
 
     /** toasts */
@@ -136,6 +148,18 @@ export class Main extends Laya.Script {
             this.owner.windows.visible = false;
             this.owner.prompt.visible = false;
         });
+    }
+
+    showTextPopup(text: string, target?: any) {
+        this.owner.text_popup.text = text;
+        Laya.GRoot.inst.showPopup(this.owner.text_popup, target);
+    }
+
+    onPasswordClick(func: Function, caller?: any) {
+        Laya.GRoot.inst.showPopup(this.owner.inputpassword);
+        this.owner.inputpassword.text = '';
+        this.owner.btn_password_confirm.offAll(Laya.Event.CLICK);
+        this.owner.btn_password_confirm.on(Laya.Event.CLICK, caller, func);
     }
 
     public audios: string[] = [];

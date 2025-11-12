@@ -113,17 +113,35 @@ export class Skill {
      * @param state 状态 true为该技能因原因失效，false为该技能不再因原因而失效
      */
     public setInvalids(reason: string, state: boolean = true) {
-        if (state && !this._invalids.includes(reason)) {
-            this._invalids.push(reason);
-        } else {
-            const index = this._invalids.indexOf(reason);
-            if (index > -1) {
-                this._invalids.splice(index, 1);
+        if (state) {
+            if (!this._invalids.includes(reason)) {
+                this._invalids.push(reason);
+                this.room.propertyChanges.push([
+                    'skill',
+                    this.id,
+                    'isInvalid',
+                    reason,
+                ]);
             }
+        } else {
+            lodash.remove(this._invalids, (v) => v === reason);
+            this.room.propertyChanges.push([
+                'skill',
+                this.id,
+                'isInvalid',
+                `!${reason}`,
+            ]);
+        }
+    }
+    public set isInvalid(reason: string) {
+        if (reason.at(0) === '!') {
+            this.setInvalids(reason.slice(1), false);
+        } else {
+            this.setInvalids(reason);
         }
     }
     /** 技能是否失效 */
-    public get isInvalid() {
+    public get isInvalid(): boolean {
         return this._invalids.length > 0;
     }
     public audios: string[];
@@ -200,6 +218,18 @@ export class Skill {
             }
             const deputy = this.effects.some((v) => v.hasTag(SkillTag.Deputy));
             if (deputy && this.sourceGeneral !== this.player.deputy) {
+                return false;
+            }
+            const zhushuai = this.effects.some((v) =>
+                v.hasTag(SkillTag.ZhuShuai)
+            );
+            if (zhushuai && !this.player.role?.includes('zhushuai')) {
+                return false;
+            }
+            const qianfeng = this.effects.some((v) =>
+                v.hasTag(SkillTag.QianFeng)
+            );
+            if (qianfeng && !this.player.role?.includes('qianfeng')) {
                 return false;
             }
         }

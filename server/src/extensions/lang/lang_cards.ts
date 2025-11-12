@@ -50,6 +50,14 @@ sgs.loadTranslation({
         '锦囊牌·普通锦囊牌\n\n使用时机：出牌阶段。\n使用目标：一名区域内有牌的其他角色。\n作用效果：你弃置目标对应的角色区域里的一张牌。',
     ['@guohechaiqiao']: '选择一名角色，弃置他区域里的一张牌',
 
+    ['guohechaiqiao_1v1']: '过河拆桥',
+    ['@acronym:guohechaiqiao_1v1']: '拆',
+    ['@desc:guohechaiqiao_1v1']:
+        '锦囊牌·普通锦囊牌\n\n出牌阶段，对有牌的一名其他角色使用。你选择一项:1.弃置其装备区里的一张牌；2.观看其手牌并弃置其中一张牌。',
+    ['@desc2:guohechaiqiao_1v1']:
+        '锦囊牌·普通锦囊牌\n\n使用时机：出牌阶段。\n使用目标：有牌的对手。\n作用效果：你选择：1.弃置目标对应的角色的装备区里的一张牌；2.观看目标对应的角色的手牌并弃置其中的一张。',
+    ['@guohechaiqiao_1v1']: '选择一名角色，弃置他的一张牌',
+
     ['huogong']: '火攻',
     ['@acronym:huogong']: '火攻',
     ['@desc:huogong']:
@@ -109,6 +117,14 @@ sgs.loadTranslation({
         '锦囊牌·普通锦囊牌\n\n使用时机：出牌阶段。\n使用目标：距离为1的一名区域里有牌的其他角色。\n作用效果：你获得目标对应的角色的区域里的一张牌。',
     ['@shunshouqianyang']: '选择一名角色，获得他区域里的一张牌',
 
+    ['shunshouqianyang_1v1']: '顺手牵羊',
+    ['@acronym:shunshouqianyang_1v1']: '顺',
+    ['@desc:shunshouqianyang_1v1']:
+        '锦囊牌·普通锦囊牌\n\n出牌阶段，对距离为1的一名区域里有牌的其他角色使用。你获得该角色区域内的一张牌。',
+    ['@desc2:shunshouqianyang_1v1']:
+        '锦囊牌·普通锦囊牌\n\n使用时机：出牌阶段。\n使用目标：距离为1的一名区域里有牌的其他角色。\n作用效果：你获得目标对应的角色的区域里的一张牌。',
+    ['@shunshouqianyang_1v1']: '选择一名角色，获得他区域里的一张牌',
+
     ['taoyuanjieyi']: '桃园结义',
     ['@acronym:taoyuanjieyi']: '桃园',
     ['@desc:taoyuanjieyi']:
@@ -159,6 +175,14 @@ sgs.loadTranslation({
     ['@desc2:wuzhongshengyou']:
         '锦囊牌·普通锦囊牌\n\n使用时机：出牌阶段。\n使用目标：你。\n作用效果：目标对应的角色摸两张牌。',
     ['@wuzhongshengyou']: '点击确定，摸两张牌',
+    
+    ['wuzhongshengyou_3v3']: '无中生有',
+    ['@acronym:wuzhongshengyou_3v3']: '无中',
+    ['@desc:wuzhongshengyou_3v3']:
+        '锦囊牌·普通锦囊牌\n\n出牌阶段，对你使用。你摸两张牌，若对方角色数大于己方，则多摸一张牌。',
+    ['@desc2:wuzhongshengyou_3v3']:
+        '锦囊牌·普通锦囊牌\n\n使用时机：出牌阶段。\n使用目标：你。\n作用效果：目标对应的角色摸X张牌（若对方角色数不大于己方，X为2；若对方角色数大于己方，X为3）。',
+    ['@wuzhongshengyou_3v3']: '点击确定，摸两张牌',
 
     ['baguazhen']: '八卦阵',
     ['@acronym:baguazhen']: '八卦',
@@ -184,6 +208,7 @@ sgs.loadTranslation({
         '装备牌·武器牌\n\n攻击范围：2\n当【杀】指定目标后，若使用者为你且此目标对应的角色与你性别不同，你可令其选择：1.弃置一张手牌；2.令你摸一张牌。',
     ['@cixiongshuanggujian']:
         '装备雌雄双股剑，杀异性角色时可以让他选择弃牌或让你摸牌',
+    ['@range:cixiongshuanggujian']: '二',
 
     ['guanshifu']: '贯石斧',
     ['@acronym:guanshifu']: '贯石',
@@ -192,6 +217,7 @@ sgs.loadTranslation({
     ['@desc2:guanshifu']:
         '装备牌·武器牌\n\n攻击范围：3\n当你使用的【杀】被其中的一个目标对应的角色使用的【闪】抵消后，若其存活，你可弃置两张牌▶不会因此【闪】的抵消而不会生成“此【杀】对此目标生效时”和“此【杀】对此目标生效后”这两个时机。',
     ['@guanshifu']: '装备贯石斧，杀被抵消后可以弃置两张牌依然造成伤害',
+    ['@range:guanshifu']: '三',
 
     ['hanbingjian']: '寒冰剑',
     ['@acronym:hanbingjian']: '寒冰',
@@ -200,6 +226,7 @@ sgs.loadTranslation({
     ['@desc2:hanbingjian']:
         '装备牌·武器牌\n\n攻击范围：2\n当你因执行你使用的【杀】的效果而对一名角色造成伤害时❷，若其有牌，你可防止此伤害▶你依次弃置其两张牌。',
     ['@hanbingjian']: '装备寒冰剑，杀造成伤害时可以改为弃置其两张牌',
+    ['@range:hanbingjian']: '二',
 
     ['qilingong']: '麒麟弓',
     ['@acronym:qilingong']: '麒麟',
@@ -208,6 +235,7 @@ sgs.loadTranslation({
     ['@desc2:qilingong']:
         '装备牌·武器牌\n\n攻击范围：5\n当你因执行你使用的【杀】的效果而对一名角色造成伤害时❷，你可弃置其装备区里的一张坐骑牌。',
     ['@qilingong']: '装备麒麟弓，杀造成伤害时可以弃置其一张坐骑牌',
+    ['@range:qilingong']: '五',
 
     ['qinggangjian']: '青釭剑',
     ['@acronym:qinggangjian']: '青釭',
@@ -216,7 +244,8 @@ sgs.loadTranslation({
     ['@desc2:qinggangjian']:
         '装备牌·武器牌\n\n攻击范围：2\n锁定技，当【杀】指定目标后，若使用者为你，你获得1枚“铮”▶你令此目标的角色的防具技能于下列情况之一发生之前无效\n1.对其无效的此【杀】对此目标进行的使用流程结束；\n2.此【杀】被其使用的【闪】抵消；\n3.防止其因执行此牌的效果而造成的伤害；\n4.确定其因执行此牌的效果而造成的伤害的最终的伤害值。',
     ['@qinggangjian']: '装备青釭剑，使用杀无视防具',
-    
+    ['@range:qinggangjian']: '二',
+
     ['gudingdao']: '古锭刀',
     ['@acronym:gudingdao']: '古锭',
     ['@desc:gudingdao']:
@@ -224,6 +253,7 @@ sgs.loadTranslation({
     ['@desc2:gudingdao']:
         '装备牌·武器牌\n\n攻击范围：2\n锁定技，当你因执行你使用的【杀】的效果而对一名角色造成伤害时❶，若其没有手牌，你令伤害值+1。',
     ['@gudingdao']: '装备古锭刀，使用杀加伤',
+    ['@range:gudingdao']: '二',
 
     ['renwangdun']: '仁王盾',
     ['@acronym:renwangdun']: '仁王',
@@ -247,6 +277,7 @@ sgs.loadTranslation({
     ['@desc2:zhangbashemao']:
         '装备牌·武器牌\n\n攻击范围：3\n当你需要使用/打出普【杀】时❸，你可使用/打出对应的实体牌为你的两张手牌的普【杀】。',
     ['@zhangbashemao']: '装备丈八蛇矛，你可以将两张手牌当杀使用或打出',
+    ['@range:zhangbashemao']: '三',
 
     ['zhugeliannu']: '诸葛连弩',
     ['@acronym:zhugeliannu']: '连弩',
@@ -255,6 +286,16 @@ sgs.loadTranslation({
     ['@desc2:zhugeliannu']:
         '装备牌·武器牌\n\n攻击范围：1\n锁定技，你使用【杀】无次数的限制。',
     ['@zhugeliannu']: '装备诸葛连弩，使用杀无次数限制',
+    ['@range:zhugeliannu']: '一',
+    
+    ['liannu']: '诸葛连弩',
+    ['@acronym:liannu']: '连弩',
+    ['@desc:liannu']:
+        '装备牌·武器牌\n\n攻击范围：1\n锁定技，你使用【杀】的次数上限+3。',
+    ['@desc2:liannu']:
+        '装备牌·武器牌\n\n攻击范围：1\n锁定技，你使用【杀】的次数上限+3。',
+    ['@liannu']: '装备连弩，使用可以额外使用三张杀。',
+    ['@range:liannu']: '一',
 
     ['zhuqueyushan']: '朱雀羽扇',
     ['@acronym:zhuqueyushan']: '朱雀',
@@ -263,42 +304,56 @@ sgs.loadTranslation({
     ['@desc2:zhuqueyushan']:
         '装备牌·武器牌\n\n攻击范围：4\n当你声明使用【杀】后，若此【杀】为普【杀】，你可将此【杀】改为火【杀】。',
     ['@zhuqueyushan']: '装备朱雀羽扇，使用普通杀可以改为火杀',
+    ['@range:zhuqueyushan']: '四',
 
     ['jueying']: '绝影',
     ['@acronym:jueying']: '绝影',
     ['@desc:jueying']: '装备牌·防御坐骑\n\n其他角色计算与你的距离+1。',
     ['@desc2:jueying']: '装备牌·防御坐骑\n\n其他角色至你的距离+1。',
     ['@jueying']: '装备绝影，其他角色至你的距离+1。',
+    ['@distance:jueying']: '+1',
+    ['hualiu']: '骅骝',
+    ['@acronym:hualiu']: '骅骝',
+    ['@desc:hualiu']: '装备牌·防御坐骑\n\n其他角色计算与你的距离+1。',
+    ['@desc2:hualiu']: '装备牌·防御坐骑\n\n其他角色至你的距离+1。',
+    ['@hualiu']: '装备骅骝，其他角色至你的距离+1。',
+    ['@distance:hualiu']: '+1',
     ['dilu']: '的卢',
     ['@acronym:dilu']: '的卢',
     ['@desc:dilu']: '装备牌·防御坐骑\n\n其他角色计算与你的距离+1。',
     ['@desc2:dilu']: '装备牌·防御坐骑\n\n其他角色至你的距离+1。',
     ['@dilu']: '装备的卢，其他角色至你的距离+1。',
+    ['@distance:dilu']: '+1',
     ['zhuahuangfeidian']: '爪黄飞电',
     ['@acronym:zhuahuangfeidian']: '爪黄',
     ['@desc:zhuahuangfeidian']: '装备牌·防御坐骑\n\n其他角色计算与你的距离+1。',
     ['@desc2:zhuahuangfeidian']: '装备牌·防御坐骑\n\n其他角色至你的距离+1。',
     ['@zhuahuangfeidian']: '装备爪黄飞电，其他角色至你的距离+1。',
+    ['@distance:zhuahuangfeidian']: '+1',
     ['chitu']: '赤兔',
     ['@acronym:chitu']: '赤兔',
     ['@desc:chitu']: '装备牌·进攻坐骑\n\n你计算与其他角色的距离-1。',
     ['@desc2:chitu']: '装备牌·进攻坐骑\n\n你至其他角色的距离-1。',
     ['@chitu']: '装备赤兔，你至其他角色的距离-1。',
+    ['@distance:chitu']: '-1',
     ['dayuan']: '大宛',
     ['@acronym:dayuan']: '大宛',
     ['@desc:dayuan']: '装备牌·进攻坐骑\n\n你计算与其他角色的距离-1。',
     ['@desc2:dayuan']: '装备牌·进攻坐骑\n\n你至其他角色的距离-1。',
     ['@dayuan']: '装备大宛，你至其他角色的距离-1。',
+    ['@distance:dayuan']: '-1',
     ['zixin']: '紫骍',
     ['@acronym:zixin']: '紫骍',
     ['@desc:zixin']: '装备牌·进攻坐骑\n\n你计算与其他角色的距离-1。',
     ['@desc2:zixin']: '装备牌·进攻坐骑\n\n你至其他角色的距离-1。',
     ['@zixin']: '装备紫骍，你至其他角色的距离-1。',
+    ['@distance:zixin']: '-1',
     ['jingfan']: '惊帆',
     ['@acronym:jingfan']: '惊帆',
     ['@desc:jingfan']: '装备牌·进攻坐骑\n\n你计算与其他角色的距离-1。',
     ['@desc2:jingfan']: '装备牌·进攻坐骑\n\n你至其他角色的距离-1。',
     ['@jingfan']: '装备惊帆，你至其他角色的距离-1。',
+    ['@distance:jingfan']: '-1',
 
     ['chiling']: '敕令',
     ['@acronym:chiling']: '敕令',
@@ -351,6 +406,22 @@ sgs.loadTranslation({
         '锦囊牌·普通锦囊牌\n\n使用时机：出牌阶段。\n使用目标：一名装备区里有牌的其他角色。\n作用效果：目标对应的角色选择：1.弃置装备区里的所有牌；2.受到你造成的1点雷电伤害。',
     ['@shuiyanqijun']: '选择一名角色，他弃置所有装备牌或受到1点雷电伤害',
 
+    ['shuiyanqijun_1v1']: '水淹七军',
+    ['@acronym:shuiyanqijun_1v1']: '水淹',
+    ['@desc:shuiyanqijun_1v1']:
+        '锦囊牌·普通锦囊牌\n\n出牌阶段，对对手使用。目标角色选择一项：1.弃置装备区里的所有牌；2.你对其造成1点伤害。',
+    ['@desc2:shuiyanqijun_1v1']:
+        '锦囊牌·普通锦囊牌\n\n使用时机：出牌阶段。\n使用目标：对手。\n作用效果：目标对应的角色选择：1.弃置装备区里的所有牌；2.受到你造成的1点普通伤害。',
+    ['@shuiyanqijun_1v1']: '选择一名角色，他弃置所有装备牌或受到1点普通伤害',
+    
+    ['shuiyanqijun_sp']: '水淹七军',
+    ['@acronym:shuiyanqijun_sp']: '水淹',
+    ['@desc:shuiyanqijun_sp']:
+        '锦囊牌·普通锦囊牌\n\n出牌阶段，对至多两名两名角色使用，你对第一个目标角色造成1点雷电伤害并令其弃置一张牌，你对第二个目标角色造成1点雷电伤害并令其摸一张牌。',
+    ['@desc2:shuiyanqijun_sp']:
+        '',
+    ['@shuiyanqijun_sp']: '选择两名角色，前者受到1点雷电伤害弃牌，后者受到1点雷电伤害摸牌',
+
     ['xietianziyilingzhuhou']: '挟天子以令诸侯',
     ['@acronym:xietianziyilingzhuhou']: '挟天子',
     ['@desc:xietianziyilingzhuhou']:
@@ -392,15 +463,16 @@ sgs.loadTranslation({
         '装备牌·武器牌\n\n攻击范围：4\n当【杀】选择目标后，若使用者为你，你可令不包括两名势力相同的角色在内且与这些目标对应的角色中的所有有势力的角色的势力均不同的任意数量的角色和任意数量的没有势力的角色也成为此【杀】的目标▶（→）当此【杀】被【闪】抵消后，你令此【杀】对所有目标均无效。',
     ['@fangtianhuaji']:
         '装备方天画戟，杀可以指定不同势力的角色，但被抵消后会取消所有目标',
-        
+    ['@range:fangtianhuaji']: '四',
+
     ['fangtianhuaji_bs']: '方天画戟',
     ['@acronym:fangtianhuaji_bs']: '方天',
     ['@desc:fangtianhuaji_bs']:
         '装备牌·武器牌\n\n攻击范围：4\n锁定技，若你使用的【杀】是你最后的手牌，则此【杀】可以多选择两个目标。',
     ['@desc2:fangtianhuaji_bs']:
         '装备牌·武器牌\n\n攻击范围：4\n锁定技，你使用的对应的实体牌为你的所有的手牌的【杀】的额定目标数上限+2。',
-    ['@fangtianhuaji_bs']:
-        '装备方天画戟，杀可以指定两个额外目标',
+    ['@fangtianhuaji_bs']: '装备方天画戟，杀可以指定两个额外目标',
+    ['@range:fangtianhuaji_bs']: '四',
 
     ['huxinjing']: '护心镜',
     ['@acronym:huxinjing']: '护心',
@@ -425,7 +497,7 @@ sgs.loadTranslation({
     ['@desc2:qinglongyanyuedao']:
         '装备牌·武器牌\n\n攻击范围：3\n锁定技，当【杀】被使用时，若使用者为你，此牌的使用结算结束之前，若一名角色在此牌的目标列表里有对应的目标，其不能明置武将牌。',
     ['@qinglongyanyuedao']: '装备青龙偃月刀，【杀】结算时目标不能明置武将牌',
-
+    ['@range:qinglongyanyuedao']: '三',
 
     ['qinglongyanyuedao_bs']: '青龙偃月刀',
     ['@acronym:qinglongyanyuedao_bs']: '青龙',
@@ -434,6 +506,7 @@ sgs.loadTranslation({
     ['@desc2:qinglongyanyuedao_bs']:
         '装备牌·武器牌\n\n攻击范围：3\n当你使用的【杀】被一名角色使用的【闪】抵消后，你可对其使用【杀】（无距离关系的限制）。',
     ['@qinglongyanyuedao_bs']: '装备青龙偃月刀，其使用闪后，你可以继续出【杀】',
+    ['@range:qinglongyanyuedao_bs']: '三',
 
     ['sanjianliangrendao']: '三尖两刃刀',
     ['@acronym:sanjianliangrendao']: '三尖',
@@ -443,6 +516,7 @@ sgs.loadTranslation({
         '装备牌·武器牌\n\n攻击范围：3\n当你因执行你使用的【杀】的效果而对一名角色造成伤害后，你可弃置一张手牌并选择其距离为1的一名其他角色▶你对你以此法选择的角色造成1点普通伤害。',
     ['@sanjianliangrendao']:
         '装备三尖两刃刀，杀命中后可以弃置一张手牌对目标距离为1的角色造成伤害',
+    ['@range:sanjianliangrendao']: '三',
 
     ['wuliujian']: '吴六剑',
     ['@acronym:wuliujian']: '吴六',
@@ -451,6 +525,7 @@ sgs.loadTranslation({
     ['@desc2:wuliujian']:
         '装备牌·武器牌\n\n攻击范围：2\n锁定技，与你势力相同的其他角色的攻击范围+1。',
     ['@wuliujian']: '装备吴六剑，与你势力相同的其他角色的攻击范围+1',
+    ['@range:wuliujian']: '二',
 
     ['yuxi']: '玉玺',
     ['@acronym:yuxi']: '玉玺',
@@ -476,6 +551,7 @@ sgs.loadTranslation({
         '装备牌·武器牌\n\n攻击范围：2\n①当【杀】指定目标后，若使用者为你，你可令此目标对应的角色弃置一张牌。\n②当一名角色因受到渠道为你使用的【杀】的伤害而死亡后，若你的势力不为野心家且是唯一角色数最小的势力且与你势力相同的其他角色数与与你势力相同的已死亡的角色数之和小于X（X为玩家数的一半），你可令其扮演者选择是否观看并选择武将牌堆里的标识的势力与你相同的一张武将牌重新加入游戏▶若其选择是，其摸一张牌。\n◆若该玩家重新加入游戏，其扮演的新角色的主将的武将牌改为其选择的武将牌（处于明置状态），副将牌改为士兵牌（处于明置状态），体力上限改为原角色死亡时的体力上限，体力值改为2。',
     ['@feilongduofeng']:
         '装备飞龙夺凤，杀可以让目标弃置一张牌，杀死人后可以让他加入自己的势力',
+    ['@range:feilongduofeng']: '二',
 
     ['taipingyaoshu']: '太平要术',
     ['@acronym:taipingyaoshu']: '太平',
@@ -492,6 +568,7 @@ sgs.loadTranslation({
     ['@desc2:liulongcanjia']:
         '装备牌·特殊坐骑\n\n①锁定技，你至其他角色的距离-1。\n②锁定技，其他角色至你的距离+1。\n③锁定技，当【六龙骖驾】移至你的装备区后❶，你弃置你的装备区里所有其他坐骑牌。\n④锁定技，当坐骑牌移至你的装备区前❶，你将目标区域改为弃牌堆。\n⑤锁定技，你不能使用坐骑牌。',
     ['@liulongcanjia']: '装备六龙骖驾',
+    ['@distance:liulongcanjia']: '±1',
 
     ['dinglanyemingzhu']: '定澜夜明珠',
     ['@acronym:dinglanyemingzhu']: '夜明珠',
@@ -508,6 +585,7 @@ sgs.loadTranslation({
     ['@desc2:jilinqianyi']:
         '装备牌·武器牌\n\n攻击范围：X\n当【杀】被使用时，若使用者为你，此牌的使用结算结束之前，若一名角色在你的攻击范围内且其不是此【杀】的目标，其不能使用牌。（X为你的已损失的体力值)',
     ['@jilinqianyi']: '装备戢鳞潜翼',
+    ['@range:jilinqianyi']: 'X',
 
     ['chibaoshanhu']: '赤宝珊瑚',
     ['@acronym:chibaoshanhu']: '珊瑚',
@@ -522,6 +600,7 @@ sgs.loadTranslation({
         '装备牌·武器牌\n\n攻击范围：1\n锁定技，装备区有牌的其他角色视为在你的攻击范围内。\n你可以将此牌当无距离限制的【杀】使用或打出。\n锁定技，当此牌即將进入弃牌堆或在装备区即将被其他角色获得时，背面向上移存之。',
     ['@desc2:cishizhen']: '',
     ['@cishizhen']: '装备磁石阵',
+    ['@range:cishizhen']: '一',
 
     ['xijia']: '犀甲',
     ['@acronym:xijia']: '犀甲',
@@ -536,6 +615,7 @@ sgs.loadTranslation({
         '装备牌·进攻坐骑\n\n锁定技，你计算与其他角色的距离-1。\n锁定技，若你被围攻，其他角色计算与你的距离+1。\n锁定技，当此牌即將进入弃牌堆或在装备区即将被其他角色获得时，背面向上移存之。',
     ['@desc2:pianxiangche']: '',
     ['@pianxiangche']: '装备偏厢车，你至其他角色的距离-1。',
+    ['@distance:pianxiangche']: '±1',
 
     ['bazhenzongshu']: '八阵总述',
     ['@acronym:bazhenzongshu']: '八阵',

@@ -36,9 +36,10 @@ export class UICard extends UICardBase implements ObjectPoolItem {
     public static createCard(
         card: GameCard | VirtualCard | VirtualCardData,
         visible: boolean = true,
-        data: Partial<SourceData> = { name: 'back' }
+        data: Partial<SourceData> = {}
     ) {
         const node = this._create();
+        node.cardtags = [];
         node.setCard(card, visible, data);
         return node;
     }
@@ -72,8 +73,10 @@ export class UICard extends UICardBase implements ObjectPoolItem {
     }
 
     public card: GameCard;
+    public cardtags: string[] = [];
     public vcard: VirtualCardData;
     public general: General;
+    public general_data: GeneralData;
     public command: number;
     public skill: Skill;
 
@@ -123,7 +126,15 @@ export class UICard extends UICardBase implements ObjectPoolItem {
                           card.sourceData,
                           card.name === 'aozhan' ? { name: 'aozhan' } : {}
                       )
-                    : data
+                    : Object.assign(
+                          {},
+                          data,
+                          !data.name
+                              ? card.room?.mode?.name === 'wars'
+                                  ? { name: 'backwars' }
+                                  : { name: 'back' }
+                              : {}
+                      )
             );
             this.card = card;
             this.vcard = undefined;
@@ -134,15 +145,23 @@ export class UICard extends UICardBase implements ObjectPoolItem {
                 card.number !== card.sourceData.number ||
                 card.color !== card.sourceData.color
             ) {
-                this.setViewAs(card);
+                if (visible) {
+                    this.setViewAs(card);
+                }
             }
         } else if (card instanceof VirtualCard) {
             this.setCardData(visible ? card : data);
             this.vcard = card.vdata;
+            if (card.custom?.label) {
+                this.setLabel(sgs.getTranslation(card.custom.label));
+            }
             this.card = undefined;
         } else {
             this.setCardData(visible ? card : data);
             this.vcard = card;
+            if (card.custom?.label) {
+                this.setLabel(sgs.getTranslation(card.custom.label));
+            }
             this.card = undefined;
         }
     }
@@ -158,16 +177,20 @@ export class UICard extends UICardBase implements ObjectPoolItem {
             number = CardNumber.None,
         } = data;
         //name
-        if (name === 'back') {
+        if (name === 'backwars') {
             this.card_image.loadImage(
                 `resources/card/texture/card/card-back-guozhan.png`
+            );
+        } else if (name === 'back') {
+            this.card_image.loadImage(
+                `resources/card/texture/card/card-back.png`
             );
         } else if (attr.includes(CardAttr.Aozhan)) {
             this.card_image.loadImage(
                 `${ServerConfig.res_url}/image/cards/aozhan.png`
             );
         } else {
-            let _name = name;
+            let _name = sgs.card2datas[name]?.url ?? name;
             if (name === 'sha') {
                 if (attr.includes(CardAttr.Fire)) {
                     _name += '_fire';
@@ -188,7 +211,7 @@ export class UICard extends UICardBase implements ObjectPoolItem {
         //suit
         if (suit === CardSuit.None) {
             this.suit.texture = undefined;
-            if (color === undefined) {
+            if (color === undefined || name.includes('back')) {
                 this.color.texture = undefined;
             } else {
                 this.color.loadImage(AssetsUrlMapping.color[color]);
@@ -212,10 +235,40 @@ export class UICard extends UICardBase implements ObjectPoolItem {
             );
         }
         //transferable
-        this.transferable.visible = attr.includes(CardAttr.Transferable);
+        this.cardtag_hezong.visible = attr.includes(CardAttr.Transferable);
     }
 
-    renderMark() {}
+    renderMark(hand_put: boolean = false) {
+        if (this.type !== 'card' || !this.card) return;
+        this.cardtags.length = 0;
+        if (hand_put && !this.cardtags.includes('mark.putup')) {
+            this.cardtags.push('mark.putup');
+        }
+        if (this.card._mark) {
+            const count = 2 - this.cardtags.length;
+            for (let i = 0; i < count; i++) {
+                const key = Object.keys(this.card._mark).find(
+                    (v) =>
+                        !this.cardtags.includes(v) &&
+                        typeof this.card.getMark(v) === 'boolean'
+                );
+                if (key) {
+                    this.cardtags.push(key);
+                }
+            }
+        }
+        if (this.cardtags.length >= 2) {
+            this.cardtag1.visible = this.cardtag2.visible = true;
+            this.tagtext1.text = sgs.getTranslation(this.cardtags[0]);
+            this.tagtext2.text = sgs.getTranslation(this.cardtags[1]);
+        } else if (this.cardtags.length) {
+            this.cardtag1.visible = true;
+            this.cardtag2.visible = false;
+            this.tagtext1.text = sgs.getTranslation(this.cardtags[0]);
+        } else {
+            this.cardtag1.visible = this.cardtag2.visible = false;
+        }
+    }
 
     /** 设置卡牌的视为属性 */
     public setViewAs(data: Partial<SourceData>) {
@@ -336,87 +389,214 @@ export class UICard extends UICardBase implements ObjectPoolItem {
     }
 
     /** 设置武将牌数据 */
-    public setGeneral(general: General, visible: boolean = true) {
+    public setGeneral(general: General | GeneralData, visible: boolean = true) {
         this.type = 'general';
-        this.general = general;
-        if (!general) return;
+        if (!general) {
+            this.general = this.general_data = undefined;
+            return;
+        }
         this.general_back.visible = !visible;
-        if (!visible) return;
-        //武将名
-        const prefix = sgs.getTranslation(`prefix:${general.id}`);
-        const prefix_text = prefix.includes('prefix:') ? '' : prefix;
-        this.general_name
-            .setVar('prefix', prefix_text)
-            .setVar('name', sgs.getTranslation(general.trueName));
-        //包名
-        // this.pkgname.text = sgs.getTranslation(
-        //     general.sourceData.packages.at(0)
-        // );
-        this.pkg_icon.loadImage(
-            `${
-                ServerConfig.res_url
-            }/image/icon/${general.sourceData.packages.at(0)}.png`
-        );
-        //边框
-        // this.border.loadImage(
-        //     general.isLord()
-        //         ? 'resources/card/texture/general/general_border_0.png'
-        //         : 'resources/card/texture/general/general_border.png'
-        // );
-        //武将图
-        this.general_image.loadImage(
-            `${ServerConfig.res_url}/${general.getAssetsUrl('image')}`
-        );
-        //体力
-        this.hps.removeChildren();
-        const kingdom =
-            (general.isLord() && general.sourceData.isWars) ||
-            general.kingdom === 'god'
-                ? 'lord'
-                : general.kingdom;
-        if (general.hpmax > 5) {
-            this.hps.addChild(
-                UIGeneralHp.create(kingdom, general.sourceData.isWars ? 1 : 0.1)
+        if (general instanceof General) {
+            this.general = general;
+            if (!visible) return;
+            //武将名
+            const prefix = sgs.getTranslation(`@prefix:${general.id}`);
+            const prefix_text = prefix.includes('@prefix:') ? '' : prefix;
+            this.general_name
+                .setVar('prefix', prefix_text)
+                .setVar('name', sgs.getTranslation(general.trueName));
+            //版本标识
+            const version = sgs.getTranslation(`@version:${general.id}`);
+            if (version === `@version:${general.id}`) {
+                this.pkgname.visible = false;
+            } else {
+                this.pkgname.visible = true;
+                this.pkgname.text = version;
+            }
+            const pkg = sgs.getPackage(general.sourceData.packages.at(0));
+            if (pkg) {
+                this.pkg_icon.loadImage(
+                    `${ServerConfig.res_url}/image/icon/${pkg.icon_url}.png`
+                );
+            } else {
+                this.pkg_icon.loadImage(
+                    `${ServerConfig.res_url}/image/icon/StandardGenerals.png`
+                );
+            }
+            const golden =
+                general.isLord() ||
+                general.kingdom === 'god' ||
+                general.kingdom2 === 'god';
+            //边框
+            this.border.loadImage(
+                golden
+                    ? 'resources/card/texture/general/general_border_0.png'
+                    : 'resources/card/texture/general/general_border.png'
             );
-            this.hp_label.visible = true;
-            this.hp_label.text = `${general.hp}/${general.hpmax}`;
-        } else {
-            this.hp_label.visible = false;
-            const floor = Math.floor(general.hpmax);
-            for (let i = 0; i < floor; i++) {
+            //武将图
+            this.general_image.loadImage(
+                `${ServerConfig.res_url}/${general.getAssetsUrl('image')}`
+            );
+            //体力
+            this.hps.removeChildren();
+            const kingdom =
+                general.isLord() || general.kingdom === 'god'
+                    ? 'lord'
+                    : general.kingdom;
+            if (general.hpmax > 5) {
                 this.hps.addChild(
                     UIGeneralHp.create(
                         kingdom,
                         general.sourceData.isWars ? 1 : 0.1
                     )
                 );
+                this.hp_label.visible = true;
+                this.hp_label.text = `${general.hp}/${general.hpmax}`;
+            } else {
+                this.hp_label.visible = false;
+                const floor = Math.floor(general.hpmax);
+                for (let i = 0; i < floor; i++) {
+                    this.hps.addChild(
+                        UIGeneralHp.create(
+                            kingdom,
+                            general.sourceData.isWars ? 1 : 0.1,
+                            floor - general.hp >= floor - i ? 0.45 : 1
+                        )
+                    );
+                }
+                if (general.hpmax % 1 !== 0) {
+                    this.hps.addChild(
+                        UIGeneralHp.create(
+                            kingdom,
+                            general.sourceData.isWars ? 0.5 : 0.1
+                        )
+                    );
+                }
             }
-            if (general.hpmax % 1 !== 0) {
-                this.hps.addChild(
-                    UIGeneralHp.create(
-                        kingdom,
-                        general.sourceData.isWars ? 0.5 : 0.1
-                    )
+            //势力
+            if (general.isDual()) {
+                this.kingdom2.visible = true;
+                this.kingdom2.loadImage(
+                    `resources/card/texture/general/kingdom/${general.kingdom2}.png`
+                );
+            } else {
+                this.kingdom2.visible = false;
+            }
+            if (general.isLord()) {
+                if (general.sourceData.isWars) {
+                    this.kingdom.loadImage(
+                        `resources/card/texture/general/kingdom/jun.png`
+                    );
+                } else {
+                    this.kingdom.loadImage(
+                        `resources/card/texture/general/kingdom/${general.kingdom}2.png`
+                    );
+                }
+            } else {
+                this.kingdom.loadImage(
+                    `resources/card/texture/general/kingdom/${general.kingdom}.png`
                 );
             }
-        }
-        //势力
-        if (general.isDual()) {
-            this.kingdom2.visible = true;
-            this.kingdom2.loadImage(
-                `resources/card/texture/general/kingdom/${general.kingdom2}.png`
-            );
+            //护甲
+            this.shield.visible = general.shield > 0;
+            this.shield_label.text = general.shield.toString();
         } else {
-            this.kingdom2.visible = false;
-        }
-        if (general.isLord() && general.sourceData.isWars) {
-            this.kingdom.loadImage(
-                `resources/card/texture/general/kingdom/jun.png`
+            this.general_data = general;
+            if (!visible) return;
+            //武将名
+            const prefix = sgs.getTranslation(`@prefix:${general.id}`);
+            const prefix_text = prefix.includes('@prefix:') ? '' : prefix;
+            const trueName = general.name.split('.').at(-1);
+            this.general_name
+                .setVar('prefix', prefix_text)
+                .setVar('name', sgs.getTranslation(trueName));
+            //包名
+            // this.pkgname.text = sgs.getTranslation(
+            //     general.sourceData.packages.at(0)
+            // );
+            const pkg = sgs.getPackage(general.package.at(0));
+            if (pkg) {
+                this.pkg_icon.loadImage(
+                    `${ServerConfig.res_url}/image/icon/${pkg.icon_url}.png`
+                );
+            } else {
+                this.pkg_icon.loadImage(
+                    `${ServerConfig.res_url}/image/icon/StandardGenerals.png`
+                );
+            }
+            const golden = general.lord || general.kingdom.includes('god');
+            //边框
+            this.border.loadImage(
+                golden
+                    ? 'resources/card/texture/general/general_border_0.png'
+                    : 'resources/card/texture/general/general_border.png'
             );
-        } else {
-            this.kingdom.loadImage(
-                `resources/card/texture/general/kingdom/${general.kingdom}.png`
-            );
+            //武将图
+            let asset = sgs.generalAssets[general.name];
+            const url = !!asset
+                ? `${asset.image}.png`
+                : `generals/shibingn/image.png`;
+            this.general_image.loadImage(`${ServerConfig.res_url}/${url}`);
+            //体力
+            this.hps.removeChildren();
+            const kingdom = golden ? 'lord' : general.kingdom;
+            const shield = (Array.isArray(general.hp) ? general.hp[2] : 0) ?? 0;
+            const hpmax = Array.isArray(general.hp)
+                ? general.hp[1]
+                : general.hp;
+            const hp = Array.isArray(general.hp) ? general.hp[0] : general.hp;
+            if (hpmax > 5) {
+                this.hps.addChild(
+                    UIGeneralHp.create(kingdom, general.isWars ? 1 : 0.1)
+                );
+                this.hp_label.visible = true;
+                this.hp_label.text = `${hp}/${hpmax}`;
+            } else {
+                this.hp_label.visible = false;
+                const floor = Math.floor(hpmax);
+                for (let i = 0; i < floor; i++) {
+                    this.hps.addChild(
+                        UIGeneralHp.create(
+                            kingdom,
+                            general.isWars ? 1 : 0.1,
+                            floor - hp >= floor - i ? 0.45 : 1
+                        )
+                    );
+                }
+                if (hpmax % 1 !== 0) {
+                    this.hps.addChild(
+                        UIGeneralHp.create(kingdom, general.isWars ? 0.5 : 0.1)
+                    );
+                }
+            }
+            //势力
+            const kingdoms = general.kingdom.split(',');
+            if (kingdoms.length > 1) {
+                this.kingdom2.visible = true;
+                this.kingdom2.loadImage(
+                    `resources/card/texture/general/kingdom/${kingdoms[1]}.png`
+                );
+            } else {
+                this.kingdom2.visible = false;
+            }
+            if (general.lord) {
+                if (general.isWars) {
+                    this.kingdom.loadImage(
+                        `resources/card/texture/general/kingdom/jun.png`
+                    );
+                } else {
+                    this.kingdom.loadImage(
+                        `resources/card/texture/general/kingdom/${kingdoms[0]}2.png`
+                    );
+                }
+            } else {
+                this.kingdom.loadImage(
+                    `resources/card/texture/general/kingdom/${kingdoms[0]}.png`
+                );
+            }
+            //护甲
+            this.shield.visible = shield > 0;
+            this.shield_label.text = shield.toString();
         }
     }
 
@@ -466,6 +646,11 @@ export class UICard extends UICardBase implements ObjectPoolItem {
         this.alpha = 1;
         this.visible = true;
         this.flow = false;
+        if (this.item) {
+            this.item.setCanClick(true);
+            this.item.setSelected(false);
+            this.item.onClick(undefined);
+        }
     }
 
     onRet(): void {
@@ -480,14 +665,14 @@ export class UICard extends UICardBase implements ObjectPoolItem {
         this.label.text = '';
         this.flow = false;
         this.pos(0, 0);
+        this.scale(1, 1);
         this.playAni(CardAni.None);
         this.setViewAs(undefined);
         this.setZhulian(undefined);
-        this.cardtag.visible = false;
+        this.cardtag1.visible = false;
+        this.cardtag2.visible = false;
+        this.cardtag_hezong.visible = false;
         this.card_image.loadImage(`resources/card/texture/card/none.png`);
-        this.offAll(Laya.Event.CLICK);
-        this.offAll(Laya.Event.MOUSE_DOWN);
-        this.offAll(Laya.Event.MOUSE_UP);
     }
 
     destroy(): void {

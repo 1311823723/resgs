@@ -24,14 +24,10 @@ export type MarkValue = any;
 
 export interface MarkOptions {
     source?: string;
-    /** 标记是否可见 默认为false。true-对所有人可见；false-对所有人不可见;[players]-对部分角色可见(空数组的话也是对所有人不可见)
-     *
-     * 不同的对象显示的逻辑也不同
-     * @room 永远不会显示
-     * @player 会将所有mark显示在脸上
-     * @card 会显示在卡牌下发的提示文本处，且仅会显示最新更新的mark
-     * @general 同card
-     *
+    /** 标记是否可见 默认为false。
+     * true-对所有人可见；
+     * false-对所有人不可见;
+     * [players]-对部分角色可见(空数组的话也是对所有人不可见
      */
     visible?: boolean | string[];
     /** 仅针对string类型标记，动态显示内容会根据此对象进行解析 */
@@ -47,6 +43,8 @@ export interface MarkOptions {
         | '[suit]';
     /** 为cards和generals类型提供检测的区域，注意区域中的牌要与该mark同名 */
     areaId?: string;
-    /** 为image类型提供一个地址来显示标记 */
+    /** 为image类型提供一个地址来显示标记图片 */
     url?: string;
+    /** 为数组内容提供一个链接符，默认为- */
+    link?: string;
 }

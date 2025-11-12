@@ -52,11 +52,6 @@ gudingdao_skill.addEffect(
                 !data.to.hasHandCards()
             );
         },
-        context(room, player, data: UseCardEvent) {
-            return {
-                targets: [data.current.target],
-            };
-        },
         async cost(room, data: DamageEvent, context) {
             data.number++;
             return true;

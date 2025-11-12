@@ -112,7 +112,7 @@
       "_$type": "GTextInput",
       "name": "inputChat",
       "y": 1,
-      "width": 879,
+      "width": 827,
       "height": 48,
       "_mouseState": 2,
       "text": "",
@@ -127,7 +127,7 @@
           "_$id": "d4o9r745",
           "_$type": "GImage",
           "name": "img",
-          "width": 879,
+          "width": 828,
           "height": 48,
           "src": "res://efd88f85-6c10-4da2-976c-7cec59c23187",
           "autoSize": false
@@ -139,7 +139,7 @@
       "_$var": true,
       "_$type": "GButton",
       "name": "btn_send",
-      "x": 880,
+      "x": 833,
       "y": 1,
       "width": 36,
       "height": 36,
@@ -225,7 +225,7 @@
       "_$var": true,
       "_$type": "GButton",
       "name": "btn_face",
-      "x": 936,
+      "x": 889,
       "y": 1,
       "width": 36,
       "height": 36,
@@ -311,7 +311,7 @@
       "_$var": true,
       "_$type": "GButton",
       "name": "btn_random",
-      "x": 992,
+      "x": 993,
       "y": 1,
       "width": 36,
       "height": 36,
@@ -389,6 +389,93 @@
             }
           ],
           "src": "res://764bc8ea-0968-4efc-b536-893111ef07e8"
+        }
+      ]
+    },
+    {
+      "_$id": "t23ecxvt",
+      "_$var": true,
+      "_$type": "GButton",
+      "name": "btn_clear",
+      "x": 945,
+      "y": -2,
+      "width": 28,
+      "height": 28,
+      "scaleX": 2,
+      "scaleY": 2,
+      "controllers": {
+        "_$type": "Record",
+        "button": {
+          "_$type": "Controller",
+          "pages": [
+            "up",
+            "down",
+            "over",
+            "selectedOver"
+          ]
+        }
+      },
+      "_$child": [
+        {
+          "_$id": "o1l4zmwe",
+          "_$type": "GImage",
+          "name": "img_2",
+          "width": 28,
+          "height": 28,
+          "gears": [
+            {
+              "_$type": "GearDisplay",
+              "controller": {
+                "_$ref": "t23ecxvt",
+                "_$ctrl": "button"
+              },
+              "pages": [
+                2
+              ]
+            }
+          ],
+          "src": "res://0690e2f0-ae70-4125-bb6f-e9610b2c0ed6",
+          "autoSize": false
+        },
+        {
+          "_$id": "9bn1la9l",
+          "_$type": "GImage",
+          "name": "img_1",
+          "width": 28,
+          "height": 28,
+          "gears": [
+            {
+              "_$type": "GearDisplay",
+              "controller": {
+                "_$ref": "t23ecxvt",
+                "_$ctrl": "button"
+              },
+              "pages": [
+                0
+              ]
+            }
+          ],
+          "src": "res://15c90985-882e-47e5-931e-4015bc9d3b5f"
+        },
+        {
+          "_$id": "9058km1j",
+          "_$type": "GImage",
+          "name": "img",
+          "width": 28,
+          "height": 28,
+          "gears": [
+            {
+              "_$type": "GearDisplay",
+              "controller": {
+                "_$ref": "t23ecxvt",
+                "_$ctrl": "button"
+              },
+              "pages": [
+                1
+              ]
+            }
+          ],
+          "src": "res://96eca00b-08f8-4324-a2e4-e27515aeecf7"
         }
       ]
     },

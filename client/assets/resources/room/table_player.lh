@@ -60,9 +60,9 @@
       "_$type": "GWidget",
       "name": "info",
       "x": 21,
-      "y": 296,
+      "y": 261,
       "width": 257,
-      "height": 99,
+      "height": 134,
       "background": {
         "_$type": "DrawRectCmd",
         "fillColor": "rgba(0,0,0,0.5882352941176471)"
@@ -74,8 +74,8 @@
           "_$type": "GTextField",
           "name": "infotxt",
           "width": 183,
-          "height": 99,
-          "text": "场次：{total=1000}\n胜率：{win=0}%\n逃跑：{escape=0}",
+          "height": 134,
+          "text": "积分：{score=0}\n场次：{total=1000}\n胜率：{win=0}%\n逃跑：{escape=0}",
           "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
           "fontSize": 30,
           "color": "#ffffff",
@@ -142,6 +142,32 @@
       "height": 60,
       "title": "踢出房间",
       "titleFontSize": 30
+    },
+    {
+      "_$id": "3u4kby64",
+      "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+      "_$var": true,
+      "name": "btn_change",
+      "active": true,
+      "x": 75,
+      "y": 174,
+      "visible": false,
+      "width": 148,
+      "height": 60,
+      "title": "交换座位",
+      "titleFontSize": 30
+    },
+    {
+      "_$id": "bwdqzire",
+      "_$var": true,
+      "_$type": "GImage",
+      "name": "role",
+      "x": 243,
+      "y": 4,
+      "width": 50,
+      "height": 52,
+      "visible": false,
+      "src": "res://9c9f3789-c1c0-4caa-81a3-d2f9df56188e"
     }
   ]
 }

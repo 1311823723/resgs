@@ -24,7 +24,6 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
     private generalService = new GeneralStatsService();
     private reputationService = new ReputationService();
     private reconnectTokens: ReconnectToken[] = [];
-    private surrenders: { [key: string]: boolean } = {};
     private jubaos: { [key: string]: string[] } = {};
     private pingbis: { [key: string]: string[] } = {};
 
@@ -37,6 +36,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
     async onCreate(options: RoomJoinData) {
         this.roomId = generateRoomId();
         this.state = new RoomState();
+        this.setSeatReservationTime(60);
         await this.setMetadata({
             options: options.options,
             playerCount: 0,
@@ -56,6 +56,24 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
                 this.state.game.response(message);
             }
         });
+        this.onMessage('response_luckcard', (client, message) => {
+            if (this.state.game) {
+                const player = this.state.players
+                    .values()
+                    .find((v) => v.client === client);
+                if (player) {
+                    const game_player = this.state.game.players.find(
+                        (v) => v.playerId === player.playerId
+                    );
+                    if (game_player) {
+                        this.state.game.response_luckycard(
+                            game_player,
+                            message.exec
+                        );
+                    }
+                }
+            }
+        });
         this.onMessage('tick', this.handleTick.bind(this));
         this.onMessage('chat', this.chat.bind(this));
         this.onMessage('prechoose', this.prechoose.bind(this));
@@ -66,6 +84,15 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         this.onMessage('skip_wuxie', this.skip_wuxie.bind(this));
         this.onMessage('jubao', this.jubao.bind(this));
         this.onMessage('pingbi', this.pingbi.bind(this));
+        this.onMessage('join_game', (client, message) => {
+            this.joinGame(client, message);
+        });
+        this.onMessage('join_spectate', (client, message) => {
+            this.joinSpectate(client, message);
+        });
+        this.onMessage('change_seat', (client, message) => {
+            this.joinGame(client, message);
+        });
         // console.log(`[RoomCreated] RoomId=${this.roomId}`);
     }
 
@@ -138,7 +165,14 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         }
         //非等待
         if (this.metadata.state !== 'wait') {
-            throw new ServerError(ServerCode.RoomIsStarted);
+            if (
+                this.state.game &&
+                this.state.game.players.find((v) => v.username === username)
+            ) {
+                //房间内有同名玩家
+            } else {
+                throw new ServerError(ServerCode.RoomIsStarted);
+            }
         }
         //玩家人数达到上限
         if (this.state.players.size >= roomoptions.playerCountMax) {
@@ -151,58 +185,62 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         const { username, token, spectate, needData } = options;
         const user = UserManager.inst.onlinePlayers[username];
         const roomoptions = this.state.options;
-        const reconnectToken =
-            user.rooms[this.roomId] && user.rooms[this.roomId].reconnectToken;
+        let playerId: string;
+        if (!spectate) {
+            const reconnectToken =
+                user.rooms[this.roomId] &&
+                user.rooms[this.roomId].reconnectToken;
 
-        const rtoken = this.reconnectTokens.find(
-            (v) =>
-                v.token === reconnectToken &&
-                v.username === user.userdata.username
-        );
-        if (reconnectToken) {
-            if (this.state.game) {
-                const player = this.state.game.getPlayer(rtoken.playerId);
-                if (player) {
-                    player.removeMark('__offline');
-                    player.removeMark('__offline__escape');
-                    if (needData) {
-                        this.sendReconnectData(client, player.playerId);
+            const rtoken = this.reconnectTokens.find(
+                (v) =>
+                    v.token === reconnectToken &&
+                    v.username === user.userdata.username
+            );
+            if (reconnectToken) {
+                if (this.state.game) {
+                    const player = this.state.game.getPlayer(rtoken.playerId);
+                    if (player) {
+                        player.removeMark('__offline');
+                        player.removeMark('__offline__escape');
+                        if (needData) {
+                            this.sendReconnectData(client, player.playerId);
+                        }
+                        playerId = rtoken.playerId;
                     }
                 }
+                lodash.remove(this.reconnectTokens, rtoken);
+                if (user.rooms[this.roomId]) {
+                    user.rooms[this.roomId].reconnectToken = null;
+                }
             }
-            lodash.remove(this.reconnectTokens, rtoken);
-            if (user.rooms[this.roomId]) {
-                user.rooms[this.roomId].reconnectToken = null;
+
+            if (!reconnectToken) {
+                if (this.state.game) {
+                    const player = this.state.game.players.find(
+                        (v) => v.username === username
+                    );
+                    if (player) {
+                        player.removeMark('__offline');
+                        player.removeMark('__escape');
+                        player.removeMark('__offline__escape');
+                        this.sendReconnectData(client, player.playerId);
+                        playerId = player.playerId;
+                    }
+                }
+                lodash.remove(this.reconnectTokens, rtoken);
+                if (user.rooms[this.roomId]) {
+                    user.rooms[this.roomId].reconnectToken = null;
+                }
             }
         }
 
         if (!user.rooms[this.roomId]) {
             UserManager.inst.joinRoom(username, this, client);
         }
-        const datamode = this.metadata.options.settings.datamode;
+        const datamode = this.metadata.options.settings.datamode as string;
 
         if (spectate) {
-            const spectater = new SpectateState();
-            spectater.token = token;
-            spectater.client = client;
-            spectater.playerId = client.sessionId;
-            spectater.key = spectater.playerId;
-            spectater.username = user.userdata.username;
-            spectater.avatar = user.userdata.profile.avatar;
-            const data = user.userdata.statsByMode?.[datamode] ?? {
-                matches: 0,
-                wins: 0,
-                escapes: 0,
-            };
-            if (data) {
-                spectater.total = data.matches;
-                spectater.win = data.wins;
-                spectater.escape = data.escapes;
-            }
-            spectater.spectateBy = this.state.players
-                .values()
-                .find((v) => !!v)?.playerId;
-            this.state.spectates.set(spectater.key, spectater);
+            const spectater = this.joinSpectate(client, { username, token });
             // console.log(
             //     `[SpectaterJoined] RoomId=${this.roomId} SessionId=${client.sessionId} User=${user.username}`
             // );
@@ -214,28 +252,15 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
             return;
         }
 
-        const player = new PlayerState();
-        player.token = token;
-        player.client = client;
-        player.playerId = rtoken?.playerId ?? client.sessionId;
-        player.key = player.playerId;
-        player.username = user.userdata.username;
-        player.avatar = user.userdata.profile.avatar;
-        const data = user.userdata.statsByMode?.[datamode] ?? {
-            matches: 0,
-            wins: 0,
-            escapes: 0,
-        };
-        if (data) {
-            player.total = data.matches;
-            player.win = data.wins;
-            player.escape = data.escapes;
-        }
+        const player = this.joinGame(client, {
+            username,
+            token,
+            playerId: playerId ?? client.sessionId,
+        });
         if (options.create) {
             player.ready = true;
             player.isOwner = true;
         }
-        this.state.players.set(player.key, player);
         await this.setMetadata({
             playerCount: this.state.players.size,
         });
@@ -416,15 +441,155 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         }
     }
 
+    private joinSpectate(
+        client: Client,
+        message: {
+            username: string;
+            token: string;
+        }
+    ) {
+        const user = UserManager.inst.onlinePlayers[message.username];
+        if (!user) return;
+        const player = this.state.players
+            .values()
+            .find((v) => v.client === client);
+        if (player) {
+            this.state.players.delete(player.key);
+            if (player.isOwner) {
+                const newOnwer = this.state.players.values().find((v) => !!v);
+                if (newOnwer) {
+                    newOnwer.isOwner = true;
+                    newOnwer.ready = true;
+                } else {
+                    this.disconnect();
+                }
+            }
+        }
+        const datamode = this.metadata.options.settings.datamode as string;
+        const spectater = new SpectateState();
+        const token = message.token;
+        spectater.token = token;
+        spectater.client = client;
+        spectater.playerId = client.sessionId;
+        spectater.key = spectater.playerId;
+        spectater.username = user.userdata.username;
+        spectater.avatar = user.userdata.profile.avatar;
+        const data = user.userdata.statsByMode?.[datamode] ?? {
+            matches: 0,
+            wins: 0,
+            escapes: 0,
+            score: 0,
+        };
+        if (data) {
+            spectater.total = data.matches;
+            spectater.win = data.wins;
+            spectater.escape = data.escapes;
+            spectater.score = data.score ?? 0;
+        }
+        spectater.spectateBy = this.state.players
+            .values()
+            .find((v) => !!v)?.playerId;
+        this.state.spectates.set(spectater.key, spectater);
+        return spectater;
+    }
+
+    private joinGame(
+        client: Client,
+        message: {
+            username: string;
+            seat?: string;
+            token: string;
+            playerId?: string;
+        }
+    ) {
+        if (this.state.players.size >= this.state.options.playerCountMax)
+            return;
+        const user = UserManager.inst.onlinePlayers[message.username];
+        if (!user) return;
+        const spectater = this.state.spectates
+            .values()
+            .find((v) => v.client === client);
+        if (spectater) {
+            this.state.spectates.delete(spectater.key);
+        }
+        const seat = message.seat;
+        const oldplayer = this.state.players
+            .values()
+            .find((v) => v.client === client);
+        if (oldplayer) {
+            // console.log(seat);
+            if (this.state.players.values().find((v) => v.seattag === seat)) {
+                return;
+            }
+            this.state.players.delete(oldplayer.key);
+        }
+        const player = new PlayerState();
+        const datamode = this.metadata.options.settings.datamode as string;
+        const tags =
+            (this.metadata.options.settings.seattag as string)?.split(',') ??
+            Array.from(
+                { length: this.state.options.playerCountMax },
+                (_, index) => (index + 1).toString()
+            );
+        if (
+            seat &&
+            tags.includes(seat) &&
+            !this.state.players.values().find((v) => v.seattag === seat)
+        ) {
+            player.seattag = seat;
+        } else {
+            player.seattag = tags.find(
+                (v) => !this.state.players.values().find((p) => p.seattag === v)
+            );
+        }
+        const token = message.token;
+        player.token = token;
+        player.client = client;
+        player.playerId = message.playerId ?? client.sessionId;
+        player.key = player.playerId;
+        player.username = user.userdata.username;
+        player.avatar = user.userdata.profile.avatar;
+        const data = user.userdata.statsByMode?.[datamode] ?? {
+            matches: 0,
+            wins: 0,
+            escapes: 0,
+            score: 0,
+        };
+        if (data) {
+            player.total = data.matches;
+            player.win = data.wins;
+            player.escape = data.escapes;
+            player.score = data.score ?? 0;
+        }
+        if (oldplayer && oldplayer.isOwner) {
+            player.isOwner = true;
+            player.ready = true;
+        }
+        this.state.players.set(player.key, player);
+        return player;
+    }
+
     private addai(client: Client, message: any) {
         if (this.metadata.state !== 'wait') return;
         if (this.state.players.size < this.state.options.playerCountMax) {
             const player = new PlayerState();
+            const tags =
+                (this.metadata.options.settings.seattag as string)?.split(
+                    ','
+                ) ??
+                Array.from(
+                    { length: this.state.options.playerCountMax },
+                    (_, index) => (index + 1).toString()
+                );
+            player.seattag = tags.find(
+                (v) => !this.state.players.values().find((p) => p.seattag === v)
+            );
             player.token = `robot${this.robotid++}`;
             player.playerId = player.token;
             player.username = player.token;
             player.avatar = 'http://res.resgs.com/generals/shibingn/image.png';
             player.total = 0;
+            player.score = 0;
             player.win = 0;
             player.escape = 0;
             player.ready = true;
@@ -448,59 +613,10 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
             .find((v) => v.client === client);
         if (!_player) return;
         const playerId = _player.playerId;
-        if (this.surrenders[playerId]) return;
         if (this.state.game) {
             const room = this.state.game;
             const player = room.getPlayer(playerId);
-            if (player) {
-                if (player.death) return;
-                if (room.players.find((v) => v.isNoneKingdom())) return;
-                if (room.aliveCount === 2) {
-                    this.surrenders[playerId] = true;
-                    const win = room.playerAlives.find((v) => v !== player);
-                    room.gameOver(
-                        room.players.filter((v) => room.sameAsKingdom(win, v)),
-                        'surrender'
-                    );
-                } else {
-                    const kingdoms = room.getKingdoms();
-                    const bigs = kingdoms.map((v) =>
-                        room.getPlayerCountByKingdom(v)
-                    );
-                    const big = Math.max(...bigs);
-                    if (
-                        big > room.aliveCount / 2 &&
-                        room.getPlayerCountByKingdom(player.kingdom) !== big
-                    ) {
-                        this.surrenders[playerId] = true;
-                    }
-                    if (
-                        Object.keys(this.surrenders).length >=
-                        room.aliveCount - big
-                    ) {
-                        room.gameOver(
-                            room.players.filter(
-                                (v) =>
-                                    room.getPlayerCountByKingdom(v.kingdom) ===
-                                    big
-                            ),
-                            'surrender'
-                        );
-                    }
-                }
-                const count = Object.keys(this.surrenders).length;
-                this.broadcast('surrender_result', {
-                    count,
-                });
-                if (count === 1) {
-                    setTimeout(() => {
-                        this.surrenders = {};
-                        this.broadcast('surrender_result', {
-                            timeout: true,
-                        });
-                    }, 15000);
-                }
-            }
+            room.handleSurrender(player);
         }
     }
 
@@ -673,7 +789,8 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
                         this.roomId,
                         this.metadata.options,
                         this.broadcastMethod.bind(this),
-                        this.handleGameOver.bind(this)
+                        this.handleGameOver.bind(this),
+                        this.sendMessage.bind(this)
                     );
                     this.broadcast('confirm_start', {});
                     setTimeout(() => {
@@ -726,60 +843,89 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         this.broadcast('game_message', message, { except });
     }
 
+    private sendMessage(players: GamePlayer[], type: string, data: any) {
+        players.forEach((v) => {
+            const to = this.state.players
+                .values()
+                .find((v) => v.playerId === v.playerId);
+            if (to && to.client) {
+                to.client.send(type, data);
+            }
+        });
+    }
+
     private async handleGameOver(wins: GamePlayer[], reason: string) {
         const game = this.state.game;
         if (reason !== 'disponse') {
             //记录玩家数据
-            const datamode = this.metadata.options.settings.datamode;
+            const datamode = this.metadata.options.settings.datamode as string;
             this.userService.recordGameResult({
                 mode: datamode,
-                players: game.players.map((v) => {
-                    //房间本地更新数据
-                    const isWin = wins.includes(v);
-                    const escaped =
-                        v.hasMark('__escape') || v.hasMark('__offline__escape');
-                    const state = this.state.players
-                        .values()
-                        .find((s) => s.playerId === v.playerId);
-                    if (state) {
-                        state.total++;
-                        state.win += isWin ? 1 : 0;
-                        state.escape += escaped ? 1 : 0;
-                    }
-
-                    //内存数据更新
-                    const user = UserManager.inst.onlinePlayers[v.username];
-                    if (user && user.userdata) {
-                        const userdata = user.userdata.statsByMode?.[
-                            datamode
-                        ] ?? {
-                            matches: 0,
-                            wins: 0,
-                            escapes: 0,
-                        };
-                        userdata.matches++;
-                        userdata.wins += isWin ? 1 : 0;
-                        userdata.escapes += escaped ? 1 : 0;
-                        if (!user.userdata.statsByMode) {
-                            user.userdata.statsByMode = {};
-                        }
-                        user.userdata.statsByMode[datamode] = userdata;
-                    }
-                    return {
-                        username: v.username,
-                        kingdom: v.kingdom,
-                        isWinner: wins.includes(v),
-                        escaped:
+                players: game.players
+                    .map((v) => {
+                        let score =
+                            datamode === 'role_rank'
+                                ? v.mvp_score.role_rank_score ?? 0
+                                : 0;
+                        //房间本地更新数据
+                        const isWin = wins.includes(v);
+                        const escaped =
                             v.hasMark('__escape') ||
-                            (v.alive && v.hasMark('__offline')),
-                    };
-                }),
+                            v.hasMark('__offline__escape');
+                        const state = this.state.players
+                            .values()
+                            .find((s) => s.playerId === v.playerId);
+                        if (state) {
+                            state.total++;
+                            state.win += isWin ? 1 : 0;
+                            state.escape += escaped ? 1 : 0;
+                            state.score += score;
+                        }
+
+                        //内存数据更新
+                        const user = UserManager.inst.onlinePlayers[v.username];
+                        if (user && user.userdata) {
+                            const userdata = user.userdata.statsByMode?.[
+                                datamode
+                            ] ?? {
+                                matches: 0,
+                                wins: 0,
+                                escapes: 0,
+                                score: 0,
+                            };
+                            userdata.matches++;
+                            userdata.wins += isWin ? 1 : 0;
+                            userdata.escapes += escaped ? 1 : 0;
+                            userdata.score += score;
+                            if (!user.userdata.statsByMode) {
+                                user.userdata.statsByMode = {};
+                            }
+                            user.userdata.statsByMode[datamode] = userdata;
+                        } else {
+                            return;
+                        }
+                        return {
+                            username: v.username,
+                            score,
+                            role: v.role,
+                            kingdom: v.kingdom,
+                            isWinner: wins.includes(v),
+                            escaped:
+                                v.hasMark('__escape') ||
+                                (v.alive && v.hasMark('__offline')),
+                        };
+                    })
+                    .filter((v) => v),
             });
-            this.generalService.processGameResult({
-                mode: datamode,
-                generals: Object.values(game.generalsRecords),
-            });
+            this.generalService.processGameResult(
+                {
+                    mode: datamode,
+                    generals: Object.values(game.generalsRecords),
+                },
+                wins.map((v) => v.playerId)
+            );
             for (const player of this.state.game.players) {
+                if (player.playerId.includes('robot')) continue;
                 if (player.hasMark('__offline__escape')) {
                     //扣除玩家10点信誉分
                     await this.reputationService.deductReputationScore(
@@ -807,6 +953,12 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
             }
         });
         this.setMetadata({ state: 'wait' }).then(() => updateLobby(this));
+        Object.keys(UserManager.inst.onlinePlayers).forEach((v) => {
+            const player = UserManager.inst.onlinePlayers[v];
+            if (player && player.rooms[this.roomId]) {
+                player.rooms[this.roomId].reconnectToken = null;
+            }
+        });
     }
 
     /** 获取丢失的包 */
@@ -827,8 +979,8 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
     ) {
         if (this.state.game) {
             client.send('reconnect_data', {
-                msgId: this.state.game.messages.at(-1).msgId,
-                data: this.state.game.getReconnectData(selfId),
+                data: this.state.game.getReconnectData(),
+                selfId: selfId,
                 spectate,
             });
         }
@@ -845,8 +997,30 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         options.luckyCardCount = option.luckyCardCount;
         options.extensions = JSON.stringify(option.extensions);
         options.generals = JSON.stringify(option.generals);
-        options.settings = JSON.stringify(option.settings);
 
+        //给房间增加席位
+        if (option.mode === '3v3') {
+            option.settings.seattag = (
+                option.playerCountMax === 6
+                    ? [
+                          'cool_zhushuai0',
+                          'cool_qianfeng1',
+                          'cool_qianfeng2',
+                          'warm_zhushuai0',
+                          'warm_qianfeng1',
+                          'warm_qianfeng2',
+                      ]
+                    : ['cool_zhushuai0', 'warm_zhushuai0']
+            ).join(',');
+        } else if (option.mode === '1v1') {
+            option.settings.seattag = ['xianshou0', 'houshou1'].join(',');
+        } else {
+            option.settings.seattag = Array.from(
+                { length: option.playerCountMax },
+                (_, index) => index + 1
+            ).join(',');
+        }
+        options.settings = JSON.stringify(option.settings);
         this.state.options = options;
         await this.setMetadata({
             options: option,
@@ -855,6 +1029,12 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
     }
 
     async onDispose() {
+        Object.keys(UserManager.inst.onlinePlayers).forEach((v) => {
+            const player = UserManager.inst.onlinePlayers[v];
+            if (player && player.rooms[this.roomId]) {
+                delete player.rooms[this.roomId];
+            }
+        });
         await this.state.game?.gameOver([], 'disponse');
     }
 }

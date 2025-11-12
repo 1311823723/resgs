@@ -304,12 +304,12 @@ bahuangsishiling.addEffect(
                 showui: 'default',
             });
             if (skill) {
-                const effect = skill.effects.at(0);
-                if (effect) {
+                const effect = skill.effects.at(0) as TriggerEffect;
+                if (effect && effect.getSelectorName) {
                     const req = await room.doRequest({
                         player: from,
                         get_selectors: {
-                            selectorId: this.getSelectorName('skill_cost'),
+                            selectorId: effect.getSelectorName('skill_cost'),
                             context,
                         },
                     });

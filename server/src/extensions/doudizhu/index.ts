@@ -1,3 +1,4 @@
+import { AreaType } from '../../core/area/area.type';
 import { CardPut, VirtualCardData } from '../../core/card/card.types';
 import { ChooseGeneralData } from '../../core/choose/types/choose.general';
 import { EventTriggers } from '../../core/event/triggers';
@@ -5,6 +6,7 @@ import { DieEvent } from '../../core/event/types/event.die';
 import { PhaseEvent } from '../../core/event/types/event.turn';
 import { General } from '../../core/general/general';
 import { GamePlayer } from '../../core/player/player';
+import { Phase } from '../../core/player/player.types';
 import { PriorityType, StateEffectType } from '../../core/skill/skill.types';
 
 export const game_doudizhu_rules = sgs.Skill({
@@ -44,14 +46,13 @@ game_doudizhu_rules.addEffect(
                                     title: '叫分',
                                     timebar: room.responseTime,
                                     prompt: '请叫分',
+                                    buttons: context.scores,
                                 },
                                 complete: true,
+                                filter_buttons(item, selected) {
+                                    return item.at(0) !== '!';
+                                },
                             },
-                            option: room.createChooseOptions({
-                                step: 2,
-                                count: 1,
-                                selectable: context.scores,
-                            }),
                         },
                         options: {
                             canCancle: false,
@@ -85,7 +86,7 @@ game_doudizhu_rules.addEffect(
                             showMainButtons: false,
                             prompt: '',
                             thinkPrompt: '选择武将牌',
-                            ms: 45,
+                            ms: room.options.chooseGeneralTIme,
                         },
                     };
                 },
@@ -114,6 +115,7 @@ game_doudizhu_rules.addEffect(
                 scores.push('score_not');
                 context.scores = scores;
                 context.generals = generals.get(player);
+                player.setProperty('phase', Phase.JiaoDiZhu);
                 const req = await room.doRequest({
                     player,
                     get_selectors: {
@@ -121,13 +123,18 @@ game_doudizhu_rules.addEffect(
                         context,
                     },
                 });
-                const result = room.getResult(req, 'option').result as string[];
+                const result = room.getResult(req, 'general')
+                    .windowResult as string[];
                 if (result.includes('300')) {
+                    player.setMark('doudizhu_score', 300);
+                    player.setProperty('phase', Phase.ConfirmScore);
                     maxScore = 300;
                     dizhu = player;
                     break;
                 }
                 if (result.includes('200')) {
+                    player.setMark('doudizhu_score', 200);
+                    player.setProperty('phase', Phase.ConfirmScore);
                     if (maxScore < 200) {
                         maxScore = 200;
                         dizhu = player;
@@ -135,6 +142,8 @@ game_doudizhu_rules.addEffect(
                     continue;
                 }
                 if (result.includes('100')) {
+                    player.setMark('doudizhu_score', 100);
+                    player.setProperty('phase', Phase.ConfirmScore);
                     if (maxScore < 100) {
                         maxScore = 100;
                         dizhu = player;
@@ -142,6 +151,7 @@ game_doudizhu_rules.addEffect(
                     continue;
                 }
                 if (result.includes('score_not')) {
+                    player.setProperty('phase', Phase.NotScore);
                     continue;
                 }
             }
@@ -159,11 +169,13 @@ game_doudizhu_rules.addEffect(
             room.sortPlayers(room._players);
             dizhu.setProperty('role', 'dizhu');
             room.players.forEach((v) => {
+                v.removeMark('doudizhu_score');
+                v.setProperty('phase', Phase.None);
                 if (v !== dizhu) {
                     v.setProperty('role', 'nongmin');
                 }
+                v.setProperty('rolePut', CardPut.Up);
             });
-            await room.delay(1);
             room.setProperty('updateSeat', 1);
             await room.delay(1);
             room.currentTurn.player = dizhu;
@@ -174,7 +186,7 @@ game_doudizhu_rules.addEffect(
                 .map((v) => {
                     const gs = room.getGeneralByName(v);
                     const id = gs[sgs.utils.randomInt(0, gs.length - 1)].id;
-                    room.recordGeneral(id, ['isOffered']);
+                    room.recordGeneral(dizhu.playerId, id, ['isOffered']);
                     return id;
                 });
             generals.get(dizhu)?.push(...newGenerals);
@@ -200,9 +212,26 @@ game_doudizhu_rules.addEffect(
                     result.push(room.getGeneral('default.shibingn'));
                 }
                 v.player.setProperty('_head', result[0].id);
-                room.recordGeneral(result[0].id, ['isInitialPick']);
+                room.recordGeneral(v.player.playerId, result[0].id, [
+                    'isInitialPick',
+                ]);
             });
             return true;
+        },
+    })
+);
+
+/** 农民互通手牌 */
+game_doudizhu_rules.addEffect(
+    sgs.StateEffect({
+        [StateEffectType.FieldCardEyes](from, to) {
+            return (
+                from.role === 'nongmin' &&
+                to.area.type === AreaType.Hand &&
+                to.area.player &&
+                to.area.player !== from &&
+                to.area.player.role === 'nongmin'
+            );
         },
     })
 );
@@ -221,12 +250,12 @@ game_doudizhu_rules.addEffect(
             if (dizhu && dizhu.alive) {
                 await room.addSkill('doudizhu.feiyang', dizhu, {
                     source: 'system',
-                    showui: 'default',
+                    showui: 'other',
                     log: false,
                 });
                 await room.addSkill('doudizhu.bahu', dizhu, {
                     source: 'system',
-                    showui: 'default',
+                    showui: 'other',
                     log: false,
                 });
             }
@@ -351,8 +380,11 @@ game_doudizhu_rules.addEffect(
         trigger: EventTriggers.ConfirmRole,
         can_trigger(room, player, data: DieEvent) {
             return (
-                data.player.role === 'dizhu' ||
-                !room.playerAlives.find((v) => v.role === 'nongmin' && v.alive)
+                (data.player.role === 'dizhu' ||
+                    !room.playerAlives.find(
+                        (v) => v.role === 'nongmin' && v.alive
+                    )) &&
+                room.players.every((v) => v.rest === 0)
             );
         },
         async cost(room, data: DieEvent, context) {
@@ -516,6 +548,7 @@ sgs.loadTranslation({
     ['score_not']: '不叫',
     ['ddz.reward.draw']: '摸两张牌',
     ['ddz.reward.recover']: '回复一点体力',
+    [game_doudizhu_rules.name]: '',
 });
 
 sgs.SkillSetting(dizhu_feiyang, {

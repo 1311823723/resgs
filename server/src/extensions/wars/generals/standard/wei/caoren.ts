@@ -13,7 +13,6 @@ export const caoren = sgs.General({
     kingdom: 'wei',
     hp: 2,
     gender: Gender.Male,
-    isWars: true,
 });
 
 export const jushou = sgs.Skill({

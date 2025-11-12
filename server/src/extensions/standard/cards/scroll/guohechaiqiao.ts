@@ -11,11 +11,12 @@ export const guohechaiqiao_choose = sgs.TriggerEffect({
         const target = context.targets.at(0);
         return {
             choose: () => {
+                const count = context.count;
                 return {
                     selectors: {
                         cards: room.createDropCards(from, {
                             step: 1,
-                            count: 1,
+                            count,
                             selecte_type: 'rows',
                             selectable: target.getAreaCards(),
                             data_rows: target.getCardsToArea('hej'),
@@ -53,6 +54,7 @@ export const guohechaiqiao = sgs.CardUse({
     },
     async effect(room, target, data: UseCardEvent) {
         const { from, current } = data;
+        const count = data.data.choose_count ?? 1;
         const s = room.getData<TriggerEffect>('guohechaiqiao_choose');
         const req = await room.doRequest({
             player: from,
@@ -61,6 +63,7 @@ export const guohechaiqiao = sgs.CardUse({
                 context: {
                     from,
                     targets: [current.target],
+                    count,
                 },
             },
         });

@@ -236,7 +236,6 @@ pozhu.addEffect(
                 },
                 source: data,
                 reason: this.name,
-                transform: this,
             });
         },
         async effect(room, data, context) {
@@ -276,7 +275,6 @@ pozhu.addEffect(
                             },
                             source: data,
                             reason: this.name,
-                            transform: this,
                             reqOptions: {
                                 canCancle: true,
                             },

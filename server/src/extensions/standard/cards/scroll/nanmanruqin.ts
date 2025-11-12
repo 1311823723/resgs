@@ -28,7 +28,7 @@ export const nanmanruqin = sgs.CardUse({
         const cards = ['sha'];
         let play: PlayCardEvent;
         if (!data.cantResponse.includes(current.target)) {
-            play = await room.needPlayCard({
+            play = (await room.needPlayCard({
                 from: current.target,
                 cards,
                 source: data,
@@ -39,7 +39,21 @@ export const nanmanruqin = sgs.CardUse({
                     prompt: '@nanmanruqin_response',
                     thinkPrompt: '@@nanmanruqin_response',
                 },
-            });
+            })) as PlayCardEvent;
+            if (data.data.yuanliang_effect) {
+                play = (await room.needPlayCard({
+                    from: current.target,
+                    cards,
+                    source: data,
+                    reason: this.name,
+                    reqOptions: {
+                        canCancle: true,
+                        showMainButtons: true,
+                        prompt: '@nanmanruqin_response',
+                        thinkPrompt: '@@nanmanruqin_response',
+                    },
+                })) as PlayCardEvent;
+            }
         }
         if (!play) {
             await room.damage({

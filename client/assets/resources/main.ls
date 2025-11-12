@@ -20,8 +20,9 @@
   "_$child": [
     {
       "_$id": "gf4w1lbo",
+      "_$var": true,
       "_$type": "GWidget",
-      "name": "widget",
+      "name": "game",
       "width": 1920,
       "height": 1080,
       "relations": [
@@ -86,6 +87,36 @@
           "height": 1080,
           "visible": false,
           "_$child": [
+            {
+              "_$id": "xuxoxl2g",
+              "_$prefab": "3a8a874a-67cd-49e4-9f4c-28b3aca74748",
+              "_$var": true,
+              "name": "generals_dialog",
+              "active": true,
+              "x": 552,
+              "y": 382,
+              "visible": true
+            },
+            {
+              "_$id": "mn0d93su",
+              "_$prefab": "34e9339a-08e6-47f7-9ffa-0c6dcb322d33",
+              "_$var": true,
+              "name": "cards_dialog",
+              "active": true,
+              "x": 552,
+              "y": 384,
+              "visible": true
+            },
+            {
+              "_$id": "9mgup4w7",
+              "_$prefab": "b921e4cd-49d4-4c6d-ae0c-5aa0631e1914",
+              "_$var": true,
+              "name": "general_dialog",
+              "active": true,
+              "x": 378,
+              "y": 296,
+              "visible": true
+            },
             {
               "_$id": "vnpgqbm2",
               "_$var": true,
@@ -161,6 +192,84 @@
                   "height": 54,
                   "title": "取消",
                   "titleFontSize": 30
+                }
+              ]
+            },
+            {
+              "_$id": "0tctu54p",
+              "_$var": true,
+              "_$type": "GTextField",
+              "name": "text_popup",
+              "x": 1375,
+              "y": 1,
+              "width": 529,
+              "height": 145,
+              "background": {
+                "_$type": "Draw9GridTextureCmd",
+                "texture": {
+                  "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+                  "_$type": "Texture"
+                }
+              },
+              "text": "鏖战模式：来自于身份线下王者之战。当对局时间达到30分钟的新一回合开始时，所有的【桃】均视为【酒】；当对局时间达到50分钟时的新一回合开始时，每名角色的回合结束后，扣减1点体力（不触发技能）",
+              "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+              "fontSize": 25,
+              "color": "#ffffff",
+              "fitContent": 2,
+              "ubb": true,
+              "wordWrap": true,
+              "padding": [
+                5,
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "_$id": "thxdgn60",
+              "_$var": true,
+              "_$type": "GTextInput",
+              "name": "inputpassword",
+              "x": 852,
+              "y": 532,
+              "width": 248,
+              "height": 48,
+              "_mouseState": 2,
+              "text": "",
+              "font": "res://4815de03-74c4-4d1e-8276-0c6d2a3cd1f6",
+              "fontSize": 35,
+              "color": "#FFFFFF",
+              "valign": "middle",
+              "prompt": "输入密码",
+              "promptColor": "#A9A9A9",
+              "_$child": [
+                {
+                  "_$id": "g2slwekl",
+                  "_$type": "GImage",
+                  "name": "img",
+                  "width": 358,
+                  "height": 48,
+                  "src": "res://efd88f85-6c10-4da2-976c-7cec59c23187",
+                  "autoSize": false
+                },
+                {
+                  "_$id": "8js80wq7",
+                  "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+                  "_$var": true,
+                  "name": "btn_password_confirm",
+                  "active": true,
+                  "x": 256,
+                  "y": -1,
+                  "visible": true,
+                  "width": 103,
+                  "height": 55,
+                  "title": " 进入 ",
+                  "_$child": [
+                    {
+                      "_$override": "x9lkyehy",
+                      "fontSize": 25
+                    }
+                  ]
                 }
               ]
             }

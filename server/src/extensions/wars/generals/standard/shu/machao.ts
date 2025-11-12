@@ -252,5 +252,5 @@ machao.addSkill(mashu);
 machao.addSkill(tieqi);
 
 sgs.loadTranslation({
-    ['marks.tieqi']: '铁骑',
+    ['mark.tieqi']: '铁骑',
 });

@@ -270,11 +270,13 @@ export class ChangeEvent extends StateChangeEvent {
         let source: string;
         if (this.is_change_head) {
             this.general = this.player.head;
+            this.player.setProperty('headAsset', '');
             this.player.setProperty('headOpen', true);
             this.player.setProperty('_head', this.to_general.id);
             source = 'head_general';
         } else if (this.is_change_deputy) {
             this.general = this.player.deputy;
+            this.player.setProperty('deputyAsset', '');
             this.player.setProperty('deputyOpen', true);
             this.player.setProperty('_deputy', this.to_general.id);
             source = 'deputy_general';
@@ -292,7 +294,7 @@ export class ChangeEvent extends StateChangeEvent {
                     },
                     {
                         type: 'string',
-                        value: this.general.trueName,
+                        value: this.general?.trueName,
                     },
                     {
                         type: 'string',
@@ -301,23 +303,27 @@ export class ChangeEvent extends StateChangeEvent {
                 ],
             });
             //武将牌归还到武将堆
-            this.player.handArea.remove([this.general]);
-            this.room.generalArea.add([this.general]);
-            //失去所有该武将牌上的技能
-            while (true) {
-                const skill = this.room.skills.find(
-                    (v) =>
-                        v.sourceGeneral === this.general &&
-                        v.player === this.player &&
-                        v.options.source === source
-                );
-                if (skill) await skill.removeSelf();
-                else break;
+            if (this.general) {
+                this.player.handArea.remove([this.general]);
+                this.room.generalArea.add([this.general]);
+                //失去所有该武将牌上的技能
+                while (true) {
+                    const skill = this.room.skills.find(
+                        (v) =>
+                            v.sourceGeneral === this.general &&
+                            v.player === this.player &&
+                            v.options.source === source
+                    );
+                    if (skill) await skill.removeSelf();
+                    else break;
+                }
             }
             //设置新武将
             this.room.generalArea.remove([this.to_general]);
             this.player.handArea.add([this.to_general]);
-            this.room.recordGeneral(this.to_general.id, ['isChangePick']);
+            this.room.recordGeneral(this.player.playerId, this.to_general.id, [
+                'isChangePick',
+            ]);
             //获得新技能
             for (const skill_name of this.to_general.skills) {
                 const skill = await this.room.addSkill(
@@ -431,7 +437,9 @@ export class RemoveEvent extends StateChangeEvent {
             //武将牌归还到武将堆
             this.player.handArea.remove([this.general]);
             this.room.generalArea.add([this.general]);
-            this.room.recordGeneral(this.general.id, ['isRemovals']);
+            this.room.recordGeneral(this.player.playerId, this.general.id, [
+                'isRemovals',
+            ]);
             //失去所有该武将牌上的技能
             while (true) {
                 const skill = this.room.skills.find(

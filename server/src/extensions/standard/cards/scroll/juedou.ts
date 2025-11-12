@@ -26,9 +26,12 @@ export const juedou = sgs.CardUse({
         const { from, card, current, baseDamage = 1 } = data;
         const response: GamePlayer[] = [];
         response.push(current.target);
-        if (current.wushuang.includes(from)) response.push(current.target);
+        const yuanliang = data.data.yuanliang_effect;
+        if (current.wushuang.includes(from) || yuanliang)
+            response.push(current.target);
         response.push(from);
-        if (current.wushuang.includes(current.target)) response.push(from);
+        if (current.wushuang.includes(current.target) || yuanliang)
+            response.push(from);
         while (true) {
             const player = response.shift();
             response.push(player);
@@ -36,7 +39,7 @@ export const juedou = sgs.CardUse({
             const cards = ['sha'];
             let play: PlayCardEvent;
             if (!data.cantResponse.includes(player)) {
-                play = await room.needPlayCard({
+                play = (await room.needPlayCard({
                     from: player,
                     cards,
                     source: data,
@@ -47,7 +50,7 @@ export const juedou = sgs.CardUse({
                         prompt: 'juedou_response',
                         thinkPrompt: 'juedou',
                     },
-                });
+                })) as PlayCardEvent;
             }
             if (!play) {
                 await room.damage({

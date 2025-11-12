@@ -1,0 +1,20 @@
+[
+  {
+    "id": "00_1",
+    "name": "sha",
+    "suit": 1,
+    "color": 0,
+    "point": 1,
+    "attr": [
+      2
+    ]
+  },
+  {
+    "id": "00_2",
+    "name": "shan",
+    "suit": 2,
+    "color": 0,
+    "point": 2,
+    "attr": []
+  }
+]

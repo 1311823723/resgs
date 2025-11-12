@@ -1,11 +1,15 @@
 const { regClass } = Laya;
 import { RoomGameComp } from '../comps/room/RoomGameComp';
+import { GameWindow } from '../comps/window';
 import { ChooseGeneralData } from '../core/choose/types/choose.general';
 import { CustomString } from '../core/custom/custom.type';
-import { WindowOptions } from '../core/room/room.types';
+import { GeneralId } from '../core/general/general.type';
+import { Window1V1Datas, WindowOptions } from '../core/room/room.types';
 import { EntityTypeEnum } from '../enums';
 import { S } from '../singleton';
 import { UIChooseCards } from './UIChooseCards';
+import { UIChooseGeneral1v1 } from './UIChooseGeneral1v1';
+import { UIChooseGeneral3v3 } from './UIChooseGeneral3v3';
 import { UIChooseGeneralDual } from './UIChooseGeneralDual';
 import { UIItems } from './UIItems';
 import { UIOptionButton } from './UIOptionButton';
@@ -18,7 +22,7 @@ export class UIWindow extends UIWindowBase {
 
     public static create(room: RoomGameComp, options: WindowOptions = {}) {
         if (!this.prefab) {
-            this.prefab = Laya.loader.getRes('resources/window/window.lh');
+            this.prefab = Laya.loader.getRes('resources/window/choose.lh');
         }
         const node = S.ui.getObjectFromPool(EntityTypeEnum.Window, () => {
             return this.prefab.create() as UIWindow;
@@ -35,45 +39,63 @@ export class UIWindow extends UIWindowBase {
     /** 是否是客户端主动打开的窗口 */
     public isActiveClinet: boolean = true;
     /** 内容 */
-    public contentNode: UIChooseGeneralDual | UIRows | UIChooseCards | UIItems;
+    public contentNode:
+        | UIChooseGeneralDual
+        | UIChooseGeneral1v1
+        | UIRows
+        | UIChooseCards
+        | UIItems;
     /** 房间对象 */
     public room: RoomGameComp;
     /** 所有按钮 */
     public buttonNodes: Map<string, UIOptionButton> = new Map();
+
+    public win: GameWindow<UIWindow>;
 
     public set(room: RoomGameComp, options: WindowOptions = {}) {
         this.room = room;
         this.isActiveClinet = true;
         this.visible = false;
         this.setOptions(options);
-        this.close.offAll(Laya.Event.CLICK);
-        this.close.on(Laya.Event.CLICK, () => {
+        this.closeButton.offAll(Laya.Event.CLICK);
+        this.closeButton.on(Laya.Event.CLICK, () => {
             room.window.close(this);
         });
     }
 
     public setContent(node: typeof this.contentNode) {
-        this.contentNode = node;
-        this.content.height = Math.min(node.height, 650) + 24;
-        this.content.width = node.width + 10;
-        this.content.addChild(node);
-        this.visible = true;
-        this.center();
-        this.content.scroller.scrollTop(false);
+        if (node) {
+            this.content.children.forEach((v: any) => {
+                if (v) {
+                    v.des?.();
+                    v.removeSelf();
+                }
+            });
+            this.contentNode = node;
+            this.content.height = Math.min(node.height, 900) + 24;
+            this.content.width = node.width + 10;
+            this.content.addChild(node);
+            this.visible = true;
+            this.center();
+            this.content.scroller.scrollTop(false);
+            if (this.win) {
+                this.win.setCenter();
+            }
+        }
     }
 
     public setOptions(options: WindowOptions = {}) {
         //title
         this.id = options.id;
-        this.title.text = this.room.getTranslation(options.title);
-        this.close.visible = !!options.showCloseButton;
+        this.txt.text = this.room.getTranslation(options.title);
+        this.closeButton.visible = !!options.showCloseButton;
         if (options.timebar) {
             this.startCountDown(options.timebar, options.prompt);
         } else {
             this.endCountDown();
         }
         //buttons
-        this.buttons.children.forEach((v) => {
+        this.buttonNodes.forEach((v) => {
             v.destroy();
         });
         this.buttons.removeChildren();
@@ -121,13 +143,9 @@ export class UIWindow extends UIWindowBase {
     }
 
     destroy(): void {
-        this.content_pool.addChild(this.contentNode);
         this.contentNode?.des();
         this.contentNode = undefined;
-        this.general_dual.visible = false;
-        this.rows.visible = false;
-        this.cards.visible = false;
-        this.buttons.children.forEach((v) => {
+        this.buttonNodes.forEach((v) => {
             v.destroy();
         });
         this.buttons.removeChildren();
@@ -140,19 +158,11 @@ export class UIWindow extends UIWindowBase {
     }
 
     setDatas(data: any[]) {
-        this.cards.visible = true;
-        this.cards.pos(0, 0);
-        this.cards.window = this;
-        this.contentNode = this.cards;
-        this.cards.init(data);
+        UIChooseCards.create(data, this);
     }
 
     setChooseGeneralDual(data: ChooseGeneralData) {
-        this.general_dual.visible = true;
-        this.general_dual.pos(0, 0);
-        this.general_dual.window = this;
-        this.contentNode = this.general_dual;
-        this.general_dual.init(data);
+        UIChooseGeneralDual.create(data, this);
     }
 
     setRows(
@@ -161,11 +171,7 @@ export class UIWindow extends UIWindowBase {
             cards: any[];
         }[]
     ) {
-        this.rows.visible = true;
-        this.rows.pos(0, 0);
-        this.rows.window = this;
-        this.contentNode = this.rows;
-        this.rows.init(data);
+        UIRows.create(data, this);
     }
 
     setItems(
@@ -178,10 +184,36 @@ export class UIWindow extends UIWindowBase {
         }[],
         isDrag: boolean = false
     ) {
-        this.items.visible = true;
-        this.items.pos(0, 0);
-        this.items.window = this;
-        this.contentNode = this.items;
-        this.items.init(data, isDrag);
+        UIItems.create(data, isDrag, this);
+    }
+
+    set1v1Datas(data: {
+        selectable: GeneralId[];
+        xianshou: GeneralId[];
+        houshou: GeneralId[];
+    }) {
+        if (
+            this.contentNode &&
+            this.contentNode instanceof UIChooseGeneral1v1
+        ) {
+            this.contentNode.renderGenerals(data);
+        } else {
+            UIChooseGeneral1v1.create(data, this);
+        }
+    }
+
+    set3v3Datas(data: {
+        selectable: GeneralId[];
+        xianshou: GeneralId[];
+        houshou: GeneralId[];
+    }) {
+        if (
+            this.contentNode &&
+            this.contentNode instanceof UIChooseGeneral3v3
+        ) {
+            this.contentNode.renderGenerals(data);
+        } else {
+            UIChooseGeneral3v3.create(data, this);
+        }
     }
 }

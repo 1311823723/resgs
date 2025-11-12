@@ -33,7 +33,7 @@ xinsheng.addEffect(
                 'random'
             );
             if (general.length) {
-                await room.addWarsHuashen(from, general.at(0), 'mark.huashen');
+                await room.addHuashen(from, general.at(0), 'mark.huashen');
             }
             return true;
         },
@@ -125,7 +125,7 @@ huashen.addEffect(
                 });
                 const obs = req.result.results.general.result as General[];
                 for (const general of obs) {
-                    await room.addWarsHuashen(from, general, 'mark.huashen');
+                    await room.addHuashen(from, general, 'mark.huashen');
                 }
             } else {
                 context.generals = room.getGeneralIds(huashen);
@@ -138,14 +138,14 @@ huashen.addEffect(
                 });
                 const rep = req.result.results.general.result.at(0) as General;
                 if (rep) {
-                    await room.removeWarsHuashen(from, rep, 'mark.huashen');
+                    await room.removeHuashen(from, rep, 'mark.huashen');
                     const general = room.generalArea.get(
                         1,
                         sgs.DataType.General,
                         'random'
                     );
                     if (general.length) {
-                        await room.addWarsHuashen(
+                        await room.addHuashen(
                             from,
                             general.at(0),
                             'mark.huashen'
@@ -154,6 +154,23 @@ huashen.addEffect(
                 }
             }
         },
+        lifecycle: [
+            {
+                trigger: EventTriggers.onLose,
+                async on_exec(room, data) {
+                    const huashen = this.player.upArea.generals.filter((v) =>
+                        v.hasMark('mark.huashen')
+                    );
+                    for (const general of huashen) {
+                        await room.removeHuashen(
+                            this.player,
+                            general,
+                            'mark.huashen'
+                        );
+                    }
+                },
+            },
+        ],
     })
 );
 

@@ -121,7 +121,7 @@ yashang.addEffect(
         getSelectors(room, context) {
             return {
                 choose: () => {
-                    const player = room.getPlayer(context.player);
+                    const player = context.from;
                     const count = Math.max(
                         0,
                         5 - player.getEquipCards().length
@@ -149,7 +149,6 @@ yashang.addEffect(
             const { from } = context;
             const count = Math.max(0, 5 - from.getEquipCards().length);
             if (room.sameAsKingdom(from, data.from)) {
-                context.player = from.playerId;
                 if (from.getHandCards().length - count > 0) {
                     const req = await room.doRequest({
                         player: from,
@@ -177,7 +176,6 @@ yashang.addEffect(
             }
 
             if (room.differentAsKingdom(from, data.from)) {
-                context.player = data.from.playerId;
                 if (data.from.getHandCards().length - count > 0) {
                     const req = await room.doRequest({
                         player: data.from,

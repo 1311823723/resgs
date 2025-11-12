@@ -6,13 +6,14 @@ import { UIGameRoom } from '../../ui/UIGameRoom';
 import { PlayerComp } from '../player/PlayerComp';
 import { GameMessageComp } from './GameMessageComp';
 import { RoomTableComp } from './RoomTableComp';
-import { SelfSeatComp } from '../player/SelfSeatComp';
+import { equipPos, SelfSeatComp } from '../player/SelfSeatComp';
 import { FaceAni, GlobalAni } from '../../core/ani.config';
 import { UIBanCountry } from '../../ui/UIBanCountry';
 import { UICard } from '../../ui/UICard';
 import {
     CardAttr,
     CardColor,
+    CardSubType,
     CardSuit,
     SourceData,
     VirtualCardData,
@@ -26,11 +27,10 @@ import { GameRequest } from '../../core/choose/choose.types';
 import { GameChooseComp } from '../choose/GameChooseComp';
 import { GameCardComp } from './GameCardComp';
 import { GameAniComp } from './GameAniComp';
-import { UIEquipSelf } from '../../ui/UIEquipSelf';
 import { UISkillButton } from '../../ui/UISkillButton';
 import { AssetsUrlMapping } from '../../urlmap';
-import { ServerConfig } from '../../config';
-import { RoomState } from '../../models/RoomStata';
+import { fastAudio, ServerConfig } from '../../config';
+import { PlayerState, RoomState } from '../../models/RoomStata';
 import { ChatMessage, RoomReconnectData } from '../../core/room/room.types';
 import { SetMark } from '../../core/custom/custom';
 import { MsgPlayCardMoveAni } from '../../core/message/message.ani';
@@ -40,6 +40,10 @@ import { GamePlayer } from '../../core/player/player';
 import { UIInfoItem } from '../../ui/UIInfoItem';
 import { SeatComp } from '../player/SeatComp';
 import { UISeat } from '../../ui/UISeat';
+import { UIEquip } from '../../ui/UIEquip';
+import { StateEffectType } from '../../core/skill/skill.types';
+import { TablePlayerComp } from '../player/TablePlayerComp';
+import { UIGeneralAvatar } from '../../ui/UIGeneralAvatar';
 
 const { regClass, property } = Laya;
 
@@ -51,28 +55,51 @@ export class RoomGameComp extends Laya.Script {
     public table: RoomTableComp;
     public game: GameRoom;
 
-    protected playerInfoType = 0;
     protected currentPlayerInfo: GamePlayer;
     public isLockLog: boolean = false;
 
     public currentUserName: string;
 
+    /** 创建时间 */
+    createTime: number = Date.now();
+    /** 起始回放信息坐标 */
+    initReplayMsgId: number = 0;
+    /** 回放时间流速 */
+    playbackSpeed: number = 1;
+    /** 回放总时长 */
+    replayAllTime: number = 0;
+
     /** 开始时间 */
     startTime: number;
     /** 已处理的消息 */
-    public _messaged: { message: Message; frame: number; isExcept: boolean }[] =
-        [];
+    public _messaged: Message[] = [];
+    /** 快照 */
+    public snapshots: RoomReconnectData[] = [];
+    /** 所有聊天信息 */
     public chats: ChatMessage[] = [];
+    /** 生成快照时间 */
+    snapshots_time = 0;
     /** 按顺序处理消息 */
     public _msgId: number = -1;
+    public _initMsgId: number = 0;
     /** 暂停处理 */
-    public _pause: boolean = true;
-    /** 重连中 */
-    public _reconnecting: RoomReconnectData;
+    public _pause: boolean = false;
     /** 记录重连数据 */
-    public _reconnecting_data: RoomReconnectData;
+    public _reconnecting_data: {
+        data: RoomReconnectData;
+        selfId: string;
+        spectate: boolean;
+    };
     /** 所有玩家 */
     public players: Map<string, PlayerComp> = new Map();
+    /** 可标记身份列表 */
+    public _roleList: string[] = [];
+    /** 记录玩家信息 */
+    public playerInfos: Map<string, PlayerState> = new Map();
+
+    /** 额外快捷语音 */
+    public extraFastAudios: { generalId: string; url: string; text: string }[] =
+        [];
 
     public jubaos: { [key: string]: boolean } = {};
     public pingbis: { [key: string]: boolean } = {};
@@ -94,7 +121,7 @@ export class RoomGameComp extends Laya.Script {
     public ani: GameAniComp;
 
     //技能按钮
-    public skills: (UISkillButton | UIEquipSelf | UICard)[] = [];
+    public skills: (UISkillButton | UIEquip | UICard)[] = [];
 
     public get self() {
         return this.selfComp?.player;
@@ -105,18 +132,23 @@ export class RoomGameComp extends Laya.Script {
         return this._selfId ?? this.room.sessionId;
     }
 
+    public mainId: string;
+
     public get selfComp() {
         return this.players.get(this.selfId) as SelfSeatComp;
     }
 
-    init(room: Room<RoomState>, table: RoomTableComp) {
+    init(room: Room<RoomState>, table: RoomTableComp, table_chat: string) {
         this.room = room;
         this.table = table;
+        if (table_chat) {
+            this.owner.chatLabel.text =
+                table_chat + '\n----------------------------';
+        }
     }
 
     // 游戏循环状态
-    private _lastRenderTime = 0;
-    private _renderInterval = 33; // 约30FPS
+    private _lastRenderTime = Date.now();
     protected _bigrender = 0;
 
     onAwake(): void {
@@ -130,26 +162,19 @@ export class RoomGameComp extends Laya.Script {
         this.ani = this.owner.addComponent(GameAniComp);
 
         this.owner.round.on(Laya.Event.CLICK, this, () => {
-            this.owner.log.visible = !this.owner.log.visible;
+            this.showMenu();
+            this.owner.log.getController('page').selectedIndex = 0;
         });
         this.owner.liaotian.on(Laya.Event.CLICK, this, () => {
-            this.table.owner.chat.visible = !this.table.owner.chat.visible;
+            this.showMenu();
+            this.owner.log.getController('page').selectedIndex = 1;
         });
 
         this.owner.tuoguan.on(Laya.Event.CLICK, this, this.onTuoguan);
 
-        this.skills.push(this.owner.selfseat.equip31);
-        this.skills.push(this.owner.selfseat.equip32);
-        this.skills.push(this.owner.selfseat.equip33);
-        this.skills.push(this.owner.selfseat.equip34);
-        this.skills.push(this.owner.selfseat.equip35);
-        this.skills.push(this.owner.selfseat.equip36);
-
         this.owner.touxiang.on(Laya.Event.CLICK, this, this.onTouxiang);
 
         this.owner.bg.on(Laya.Event.CLICK, this, () => {
-            this.owner.log.visible = false;
-            this.table.owner.chat.visible = false;
             this.owner.playerinfo.visible = false;
             this.currentPlayerInfo = undefined;
         });
@@ -160,28 +185,6 @@ export class RoomGameComp extends Laya.Script {
             this.table.onSettingShow
         );
 
-        this.owner.general_skills.on(Laya.Event.CLICK, this, () => {
-            this.playerInfoType = 0;
-            if (this.currentPlayerInfo) {
-                this.showPlayerInfo(this.currentPlayerInfo);
-            }
-        });
-        this.owner.equip_skills.on(Laya.Event.CLICK, this, () => {
-            this.playerInfoType = 1;
-            if (this.currentPlayerInfo) {
-                this.showPlayerInfo(this.currentPlayerInfo);
-            }
-        });
-        this.owner.player_close.on(Laya.Event.CLICK, this, () => {
-            this.owner.playerinfo.visible = false;
-            this.currentPlayerInfo = undefined;
-        });
-
-        this.owner.btn_lock.on(Laya.Event.CLICK, this, () => {
-            this.isLockLog = !this.isLockLog;
-            this.owner.btn_lock.text = this.isLockLog ? '解锁' : '锁定';
-        });
-
         this.owner.popup_jubao.on(Laya.Event.CLICK, () => {
             if (this.currentUserName) {
                 this.jubao(this.currentUserName);
@@ -190,6 +193,160 @@ export class RoomGameComp extends Laya.Script {
         this.owner.popup_pingbi.on(Laya.Event.CLICK, () => {
             if (this.currentUserName) {
                 this.pingbi(this.currentUserName);
+            }
+        });
+
+        this.owner.logbtn_game.on(Laya.Event.CLICK, () => {
+            this.owner.log.getController('page').selectedIndex = 0;
+        });
+        this.owner.logbtn_chat.on(Laya.Event.CLICK, () => {
+            this.owner.log.getController('page').selectedIndex = 1;
+        });
+        this.owner.logbtn_room.on(Laya.Event.CLICK, () => {
+            this.owner.log.getController('page').selectedIndex = 2;
+        });
+        this.owner.logbtn_debug.on(Laya.Event.CLICK, () => {
+            this.owner.log.getController('page').selectedIndex = 3;
+        });
+        this.owner.log_white.on(Laya.Event.CLICK, () => {
+            this.hideMenu();
+        });
+        //聊天部分
+        //发送骰子
+        this.owner.btn_random.on(Laya.Event.CLICK, () => {
+            this.table.owner.chat.onBtnRandom();
+        });
+        //展开表情
+        this.owner.btn_face.on(Laya.Event.CLICK, () => {
+            this.owner.chat_box.visible = !this.owner.chat_box.visible;
+        });
+        //聊天发送
+        this.owner.btn_send.on(Laya.Event.CLICK, this, this.onBtnSend);
+        this.owner.inputChat.on(Laya.Event.KEY_DOWN, this, (e: any) => {
+            if (e['keyCode'] === 13) {
+                // this.owner.inputChat.text = this.owner.inputChat.text.slice(
+                //     0,
+                //     -1
+                // );
+                this.onBtnSend();
+            }
+        });
+        this.owner.btn_clear.on(Laya.Event.CLICK, () => {
+            this.owner.chatLabel.text = ``;
+        });
+        //小表情点击
+        for (let i = 0; i < 56; i++) {
+            ((this.owner as any)[`img_${i}`] as Laya.Image).on(
+                Laya.Event.CLICK,
+                () => {
+                    this.owner.inputChat.text += `[face#${i + 1}]`;
+                    this.owner.chat_box.visible = false;
+                }
+            );
+        }
+        //快捷语音
+        this.owner.fast.on(Laya.Event.CHANGED, this, this.onFastSelected);
+        this.fillFast();
+
+        this.owner.aozhan_tip.on(Laya.Event.CLICK, () => {
+            Laya.GRoot.inst.showPopup(
+                this.owner.aozhan_tip_txt,
+                this.owner.aozhan_tip
+            );
+        });
+
+        //玩家信息
+        this.owner.player_info.getComponent(TablePlayerComp)?.destroy();
+        this.owner.playerinfo_bg.on(Laya.Event.CLICK, () => {
+            this.owner.playerinfo.visible = false;
+        });
+        //预创建装备
+        this.info_equips.push(
+            [UIEquip.create(undefined), UIEquip.create(undefined)],
+            [UIEquip.create(undefined), UIEquip.create(undefined)],
+            [UIEquip.create(undefined), UIEquip.create(undefined)],
+            [UIEquip.create(undefined), UIEquip.create(undefined)],
+            [UIEquip.create(undefined), UIEquip.create(undefined)]
+        );
+        this.info_equips.forEach((array, index) => {
+            array.forEach((equip, index_e) => {
+                const pos = equipPos[index][index_e];
+                equip.pos(pos[0], pos[1]);
+                (equip as any)['__sourceX'] = pos[0];
+                this.owner.equips.addChild(equip);
+                equip.on(Laya.Event.CLICK, () => {
+                    console.log(array, index, index_e);
+                });
+            });
+        });
+
+        //回放
+        if (this.table.owner.video_data) {
+            this.owner.video.visible = true;
+            const video = this.table.owner.video_data;
+            const messages = video.messages as Message[];
+            //计算总时长
+            const time = messages.at(-1).time - messages.at(0).time;
+            const hours = Math.floor(time / (1000 * 60 * 60));
+            const minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((time % (1000 * 60)) / 1000);
+            this.owner.replay_time.setVar(
+                'max',
+                `${hours < 10 ? '0' + hours : hours}:${
+                    minutes < 10 ? '0' + minutes : minutes
+                }:${seconds < 10 ? '0' + seconds : seconds}`
+            );
+            this.replayAllTime = time;
+            this.owner.replay_slider.max = time;
+        }
+
+        this.owner.replay_back.on(Laya.Event.CLICK, () => {
+            if (this.playbackSpeed > 0.5) {
+                this.setPlaybackSpeed(this.playbackSpeed - 0.5);
+                this.owner.replay_scale.text = `${this.playbackSpeed}倍速`;
+            }
+        });
+        this.owner.replay_for.on(Laya.Event.CLICK, () => {
+            if (this.playbackSpeed < 4) {
+                this.setPlaybackSpeed(this.playbackSpeed + 0.5);
+                this.owner.replay_scale.text = `${this.playbackSpeed}倍速`;
+            }
+        });
+        this.owner.replay_pause.on(Laya.Event.CLICK, () => {
+            this._pause = true;
+            this.owner.replay_play.visible = true;
+            this.owner.replay_pause.visible = false;
+        });
+        this.owner.replay_play.on(Laya.Event.CLICK, () => {
+            this.createTime =
+                Date.now() - this.getCurrentTimeOffset() / this.playbackSpeed;
+            this._pause = false;
+            this.owner.replay_play.visible = false;
+            this.owner.replay_pause.visible = true;
+        });
+        this.owner.replay_slider.on(Laya.Event.CHANGED, this, () => {
+            this._pause = true;
+            const value = this.owner.replay_slider.value;
+            const video = this.table.owner.video_data;
+            const messages = video.messages as Message[];
+            const msg = messages.find((v) => {
+                return v.time - messages.at(0).time - value > 0;
+            });
+            //根据msg找到最近的快照
+            if (msg) {
+                const shot = video.snapshots.findLast(
+                    (v: RoomReconnectData) => {
+                        return v.msgId < msg.msgId;
+                    }
+                );
+
+                if (shot) {
+                    this.table.on_reconnect_data({
+                        data: shot,
+                        selfId: this._selfId,
+                        spectate: false,
+                    });
+                }
             }
         });
     }
@@ -222,90 +379,82 @@ export class RoomGameComp extends Laya.Script {
 
     // 游戏主循环
     private gameLoop(): void {
-        const now = Laya.Browser.now();
-        const delta = now - this._lastRenderTime;
-
-        if (delta >= this._renderInterval) {
-            this._lastRenderTime = now - (delta % this._renderInterval);
-            this._bigrender++;
-            if (this._reconnecting) {
-                this.handleReconnect();
-            }
-            // 执行每帧逻辑
-            this.onFrameUpdate();
-            // 执行定时刷新逻辑
-            this.renderTime();
+        this.renderTime();
+        if (this._reconnecting_data && !this._pause) {
+            this.handleReconnect();
+            return;
         }
-
-        if (this.table.owner.video_data) {
-            try {
-                this.handleMessage_Replay();
-            } catch (e) {
-                console.log(e);
-            }
-        } else {
-            this._msgId++;
-            try {
-                this.handleMessage();
-            } catch (e) {
-                console.log(e);
-            }
-        }
-
-        if (this._bigrender >= 20) {
+        this._bigrender++;
+        if (this._bigrender >= 60) {
+            // console.log('刷新大数据');
             this._bigrender = 0;
+            this.renderCardText();
             this.players.forEach((v) => {
                 v._dirtyFlags.kingdom = true;
                 v._dirtyFlags.head = true;
                 v._dirtyFlags.deputy = true;
             });
         }
-    }
-
-    // 统一的每帧更新逻辑
-    private onFrameUpdate(): void {
         if (this._pause) return;
-        try {
-            this.renderCardText();
-        } catch (e) {
-            console.log(e);
-        }
-    }
+        const now = Date.now();
+        const delta = now - this._lastRenderTime;
+        this.snapshots_time += delta;
 
-    protected handleMessage_Replay() {
-        const msg = this.table?._message.get(this.table._frame);
-        if (msg) {
-            let { audio, log, propertyChanges, markChanges } = msg.message.data;
-            if (audio) {
-                this.message.onAudio(audio);
-            }
-            if (markChanges) {
-                this.message.onMarkChange(markChanges);
-            }
-            if (propertyChanges) {
-                this.message.onPropertyChange(propertyChanges);
-            }
-            if (log && !msg.isExcept) {
-                this.message.onLog(log);
-            }
-            if (!msg.isExcept) {
-                const func = (this.message as any)[
-                    `on${msg.message.data.type}`
-                ];
-                if (func && typeof func === 'function') {
-                    func.call(this.message, msg.message.data, msg.message);
+        if (this.table.owner.video_data) {
+            const video = this.table.owner.video_data;
+            const currentReplayTime =
+                (now - this.createTime) * this.playbackSpeed;
+            const messages = video.messages as Message[];
+
+            // 处理所有“到期”的消息
+            while (this._msgId < messages.length) {
+                const nextMsg = messages[this._msgId];
+                if (
+                    nextMsg.time - messages[this.initReplayMsgId].time <=
+                    currentReplayTime
+                ) {
+                    this.execMessage(nextMsg);
+                    this._msgId++;
+                } else {
+                    break; // 后面的消息还没到时间
                 }
             }
-            this.table._message.delete(this._msgId);
+        } else {
+            const messagesToProcessThisFrame = Math.ceil(delta / (1000 / 30));
+
+            for (let i = 0; i < messagesToProcessThisFrame; i++) {
+                this._msgId++;
+                try {
+                    const ret = this.handleMessage();
+                    if (ret) break;
+                } catch (e) {
+                    console.log(e);
+                }
+            }
         }
+
+        if (this.snapshots_time > 30000) {
+            // console.log('生成快照');
+            this.snapshots_time = 0;
+            if (!this.table.owner.video_data) {
+                this.snapshots.push(this.game.getReconnectData());
+            }
+        }
+
+        this._lastRenderTime = Date.now();
     }
 
     protected handleMessage() {
-        if (this.table?._message.size === 0) {
+        // console.log(
+        //     `当前id:${this._msgId};初始id:${this._initMsgId};(${
+        //         this._msgId - this._initMsgId
+        //     });已记录的id数:${this.table?._message.size}`
+        // );
+        if (this.table?._message.size < this._msgId - this._initMsgId) {
             this._msgId--;
             // console.log('message size = 0');
             this._pause = true;
-            return;
+            return true;
         }
         const msg = this.table?._message.get(this._msgId);
         if (!msg) {
@@ -314,363 +463,375 @@ export class RoomGameComp extends Laya.Script {
             this._pause = true;
             this.getMessage(this._msgId);
         } else {
-            // console.log(`messageId=${this._msgId} is handle`, msg);
-            msg.frame = this.table._frame;
-            msg.isExcept =
-                msg.message.except && msg.message.except.includes(this.selfId);
-            let { audio, log, propertyChanges, markChanges } = msg.message.data;
-            this._messaged.push(lodash.cloneDeep(msg));
-            if (audio) {
-                this.message.onAudio(audio);
-            }
-            if (markChanges) {
-                this.message.onMarkChange(markChanges);
-            }
-            if (propertyChanges) {
-                this.message.onPropertyChange(propertyChanges);
-            }
-            if (log && !msg.isExcept) {
-                this.message.onLog(log);
-            }
-            if (!msg.isExcept) {
-                const func = (this.message as any)[
-                    `on${msg.message.data.type}`
-                ];
-                if (func && typeof func === 'function') {
-                    func.call(this.message, msg.message.data, msg.message);
-                }
-            }
-            this.table._message.delete(this._msgId);
+            // console.log(`messageId=${this._msgId} is executed`);
+            this.execMessage(msg);
         }
     }
 
-    protected handleReconnect() {
-        if (!this._reconnecting) return;
-        const data = this._reconnecting;
-        this._reconnecting_data = this._reconnecting;
-        this._reconnecting = undefined;
+    protected execMessage(msg: Message) {
+        // console.log(`messageId=${this._msgId} is handle`, msg);
+        const isExcept = msg.except && msg.except.includes(this.selfId);
+        let { audio, log, propertyChanges, markChanges } = msg.data;
+        this._messaged.push(lodash.cloneDeep(msg));
+        if (this.game) {
+            this.game.messages.push(msg);
+        }
+        if (audio) {
+            this.message.onAudio(audio);
+        }
+        if (markChanges) {
+            this.message.onMarkChange(markChanges);
+        }
+        if (propertyChanges) {
+            this.message.onPropertyChange(propertyChanges);
+        }
+        if (log && !isExcept) {
+            this.message.onLog(log);
+        }
+        if (!isExcept) {
+            const func = (this.message as any)[`on${msg.data.type}`];
+            if (func && typeof func === 'function') {
+                func.call(this.message, msg.data, msg);
+            }
+        }
+        // this.table._message.delete(msg.msgId);
+    }
+
+    public handleReconnect() {
+        const data = this._reconnecting_data;
         this._pause = true;
-        S.ui.playBgm(`${ServerConfig.res_url}/audio/system/background.mp3`);
-        const { roomId, options, players, _mark, selfId } = data;
-        this._selfId = selfId;
-        this.owner.frameOnce(10, this, () => {
-            this.message.onMsgGameStart(
-                {
-                    type: 'MsgGameStart',
-                    options,
-                    players,
-                    spectate: [],
-                },
-                undefined
-            );
-            this.owner.frameOnce(10, this, () => {
-                const marks: SetMark[] = [];
-                const move: MsgPlayCardMoveAni = {
-                    type: 'MsgPlayCardMoveAni',
-                    data: [],
-                };
-                data.cards.forEach((v) => {
-                    const card = this.game.getCard(v.id);
-                    if (!card) {
-                        this.message.onMsgBuildGameCard({
-                            type: 'MsgBuildGameCard',
-                            data: v.sourceData,
-                            initArea: this.game.granaryArea.areaId,
-                        });
-                    }
-                    move.data.push({
-                        cards: [v.id],
-                        fromArea: this.game.getCard(v.id).area.areaId,
-                        toArea: v.area,
-                        movetype: v.put,
-                        puttype: v.put,
-                        animation: v.area.includes(AreaType.Hand.toString())
-                            ? true
-                            : false,
-                        moveVisibles: [],
-                        cardVisibles: v.visibles,
-                        isMove: true,
+        this.snapshots.push(data.data);
+        this._selfId = data.selfId;
+        this.initReplayMsgId = Math.max(0, data.data.msgId - 1);
+        this._msgId = Math.max(0, data.data.msgId - 1);
+        this._initMsgId = this._msgId;
+        this.spectate = data.spectate;
+        // S.ui.playBgm(`${ServerConfig.res_url}/audio/system/background.mp3`);
+        const {
+            roomId,
+            options,
+            players,
+            cards,
+            generals,
+            skills,
+            effects,
+            _mark,
+        } = data.data;
+        this.message.onMsgGameStart(
+            {
+                type: 'MsgGameStart',
+                options,
+                players,
+                spectate: [],
+            },
+            undefined
+        );
+        this.game.startMessage = data.data.startMessage;
+        this.startTime = this.game.startMessage.time;
+        this.game.messages.length = 0;
+        //卡牌部分
+        (() => {
+            const marks: SetMark[] = [];
+            const move: MsgPlayCardMoveAni = {
+                type: 'MsgPlayCardMoveAni',
+                data: [],
+            };
+            cards.forEach((v) => {
+                const card = this.game.getCard(v.id);
+                if (!card) {
+                    this.message.onMsgBuildGameCard({
+                        type: 'MsgBuildGameCard',
+                        data: v.sourceData,
+                        initArea: this.game.granaryArea.areaId,
                     });
-                    //marks
-                    if (v._mark) {
-                        Object.keys(v._mark).forEach((key) => {
-                            const value = v._mark[key];
-                            marks.push({
-                                objType: 'card',
-                                objId: v.id,
-                                key: key,
-                                value: value.value,
-                                options: value.options,
-                            });
-                        });
-                    }
+                }
+                move.data.push({
+                    cards: [v.id],
+                    fromArea: this.game.getCard(v.id).area.areaId,
+                    toArea: v.area,
+                    movetype: v.put,
+                    puttype: v.put,
+                    animation: v.area.includes(AreaType.Hand.toString())
+                        ? true
+                        : false,
+                    moveVisibles: [],
+                    cardVisibles: v.visibles,
+                    isMove: true,
                 });
-                this.message.onMarkChange(marks);
-                this.message.onMsgPlayCardMoveAni(move, undefined);
-                this.owner.frameOnce(10, this, () => {
-                    const marks: SetMark[] = [];
-                    const datas: [
-                        string,
-                        string | number | undefined,
-                        string,
-                        any
-                    ][] = [
-                        ['room', roomId, 'turnCount', data.turnCount],
-                        ['room', roomId, 'circleCount', data.circleCount],
-                        ['room', roomId, 'shuffleCount', data.shuffleCount],
-                    ];
-                    data.players.forEach((v) => {
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'controlId',
-                            v.controlId,
-                        ]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'skipWuxie',
-                            v.skipWuxie,
-                        ]);
-                        datas.push(['player', v.playerId, 'seat', v.seat]);
-                        datas.push(['player', v.playerId, 'phase', v.phase]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'kingdom',
-                            v.kingdom,
-                        ]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'chained',
-                            v.chained,
-                        ]);
-                        datas.push(['player', v.playerId, 'skip', v.skip]);
-                        datas.push(['player', v.playerId, 'death', v.death]);
-                        datas.push(['player', v.playerId, 'inturn', v.inturn]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'inplayphase',
-                            v.inplayphase,
-                        ]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'inresponse',
-                            v.inresponse,
-                        ]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'insubtarget',
-                            v.insubtarget,
-                        ]);
-                        if (v._indying.length) {
-                            datas.push([
-                                'player',
-                                v.playerId,
-                                'indying',
-                                lodash.max(v._indying),
-                            ]);
-                        }
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'camp_mode',
-                            v.camp_mode,
-                        ]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'general_mode',
-                            v.general_mode,
-                        ]);
-                        datas.push(['player', v.playerId, 'maxhp', v.maxhp]);
-                        datas.push(['player', v.playerId, 'inthp', v.inthp]);
-                        datas.push(['player', v.playerId, 'hp', v.hp]);
-                        datas.push(['player', v.playerId, 'shield', v.shield]);
-                        datas.push(['player', v.playerId, '_head', v._head]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            '_deputy',
-                            v._deputy,
-                        ]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'headOpen',
-                            v.headOpen,
-                        ]);
-                        datas.push([
-                            'player',
-                            v.playerId,
-                            'deputyOpen',
-                            v.deputyOpen,
-                        ]);
-                        v.judgeCards.forEach((j) => {
-                            datas.push([
-                                'player',
-                                v.playerId,
-                                'setDelayedScroll',
-                                j,
-                            ]);
-                        });
-                        v.equipCards.forEach((j) => {
-                            datas.push(['player', v.playerId, 'setEquip', j]);
-                        });
-                        //marks
-                        if (v._mark) {
-                            Object.keys(v._mark).forEach((key) => {
-                                const value = v._mark[key];
-                                marks.push({
-                                    objType: 'player',
-                                    objId: v.playerId,
-                                    key: key,
-                                    value: value.value,
-                                    options: value.options,
-                                });
-                            });
-                        }
-                    });
-                    this.message.onPropertyChange(datas);
-                    this.message.onMarkChange(marks);
-                    this.owner.frameOnce(10, this, () => {
-                        const marks: SetMark[] = [];
-                        data.generals.forEach((v) => {
-                            const general = this.game.getGeneral(v.id);
-                            if (general) {
-                                const area = this.game.areas.get(v.area);
-                                if (area) area.add([general]);
-                                general.put = v.put;
-                                general.visibles = v.visibles;
-                            }
-                            //marks
-                            if (v._mark) {
-                                Object.keys(v._mark).forEach((key) => {
-                                    const value = v._mark[key];
-                                    marks.push({
-                                        objType: 'general',
-                                        objId: v.id,
-                                        key: key,
-                                        value: value.value,
-                                        options: value.options,
-                                    });
-                                });
-                            }
-                        });
-                        this.message.onMarkChange(marks);
-                        this.owner.frameOnce(10, this, () => {
-                            const marks: SetMark[] = [];
-                            data.skills.forEach((v) => {
-                                this.message.onMsgAddSkill(
-                                    {
-                                        type: 'MsgAddSkill',
-                                        id: v.id,
-                                        skill: v.name,
-                                        player: v.player,
-                                        options: v.options,
-                                    },
-                                    undefined
-                                );
-                                //marks
-                                if (v._mark) {
-                                    Object.keys(v._mark).forEach((key) => {
-                                        const value = v._mark[key];
-                                        marks.push({
-                                            objType: 'skill',
-                                            objId: v.id,
-                                            key: key,
-                                            value: value.value,
-                                            options: value.options,
-                                        });
-                                    });
-                                }
-                            });
-                            this.message.onMarkChange(marks);
-                            this.owner.frameOnce(10, this, () => {
-                                const marks: SetMark[] = [];
-                                data.effects.forEach((v) => {
-                                    this.message.onMsgAddEffect(
-                                        {
-                                            type: 'MsgAddEffect',
-                                            id: v.id,
-                                            player: v.player,
-                                            effect_name: v.name,
-                                            skill: v.skill,
-                                        },
-                                        undefined
-                                    );
-                                    //marks
-                                    if (v._mark) {
-                                        Object.keys(v._mark).forEach((key) => {
-                                            const value = v._mark[key];
-                                            marks.push({
-                                                objType: 'effect',
-                                                objId: v.id,
-                                                key: key,
-                                                value: value.value,
-                                                options: value.options,
-                                            });
-                                        });
-                                    }
-                                });
-                                this.message.onMarkChange(marks);
-                                this.owner.frameOnce(10, this, () => {
-                                    const marks: SetMark[] = [];
-                                    if (_mark) {
-                                        Object.keys(_mark).forEach((key) => {
-                                            const value = _mark[key];
-                                            marks.push({
-                                                objType: 'room',
-                                                objId: roomId,
-                                                key: key,
-                                                value: value.value,
-                                                options: value.options,
-                                            });
-                                        });
-                                    }
-                                    this.message.onMarkChange(marks);
-                                    this.owner.frameOnce(10, this, () => {
-                                        this.players.forEach(
-                                            (v) => (v.refreshMark = true)
-                                        );
-                                        this._pause = false;
-                                    });
-                                });
-                            });
+                //marks
+                if (v._mark) {
+                    Object.keys(v._mark).forEach((key) => {
+                        const value = v._mark[key];
+                        marks.push({
+                            objType: 'card',
+                            objId: v.id,
+                            key: key,
+                            value: value.value,
+                            options: value.options,
                         });
                     });
+                }
+            });
+            this.message.onMarkChange(marks);
+            this.message.onMsgPlayCardMoveAni(move, undefined);
+        })();
+        //武将牌
+        (() => {
+            const marks: SetMark[] = [];
+            generals.forEach((v) => {
+                const general = this.game.getGeneral(v.id);
+                if (general) {
+                    const area = this.game.areas.get(v.area);
+                    if (area) area.add([general]);
+                    general.put = v.put;
+                    general.visibles = v.visibles;
+                }
+                //marks
+                if (v._mark) {
+                    Object.keys(v._mark).forEach((key) => {
+                        const value = v._mark[key];
+                        marks.push({
+                            objType: 'general',
+                            objId: v.id,
+                            key: key,
+                            value: value.value,
+                            options: value.options,
+                        });
+                    });
+                }
+            });
+            this.message.onMarkChange(marks);
+        })();
+        //玩家部分
+        (() => {
+            const marks: SetMark[] = [];
+            const datas: [string, string | number | undefined, string, any][] =
+                [
+                    ['room', roomId, 'turnCount', data.data.turnCount],
+                    ['room', roomId, 'circleCount', data.data.circleCount],
+                    ['room', roomId, 'shuffleCount', data.data.shuffleCount],
+                ];
+            if (data.data.roleList && data.data.roleList !== '') {
+                datas.push(['room', roomId, 'roleList', data.data.roleList]);
+            }
+            players.forEach((v) => {
+                datas.push(['player', v.playerId, 'controlId', v.controlId]);
+                datas.push(['player', v.playerId, 'skipWuxie', v.skipWuxie]);
+                datas.push(['player', v.playerId, 'seat', v.seat]);
+                datas.push(['player', v.playerId, 'phase', v.phase]);
+                datas.push(['player', v.playerId, 'camp_mode', v.camp_mode]);
+                datas.push([
+                    'player',
+                    v.playerId,
+                    'general_mode',
+                    v.general_mode,
+                ]);
+                datas.push(['player', v.playerId, 'role', v.role]);
+                datas.push(['player', v.playerId, 'rolePut', v.rolePut]);
+                datas.push(['player', v.playerId, 'kingdom', v.kingdom]);
+                datas.push(['player', v.playerId, '_gender', v._gender]);
+                datas.push(['player', v.playerId, 'chained', v.chained]);
+                datas.push(['player', v.playerId, 'skip', v.skip]);
+                datas.push(['player', v.playerId, 'death', v.death]);
+                datas.push(['player', v.playerId, 'rest', v.rest]);
+                datas.push(['player', v.playerId, 'inturn', v.inturn]);
+                datas.push([
+                    'player',
+                    v.playerId,
+                    'inplayphase',
+                    v.inplayphase,
+                ]);
+                datas.push(['player', v.playerId, 'inresponse', v.inresponse]);
+                datas.push([
+                    'player',
+                    v.playerId,
+                    'insubtarget',
+                    v.insubtarget,
+                ]);
+                if (v._indying.length) {
+                    datas.push([
+                        'player',
+                        v.playerId,
+                        'indying',
+                        lodash.max(v._indying),
+                    ]);
+                }
+                datas.push(['player', v.playerId, 'maxhp', v.maxhp]);
+                datas.push(['player', v.playerId, 'inthp', v.inthp]);
+                datas.push(['player', v.playerId, 'hp', v.hp]);
+                datas.push(['player', v.playerId, 'shield', v.shield]);
+                datas.push(['player', v.playerId, '_head', v._head]);
+                datas.push(['player', v.playerId, '_deputy', v._deputy]);
+                datas.push(['player', v.playerId, 'headOpen', v.headOpen]);
+                datas.push(['player', v.playerId, 'deputyOpen', v.deputyOpen]);
+                v.judgeCards.forEach((j) => {
+                    datas.push(['player', v.playerId, 'setDelayedScroll', j]);
+                });
+                v.equipCards.forEach((j) => {
+                    datas.push(['player', v.playerId, 'setEquip', j]);
+                });
+                //marks
+                if (v._mark) {
+                    Object.keys(v._mark).forEach((key) => {
+                        const value = v._mark[key];
+                        marks.push({
+                            objType: 'player',
+                            objId: v.playerId,
+                            key: key,
+                            value: value.value,
+                            options: value.options,
+                        });
+                    });
+                }
+            });
+            this.message.onPropertyChange(datas);
+            this.message.onMarkChange(marks);
+
+            this.owner.frameOnce(60, this, () => {
+                this.players.forEach((v) => {
+                    if (
+                        v.player.chained &&
+                        this.players.get(v.player.playerId)
+                    ) {
+                        this.players.get(
+                            v.player.playerId
+                        ).owner.tiesuo.visible = true;
+                    }
                 });
             });
-        });
+        })();
+        //技能
+        (() => {
+            const marks: SetMark[] = [];
+            skills.forEach((v) => {
+                this.message.onMsgAddSkill(
+                    {
+                        type: 'MsgAddSkill',
+                        id: v.id,
+                        skill: v.name,
+                        player: v.player,
+                        options: v.options,
+                    },
+                    undefined
+                );
+                //marks
+                if (v._mark) {
+                    Object.keys(v._mark).forEach((key) => {
+                        const value = v._mark[key];
+                        marks.push({
+                            objType: 'skill',
+                            objId: v.id,
+                            key: key,
+                            value: value.value,
+                            options: value.options,
+                        });
+                    });
+                }
+                const skill = this.game.getSkill(v.id);
+                if (skill) {
+                    skill._invalids.push(...v._invalids);
+                }
+            });
+            this.message.onMarkChange(marks);
+        })();
+        //效果
+        (() => {
+            const marks: SetMark[] = [];
+            effects.forEach((v) => {
+                this.message.onMsgAddEffect(
+                    {
+                        type: 'MsgAddEffect',
+                        id: v.id,
+                        player: v.player,
+                        effect_name: v.name,
+                        skill: v.skill,
+                    },
+                    undefined
+                );
+                //marks
+                if (v._mark) {
+                    Object.keys(v._mark).forEach((key) => {
+                        const value = v._mark[key];
+                        marks.push({
+                            objType: 'effect',
+                            objId: v.id,
+                            key: key,
+                            value: value.value,
+                            options: value.options,
+                        });
+                    });
+                }
+                const effect = this.game.getEffect(v.id);
+                if (effect) {
+                    effect._invalids.push(...v._invalids);
+                }
+            });
+            this.message.onMarkChange(marks);
+        })();
+        //房间
+        const marks: SetMark[] = [];
+        if (_mark) {
+            Object.keys(_mark).forEach((key) => {
+                const value = _mark[key];
+                marks.push({
+                    objType: 'room',
+                    objId: roomId,
+                    key: key,
+                    value: value.value,
+                    options: value.options,
+                });
+            });
+        }
+        this.message.onMarkChange(marks);
+        this.players.forEach((v) => (v.refreshMark = true));
+        this._reconnecting_data = undefined;
+        this._pause = false;
     }
 
     /** 开始询问 */
     startChoose(req: GameRequest) {
-        if (
-            req.player.controlId === this.selfId &&
-            !this.message.choose.request
-        ) {
-            this.message.choose.start(req);
-        }
+        this.message.choose.start(req);
     }
 
     /** 刷新时间 */
     protected renderTime() {
         if (this._messaged.length === 0) return;
-        const start = this.startTime;
-        const now = Date.now();
-        const timeDiff = Math.abs(start - now);
-        // 计算差值的小时、分钟和秒数
-        const hours = Math.floor(timeDiff / (1000 * 60 * 60));
-        const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
-        this.owner.time.text = `${hours < 10 ? '0' + hours : hours}:${
-            minutes < 10 ? '0' + minutes : minutes
-        }:${seconds < 10 ? '0' + seconds : seconds}`;
+        if (this.table.owner.video_data) {
+            if (this._pause) return;
+            const video = this.table.owner.video_data;
+            const messages = video.messages as Message[];
+            const start = messages.at(0).time;
+            const now = messages.at(this._msgId)?.time;
+            if (now) {
+                const timeDiff = Math.abs(start - now);
+                // 计算差值的小时、分钟和秒数
+                const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+                const minutes = Math.floor(
+                    (timeDiff % (1000 * 60 * 60)) / (1000 * 60)
+                );
+                const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+                const diff = `${hours < 10 ? '0' + hours : hours}:${
+                    minutes < 10 ? '0' + minutes : minutes
+                }:${seconds < 10 ? '0' + seconds : seconds}`;
+                this.owner.replay_time.setVar('current', diff);
+                this.owner.replay_slider.value = timeDiff;
+                this.owner.time.text = diff;
+            }
+        } else {
+            const start = this.startTime;
+            const now = Date.now();
+            const timeDiff = Math.abs(start - now);
+            // 计算差值的小时、分钟和秒数
+            const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+            const minutes = Math.floor(
+                (timeDiff % (1000 * 60 * 60)) / (1000 * 60)
+            );
+            const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+            const diff = `${hours < 10 ? '0' + hours : hours}:${
+                minutes < 10 ? '0' + minutes : minutes
+            }:${seconds < 10 ? '0' + seconds : seconds}`;
+            this.owner.time.text = diff;
+        }
     }
 
     /** 刷新牌数显示 */
@@ -691,13 +852,38 @@ export class RoomGameComp extends Laya.Script {
         }`;
         this.owner.houbeiqu.visible = this.game.reserveArea.count > 0;
         this.players.forEach((v) => {
+            v.refreshMark = true;
             const maxhand = v.player.maxhand;
             if (maxhand !== v.player.inthp) {
                 v.owner.handlabel.text = `${v.player.handArea.count}/${maxhand}`;
             } else {
                 v.owner.handlabel.text = `${v.player.handArea.count}`;
             }
+            //锁将
+            v.owner.general_head.lock.visible =
+                v.player.hasHead() &&
+                !v.headOpen &&
+                this.game
+                    .getStates(StateEffectType.Prohibit_Open, [
+                        v.player,
+                        [v.head],
+                        '',
+                    ])
+                    .some((v) => v);
+            v.owner.general_deputy.lock.visible =
+                v.player.hasDeputy() &&
+                !v.deputyOpen &&
+                this.game
+                    .getStates(StateEffectType.Prohibit_Open, [
+                        v.player,
+                        [v.deputy],
+                        '',
+                    ])
+                    .some((v) => v);
             if (v instanceof SeatComp) {
+                v.owner.general_single.lock.visible =
+                    v.owner.general_head.lock.visible;
+
                 const visibles = v.player.handArea.cards.filter((c) =>
                     c.canVisible(this.self)
                 );
@@ -720,7 +906,7 @@ export class RoomGameComp extends Laya.Script {
             'single';
         let mark = false;
         this.skills.slice().forEach((v) => {
-            if (v instanceof UIEquipSelf) return;
+            if (v instanceof UIEquip) return;
             if (v instanceof UICard) {
                 this.owner.cards.addChild(v);
                 v.visible = false;
@@ -848,9 +1034,7 @@ export class RoomGameComp extends Laya.Script {
             this.owner.markbg.visible = false;
         }
 
-        this.skills = this.skills.filter(
-            (v) => v instanceof UIEquipSelf || !!v.skill
-        );
+        this.skills = this.skills.filter((v) => !!v.skill);
     }
 
     /** 询问返回 */
@@ -873,7 +1057,16 @@ export class RoomGameComp extends Laya.Script {
 
     /** 获取丢失的包 */
     public getMessage(msgId: number) {
-        this.room.send('getMessage', { id: msgId + 1 });
+        if (this.table.state.game) {
+            const msg = this.table.state.game.messages.find(
+                (v) => v.msgId === msgId
+            );
+            if (msg) {
+                this.table.on_game_message([msg]);
+            }
+        } else {
+            this.room.send('getMessage', { id: msgId + 1 });
+        }
     }
 
     public setPreshow(skill_ui: UISkillButton, value: boolean) {
@@ -899,10 +1092,12 @@ export class RoomGameComp extends Laya.Script {
     }
 
     public pingbi(username: string) {
-        if (this.pingbis[username]) return;
-        this.room.send('pingbi', { username });
-        this.pingbis[username] = true;
-        S.ui.toast('已屏蔽该玩家的发言');
+        if (this.pingbis[username]) {
+            delete this.pingbis[username];
+        } else {
+            this.room.send('pingbi', { username });
+            this.pingbis[username] = true;
+        }
     }
 
     /** 获取翻译 */
@@ -1013,11 +1208,11 @@ export class RoomGameComp extends Laya.Script {
             }[/img]${sgs.getTranslation(
                 `string:number${data.number}`
             )}】[/color]`;
-            if (subcards) {
-                value += `(来源：${subcards
-                    .map((v) => this.cardParseString(v))
-                    .join('')})`;
-            }
+            // if (subcards) {
+            //     value += `(来源：${subcards
+            //         .map((v) => this.cardParseString(v))
+            //         .join('')})`;
+            // }
             return value;
         }
         return '';
@@ -1027,6 +1222,9 @@ export class RoomGameComp extends Laya.Script {
     public playGlobalAni(ani: string, data?: any) {
         if (ani === 'aozhan_bg') {
             this.owner.aozhan.visible = !!data.show;
+            if (data.tip) {
+                this.owner.aozhan_tip_txt.text = data.tip;
+            }
             return;
         }
         if (ani === 'bancountry') {
@@ -1158,18 +1356,121 @@ export class RoomGameComp extends Laya.Script {
         return this.game.updateSeat;
     }
 
+    /** 可标记身份列表 */
+    public set roleList(value: string) {
+        this.game.roleList = value;
+        this._roleList = JSON.parse(value);
+    }
+
+    public get roleList() {
+        return this.game.roleList;
+    }
+
+    /** 可标记身份列表 */
+    public set ui_1v1(value: number) {
+        this.game.ui_1v1 = value;
+        this.owner.ui1v1.visible = true;
+        const selfGenerals = this.game.getGenerals(
+            this.self.getMark<string[]>('1v1_generals') ?? []
+        );
+        this.owner.list_1v1_self.children.forEach((v) => v.destroy());
+        this.owner.list_1v1_self.removeChildren();
+        selfGenerals.forEach((v) => {
+            const ui = UIGeneralAvatar.create(v);
+            ui.selected.visible = false;
+            // ui.setEnable(v.getMark<boolean>('1v1.staged') ?? false);
+            this.owner.list_1v1_self.addChild(ui);
+            ui.bindTapAvatar(() => {
+                S.ui.general_dialog.content.set(v);
+                S.ui.general_dialog.show();
+            });
+            ui.img.grayed =
+                v !== this.self.head &&
+                (v.getMark('1v1.staged') || v.getMark('1v1.liufang'));
+            ui.dead.visible = v !== this.self.head && v.getMark('1v1.staged');
+        });
+        const other = this.game.players.find((v) => v !== this.self);
+        const otherGenerals = this.game.getGenerals(
+            other.getMark<string[]>('1v1_generals') ?? []
+        );
+        this.owner.list_1v1_other.children.forEach((v) => v.destroy());
+        this.owner.list_1v1_other.removeChildren();
+        otherGenerals.forEach((v) => {
+            const ui = UIGeneralAvatar.create(v);
+            ui.selected.visible = false;
+            // ui.setEnable(v.getMark<boolean>('1v1.staged') ?? false);
+            this.owner.list_1v1_other.addChild(ui);
+            ui.bindTapAvatar(() => {
+                S.ui.general_dialog.content.set(v);
+                S.ui.general_dialog.show();
+            });
+            ui.img.grayed =
+                v !== other.head &&
+                (v.getMark('1v1.staged') || v.getMark('1v1.liufang'));
+            ui.dead.visible = v !== other.head && v.getMark('1v1.staged');
+        });
+    }
+
+    public get ui_1v1() {
+        return this.game.ui_1v1;
+    }
+
     protected danmu_y = 185;
 
-    onChat(chat: ChatMessage, message: string) {
+    onChat(chat: ChatMessage) {
         if (this.pingbis[chat.username]) {
             return;
         }
+        const msg = chat.message;
+        let text = ``;
+        let chat_message: string;
+        if (msg.includes('$fast')) {
+            const index = parseInt(msg.split(':')[1]);
+            S.ui.playAudio(
+                `${ServerConfig.res_url}/audio/fast/female/${index + 1}.mp3`
+            );
+            text = fastAudio[index];
+            chat_message = `[b]${chat.username}[/b]：${text}`;
+        } else if (msg.includes('$audio')) {
+            const data = JSON.parse(msg.slice(7));
+            const txt = data.text?.split(']')[1] ?? '[未知语音]';
+            const url = data.url;
+            S.ui.playAudio(`${ServerConfig.res_url}/${url}.mp3`);
+            text = txt;
+            chat_message = `[b]${chat.username}[/b]：${txt}`;
+        } else if (msg.includes('$throw')) {
+        } else if (msg.includes('$random')) {
+            const num = parseInt(msg.split(':')[1]);
+            chat_message = `[color=#00ff00][b]${chat.username}[/b]骰出了[b]${num}[/b]点[/color]`;
+        } else {
+            text = msg;
+            text = text.replaceAll(
+                /\[face#(\d+)\]/g,
+                '<img src="resources/chat/texture/face/$1.png" width="36" height="36" />'
+            );
+            chat_message = `[b]${chat.username}[/b]：${text}`;
+        }
+        if (chat_message) {
+            if (chat.spectate) {
+                chat_message = '(旁观)' + chat_message;
+            }
+            if (this.owner.chatLabel.text === '') {
+                this.owner.chatLabel.text = chat_message;
+            } else {
+                this.owner.chatLabel.text += '\n' + chat_message;
+            }
+            this.owner.callLater(() => {
+                this.owner.chats.scroller.scrollBottom(true);
+            });
+        }
+
+        if (!text || text === '') return;
         const player = this.players
             .values()
             .find((v) => v.player && v.player.username === chat.username);
         this.chats.push(chat);
         if (player) {
-            player.onChat(message);
+            player.onChat(text);
         } else {
             const txt = Laya.Pool.getItemByClass('danmu', Laya.GTextField);
             txt.fitContent = Laya.TextFitContent.Both;
@@ -1185,7 +1486,7 @@ export class RoomGameComp extends Laya.Script {
             this.danmu_y += 50;
             if (this.danmu_y > 385) this.danmu_y = 185;
             this.owner.addChild(txt);
-            txt.text = `${chat.username}：${message}`;
+            txt.text = `${chat.username}：${text}`;
             this.owner.frameOnce(10, this, () => {
                 txt.visible = true;
                 Laya.Tween.create(txt)
@@ -1263,39 +1564,39 @@ export class RoomGameComp extends Laya.Script {
     }
 
     protected onTouxiang() {
-        if (this.checkTouxiang()) {
+        if (this.spectate) return;
+        if (this.game.checkSurrender(this.self)) {
             this.room.send('game_surrender', {});
         } else {
             S.ui.toast('不满足投降条件');
         }
     }
 
-    public checkTouxiang() {
-        if (this.self.death) {
-            return false;
-        }
-        if (this.game.players.find((v) => v.isNoneKingdom())) {
-            return false;
-        }
-        if (this.game.aliveCount === 2) {
-            return true;
-        }
-        const kingdoms = this.game.getKingdoms();
-        const bigs = kingdoms.map((v) => this.game.getPlayerCountByKingdom(v));
-        const big = Math.max(...bigs);
-        if (
-            big > this.game.aliveCount / 2 &&
-            this.game.getPlayerCountByKingdom(this.self.kingdom) !== big
-        ) {
-            return true;
-        }
-        return false;
-    }
+    public info_equips: UIEquip[][] = [];
 
     public showPlayerInfo(player: GamePlayer) {
-        this.owner.playerinfo.visible = true;
-        this.owner.player_title.text = player.username;
         this.currentPlayerInfo = player;
+        this.owner.playerinfo.visible = true;
+        //填充玩家信息
+        const info = this.playerInfos.get(player.playerId);
+        this.owner.player_info.playername.text = player.username;
+        if (info) {
+            this.owner.player_info.avatar.loadImage(info.avatar);
+            this.owner.player_info.infotxt.visible = true;
+            const total = info.total ?? 0,
+                win = info.win ?? 0,
+                escape = info.escape ?? 0;
+            this.owner.player_info.infotxt
+                .setVar('total', total)
+                .setVar('win', win === 0 ? 0 : ((win / total) * 100).toFixed(2))
+                .setVar('escape', escape);
+        } else {
+            this.owner.player_info.avatar.loadImage(
+                `resources/card/texture/general/sb2.png`
+            );
+            this.owner.player_info.infotxt.visible = false;
+        }
+        //填充武将信息
         if (this.self && this.self === player) {
             this.owner.player_head.visible = this.self.hasHead();
             this.owner.player_deputy.visible = this.self.hasDeputy();
@@ -1309,7 +1610,7 @@ export class RoomGameComp extends Laya.Script {
             this.owner.player_head.visible =
                 player.hasHead() && player.headOpen;
             this.owner.player_deputy.visible =
-                player.hasDeputy && player.deputyOpen;
+                player.hasDeputy() && player.deputyOpen;
             if (this.owner.player_head.visible) {
                 this.owner.player_head.setGeneral(player.head);
             }
@@ -1323,65 +1624,324 @@ export class RoomGameComp extends Laya.Script {
         this.owner.player_deputy.item.onLongClick(() => {
             this.card.showGeneralInfo([this.owner.player_deputy.general]);
         });
-        //武将技能
-        if (this.playerInfoType === 0) {
-            this.owner.general_selected.visible = true;
-            this.owner.equip_selected.visible = false;
-            const skills = this.game.skills.filter(
-                (v) =>
-                    v.player === player &&
-                    !v.data.attached_equip &&
-                    (v.isOpen() || player === this.self)
+
+        //判定区
+        this.owner.judges.children.forEach((v) => v.destroy());
+        this.owner.judges.removeChildren();
+        player.judgeCards.forEach((card) => {
+            const ui = UICard.createCard(card);
+            this.owner.judges.addChild(ui);
+        });
+
+        //装备区
+        const equips = player.equipCards.sort((a, b) => a.subtype - b.subtype);
+        this.info_equips.forEach((slot) =>
+            slot.forEach((v) => v.set(undefined))
+        );
+        //武器和防具
+        const weapons = equips.filter((v) => v.subtype === CardSubType.Weapon);
+        const armors = equips.filter((v) => v.subtype === CardSubType.Armor);
+        const weaponCount = weapons.length;
+        const armorCount = armors.length;
+        // 根据装备数量进行分配
+        if (weaponCount === 0 && armorCount === 0) {
+            // 已经清空，无需操作
+        } else if (weaponCount === 1 && armorCount === 0) {
+            this.setEquipSlot(0, 0, weapons[0], 0);
+        } else if (armorCount === 1 && weaponCount === 0) {
+            this.setEquipSlot(1, 0, armors[0], 0);
+        } else if (weaponCount > 1 && armorCount === 0) {
+            this.setEquipSlot(0, 0, weapons[0], 0);
+            this.setEquipSlot(1, 0, weapons[1], 0);
+        } else if (armorCount > 1 && weaponCount === 0) {
+            this.setEquipSlot(0, 0, armors[0], 0);
+            this.setEquipSlot(1, 0, armors[1], 0);
+        } else if (weaponCount > 0 && armorCount > 0) {
+            // 两种装备都存在的情况
+            if (weaponCount === 1) {
+                this.setEquipSlot(0, 0, weapons[0], 0);
+            } else if (weaponCount > 1) {
+                this.setEquipSlot(0, 0, weapons[0], 1);
+                this.setEquipSlot(0, 1, weapons[1], 1);
+            }
+
+            if (armorCount === 1) {
+                this.setEquipSlot(1, 0, armors[0], 0);
+            } else if (armorCount > 1) {
+                this.setEquipSlot(1, 0, armors[0], 1);
+                this.setEquipSlot(1, 1, armors[1], 1);
+            }
+        }
+
+        //坐骑和宝物
+        const horses = equips.filter((v) => v.isHorse());
+        const treasures = equips.filter(
+            (v) => v.subtype === CardSubType.Treasure
+        );
+        const horsesCount = horses.length;
+        const treasureCount = treasures.length;
+        // 根据装备数量进行分配
+        if (horsesCount === 0 && treasureCount === 0) {
+            // 已经清空，无需操作
+        } else if (horsesCount === 1 && treasureCount === 0) {
+            this.setEquipSlot(2, 0, horses[0], 0);
+        } else if (treasureCount === 1 && horsesCount === 0) {
+            this.setEquipSlot(4, 0, treasures[0], 0);
+        } else if (horsesCount > 1 && treasureCount === 0) {
+            this.setEquipSlot(2, 0, horses[0], 0);
+            this.setEquipSlot(3, 0, horses[1], 0);
+            this.setEquipSlot(4, 0, horses[2], 0);
+        } else if (treasureCount > 1 && horsesCount === 0) {
+            this.setEquipSlot(4, 0, treasures[0], 0);
+            this.setEquipSlot(3, 0, treasures[1], 0);
+            this.setEquipSlot(2, 0, treasures[2], 0);
+        } else if (horsesCount > 0 && treasureCount > 0) {
+            if (treasureCount >= 2) {
+                if (treasureCount === 2) {
+                    this.setEquipSlot(3, 0, treasures[0], 0);
+                    this.setEquipSlot(4, 0, treasures[1], 0);
+                } else if (treasureCount === 3) {
+                    this.setEquipSlot(3, 0, treasures[0], 1);
+                    this.setEquipSlot(3, 1, treasures[1], 1);
+                    this.setEquipSlot(4, 0, treasures[2], 0);
+                } else {
+                    this.setEquipSlot(3, 0, treasures[0], 1);
+                    this.setEquipSlot(3, 1, treasures[1], 1);
+                    this.setEquipSlot(4, 0, treasures[2], 1);
+                    this.setEquipSlot(4, 1, treasures[3], 1);
+                }
+
+                // 坐骑占用槽位 2
+                if (horsesCount === 1) {
+                    this.setEquipSlot(2, 0, horses[0], 0);
+                } else if (horsesCount > 1) {
+                    this.setEquipSlot(2, 0, horses[0], 1);
+                    this.setEquipSlot(2, 1, horses[1], 1);
+                }
+            } else if (treasureCount === 1) {
+                this.setEquipSlot(4, 0, treasures[0], 0);
+
+                // 坐骑占用槽位 2 3
+                if (horsesCount === 1) {
+                    this.setEquipSlot(2, 0, horses[0], 0);
+                } else if (horsesCount === 2) {
+                    this.setEquipSlot(2, 0, horses[0], 0);
+                    this.setEquipSlot(3, 0, horses[1], 0);
+                } else if (horsesCount === 3) {
+                    this.setEquipSlot(2, 0, horses[0], 1);
+                    this.setEquipSlot(2, 1, horses[1], 1);
+                    this.setEquipSlot(3, 0, horses[2], 0);
+                } else {
+                    this.setEquipSlot(2, 0, horses[0], 1);
+                    this.setEquipSlot(2, 1, horses[1], 1);
+                    this.setEquipSlot(3, 0, horses[2], 1);
+                    this.setEquipSlot(3, 1, horses[3], 1);
+                }
+            }
+        }
+        //技能
+        this.owner.info_list.children.forEach((v) => v.destroy());
+        this.owner.info_list.removeChildren();
+        // 武将技能
+        const skills = this.game.skills.filter(
+            (v) =>
+                v.player === player &&
+                !v.data.attached_equip &&
+                (v.isOpen() || player === this.self)
+        );
+        skills.forEach((v) => {
+            if (v.options.source === 'mark.huashen') return;
+            let name = v.name;
+            const txt = Laya.Pool.getItemByClass(
+                'ui.general.info.pool',
+                Laya.GTextField
             );
-            this.owner.info_list.children.forEach((v) => v.destroy());
-            this.owner.info_list.removeChildren();
-            skills.forEach((v) => {
-                if (v.options.source === 'mark.huashen') return;
-                let name = v.name;
-                const ui = UIInfoItem.create();
+            txt.fontSize = 30;
+            txt.color = '#ffffff';
+            txt.bold = true;
+            txt.ubb = true;
+            txt.size(1250, 30);
+            txt.fitContent = Laya.TextFitContent.Height;
+            txt.ubb = true;
+            txt.wordWrap = true;
+            txt.text = `[b]${sgs.getTranslation(name)}[/b]${
+                v.check() ? '' : '(已失效)'
+            }\n${sgs.getTranslation(`@desc:${name}`)}\n`;
+            txt.text = sgs.utils.replaceKeywordsWithLinksRegex(txt.text);
+            txt.offAll(Laya.Event.LINK);
+            txt.on(Laya.Event.LINK, (e: any) => {
+                this.card.showInfo(`${e}\n${sgs.getConcept(e)}`);
+            });
+            this.owner.info_list.addChild(txt);
+        });
+        const equip_skills = this.game.skills.filter(
+            (v) => v.player === player && v.data.attached_equip
+        );
+        equip_skills.forEach((v) => {
+            let name = v.name;
+            if (v.sourceEquip) {
+                this.owner.info_list.addChild(UIEquip.create(v.sourceEquip));
+            }
+            const txt = Laya.Pool.getItemByClass(
+                'ui.general.info.pool',
+                Laya.GTextField
+            );
+            txt.fontSize = 30;
+            txt.color = '#ffffff';
+            txt.bold = true;
+            txt.ubb = true;
+            txt.size(1250, 30);
+            txt.fitContent = Laya.TextFitContent.Height;
+            txt.wordWrap = true;
+            txt.text = `[b]${sgs.getTranslation(name)}[/b]${
+                v.check() ? '' : '(已失效)'
+            }\n${sgs.getTranslation(`@desc:${name}`)}\n`;
+            txt.text = sgs.utils.replaceKeywordsWithLinksRegex(txt.text);
+            txt.offAll(Laya.Event.LINK);
+            txt.on(Laya.Event.LINK, (e: any) => {
+                this.card.showInfo(`${e}\n${sgs.getConcept(e)}`);
+            });
+            this.owner.info_list.addChild(txt);
+        });
+    }
+
+    public setEquipSlot(
+        slotIndex: number,
+        equipIndex: number,
+        equip: GameCard,
+        type: 0 | 1 = 0
+    ) {
+        this.info_equips[slotIndex][equipIndex].set(equip, type);
+    }
+
+    public hideMenu() {
+        if (this.owner.log.visible) {
+            Laya.Tween.create(this.owner.log)
+                .duration(800)
+                .to('x', -490)
+                .ease(Laya.Ease.expoOut)
+                .onStart(() => {
+                    this.owner.log.x = 0;
+                })
+                .then(() => {
+                    this.owner.log.visible = false;
+                });
+        }
+    }
+
+    public showMenu() {
+        if (!this.owner.log.visible) {
+            Laya.Tween.create(this.owner.log)
+                .duration(800)
+                .to('x', 0)
+                .ease(Laya.Ease.expoOut)
+                .onStart(() => {
+                    this.owner.log.x = -490;
+                    this.owner.log.visible = true;
+                });
+        }
+    }
+
+    public onBtnSend() {
+        if (this.owner.inputChat.text === '') {
+            return S.ui.toast('不能发送空内容');
+        }
+        this.table.sendChat(this.owner.inputChat.text);
+        this.owner.inputChat.text = ``;
+    }
+
+    public handleGeneralFast(old_general_id: string, general_id: string) {
+        this.extraFastAudios = this.extraFastAudios.filter(
+            (v) => v.generalId !== old_general_id
+        );
+        const general = sgs.generals.get(general_id);
+        if (general) {
+            general.skills.forEach((v) => {
+                let name = v;
+                if (v.at(0) === '#') name = v.slice(1);
                 const skill_name = sgs.getTranslation(name);
-                ui.skill.title.text = skill_name;
-                ui.skill_t.text = sgs.getTranslation(`@desc:${name}`);
-                const reg = new RegExp(
-                    `${Object.keys(sgs.concept[sgs.lang]).join('|')}`,
-                    'g'
-                );
-                ui.skill_t.text = ui.skill_t.text.replaceAll(reg, (match) => {
-                    return `<a href="${match}"><b>${match}</b></a>`;
+                const audio = sgs.skillAssets[name]?.audios ?? [];
+                audio?.forEach((a, i) => {
+                    const key = `@audio${i}:${name}`;
+                    const lang = sgs.getTranslation(key);
+                    const text = `[${skill_name}${i}]${lang}`;
+                    const url = a;
+                    this.extraFastAudios.push({
+                        generalId: general_id,
+                        url,
+                        text,
+                    });
                 });
-                ui.skill_t.on(Laya.Event.LINK, (e: any) => {
-                    this.card.showInfo(`${e}\n${sgs.getConcept(e)}`);
-                });
-                this.owner.info_list.addChild(ui);
             });
         }
-        //装备技能
-        if (this.playerInfoType === 1) {
-            this.owner.general_selected.visible = false;
-            this.owner.equip_selected.visible = true;
-            const skills = this.game.skills.filter(
-                (v) => v.player === player && v.data.attached_equip
-            );
-            this.owner.info_list.children.forEach((v) => v.destroy());
-            this.owner.info_list.removeChildren();
-            skills.forEach((v) => {
-                let name = v.name;
-                const ui = UIInfoItem.create();
-                const skill_name = sgs.getTranslation(name);
-                ui.skill.title.text = skill_name;
-                ui.skill_t.text = sgs.getTranslation(`@desc:${name}`);
-                const reg = new RegExp(
-                    `${Object.keys(sgs.concept[sgs.lang]).join('|')}`,
-                    'g'
+        this.fillFast();
+    }
+
+    //填充快捷语音
+    public fillFast() {
+        this.owner.fast.items = fastAudio.slice();
+        this.owner.fast.values = fastAudio.slice();
+        this.extraFastAudios.reverse().forEach((v) => {
+            this.owner.fast.items.unshift(v.text);
+            this.owner.fast.values.unshift(v.url);
+        });
+        this.owner.fast.text = `快捷语音`;
+    }
+
+    /** 选中快捷语音 */
+    protected onFastSelected() {
+        if (this.owner.fast.selectedIndex !== -1) {
+            const text = this.owner.fast.value;
+            const index = fastAudio.findIndex((v) => v === text);
+            if (index !== -1) {
+                //快捷语音
+                this.table.sendChat(`$fast:${index}`);
+            } else {
+                this.table.sendChat(
+                    `$audio:${JSON.stringify({
+                        text: this.owner.fast.text,
+                        url: this.owner.fast.value,
+                    })}`
                 );
-                ui.skill_t.text = ui.skill_t.text.replaceAll(reg, (match) => {
-                    return `<a href="${match}"><b>${match}</b></a>`;
-                });
-                ui.skill_t.on(Laya.Event.LINK, (e: any) => {
-                    this.card.showInfo(`${e}\n${sgs.getConcept(e)}`);
-                });
-                this.owner.info_list.addChild(ui);
-            });
+            }
+            this.owner.fast.text = `快捷语音`;
+            this.owner.chat_box.visible = false;
+        }
+    }
+
+    public setPlaybackSpeed(speed: number) {
+        // 记录切换速度前已经播放的时间
+        const currentTimeBeforeChange = this.getCurrentTimeOffset();
+        this.playbackSpeed = speed;
+        // 调整回放基准时间，以实现无缝变速
+        this.createTime =
+            Date.now() - currentTimeBeforeChange / this.playbackSpeed;
+    }
+
+    private getCurrentTimeOffset(): number {
+        if (this._msgId === 0) return 0;
+        const video = this.table.owner.video_data;
+        const messages = video.messages as Message[];
+        return messages[this._msgId - 1].time - messages[0].time;
+    }
+
+    public switchSelf(selfId: string) {
+        this._pause = true;
+        const shot = this.game.getReconnectData();
+        shot.msgId = Math.max(0, shot.msgId - 1);
+        this.table.on_reconnect_data(
+            {
+                data: shot,
+                selfId,
+                spectate: this.spectate,
+            },
+            false
+        );
+        this.table.game._messaged = this._messaged.slice();
+        this.table.game.snapshots = this.snapshots.slice();
+        this.table.game.owner.chatLabel.text = this.owner.chatLabel.text;
+        if (!this.spectate && !this.table.owner.video_data) {
+            this.table.game.mainId = this.mainId;
         }
     }
 }

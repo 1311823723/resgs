@@ -1,13 +1,13 @@
 import { CardAni } from '../../ani.config';
 import { GameCard } from '../../card/card';
 import { CardPut } from '../../card/card.types';
-import { RequestOptionData } from '../../choose/choose.types';
+import { GameRequest, RequestOptionData } from '../../choose/choose.types';
 import { CustomString } from '../../custom/custom.type';
 import { GameState } from '../../enums';
 import { GamePlayer } from '../../player/player';
 import { GameRoom } from '../../room/room';
 import { WindowItemDatas, MoveCardReason } from '../../room/room.types';
-import { StateEffectType } from '../../skill/skill.types';
+import { StateEffectType, TriggerEffectContext } from '../../skill/skill.types';
 import { EventProcess } from '../event';
 import { HandleData } from '../event.types';
 import { EventTriggers } from '../triggers';
@@ -23,7 +23,15 @@ export class PindianEvent extends EventProcess {
     /** 拼点目标 */
     targets: GamePlayer[] = [];
     /** 拼点的牌 */
-    readonly cards = new Map<GamePlayer, GameCard>();
+    cards = new Map<GamePlayer, GameCard>();
+    /** 拼点选择方法 */
+    selectors = new Map<
+        GamePlayer,
+        {
+            selectorId: string;
+            context: TriggerEffectContext;
+        }
+    >();
     /** 赢的角色 */
     win: GamePlayer;
     /** 没赢的角色 */
@@ -104,20 +112,27 @@ export class PindianEvent extends EventProcess {
             [...this.cards.keys()]
                 .map((v) => {
                     if (!this.cards.get(v)) {
-                        return {
-                            player: v,
-                            get_selectors: {
-                                selectorId:
-                                    this.room.base_selectors.getSelectorName(
-                                        'choose_pindian'
-                                    ),
-                                context: {
-                                    effect: this.room.base_selectors,
-                                    from: v,
-                                    options: this.reqOptions,
+                        if (this.selectors.has(v)) {
+                            return {
+                                player: v,
+                                get_selectors: this.selectors.get(v),
+                            };
+                        } else {
+                            return {
+                                player: v,
+                                get_selectors: {
+                                    selectorId:
+                                        this.room.base_selectors.getSelectorName(
+                                            'choose_pindian'
+                                        ),
+                                    context: {
+                                        effect: this.room.base_selectors,
+                                        from: v,
+                                        options: this.reqOptions,
+                                    },
                                 },
-                            },
-                        };
+                            };
+                        }
                     }
                 })
                 .filter((v) => v)
@@ -125,8 +140,8 @@ export class PindianEvent extends EventProcess {
         //赋值拼点牌
         reqs.forEach((v) => {
             if (v) {
-                const result = <GameCard[]>v.result.results.card.result;
-                this.cards.set(v.player, result.at(0));
+                //const result = <GameCard[]>v.result.results.card.result;
+                this.cards.set(v.player, this.room.getResultCards(v).at(0));
             }
         });
         //将所有牌同时置入处理区
@@ -402,6 +417,7 @@ export class PindianEvent extends EventProcess {
                     'clearUiProcessArea',
                     this.room.clearUiProcessArea + 1
                 );
+                await this.trigger_func(EventTriggers.AllEventEnd);
             }
         }
     }

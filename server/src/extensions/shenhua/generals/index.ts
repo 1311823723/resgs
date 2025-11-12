@@ -1,232 +1,98 @@
 import { Gender } from '../../../core/general/general.type';
+import { caoren } from './feng/caoren';
+import { huangzhong } from './feng/huangzhong';
+import { weiyan } from './feng/weiyan';
+import { xiahouyuan } from './feng/xiahouyuan';
+import { xiaoqiao } from './feng/xiaoqiao';
+import { yuji } from './feng/yuji';
+import { zhangjiao } from './feng/zhangjiao';
+import { zhoutai } from './feng/zhoutai';
+import { diaochan } from './god/diaochan';
+import { dianwei } from './huo/dianwei';
+import { pangde } from './huo/pangde';
+import { pangtong } from './huo/pangtong';
+import { taishici } from './huo/taishici';
+import { wolong } from './huo/wolong';
+import { xunyu } from './huo/xunyu';
+import { yanliangwenchou } from './huo/yanliangwenchou';
+import { yuanshao } from './huo/yuanshao';
+import { haozhao } from './lei/haozhao';
+import { zhugezhan } from './lei/zhugezhan';
+import { caopi } from './lin/caopi';
+import { dongzhuo } from './lin/dongzhuo';
+import { jiaxu } from './lin/jiaxu';
+import { lusu } from './lin/lusu';
+import { menghuo } from './lin/menghuo';
+import { sunjian } from './lin/sunjian';
+import { xuhuang } from './lin/xuhuang';
+import { zhurong } from './lin/zhurong';
+import { caiwenji } from './shan/caiwenji';
+import { dengai } from './shan/dengai';
+import { jiangwei } from './shan/jiangwei';
+import { liushan } from './shan/liushan';
+import { sunce } from './shan/sunce';
+import { zhanghe } from './shan/zhanghe';
+import { zhangzhaozhanghong } from './shan/zhangzhaozhanghong';
+import { zuoci } from './shan/zuoci';
+import { wangji } from './yin/wangji';
+import { wangping } from './yin/wangping';
 
 export const ShenHua_Feng = sgs.Package('ShenHua.Feng');
 
 ShenHua_Feng.addGenerals([
-    sgs.General({
-        name: 'xiahouyuan',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'caoren',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'huangzhong',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'weiyan',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'xiaoqiao',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Female,
-    }),
-    sgs.General({
-        name: 'zhoutai',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'zhangjiao',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Male,
-        lord: true,
-    }),
-    sgs.General({
-        name: 'yuji',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    xiahouyuan,
+    caoren,
+    huangzhong,
+    weiyan,
+    xiaoqiao,
+    zhoutai,
+    zhangjiao,
+    yuji,
 ]);
 
 export const ShenHua_Huo = sgs.Package('ShenHua.Huo');
 
 ShenHua_Huo.addGenerals([
-    sgs.General({
-        name: 'dianwei',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'xunyu',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'wolong',
-        kingdom: 'shu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'pangtong',
-        kingdom: 'shu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'taishici',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'pangde',
-        kingdom: 'qun',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'yanliangwenchou',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'yuanshao',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Male,
-        lord: true,
-    }),
+    dianwei,
+    xunyu,
+    wolong,
+    pangtong,
+    taishici,
+    pangde,
+    yanliangwenchou,
+    yuanshao,
 ]);
 
 export const ShenHua_Lin = sgs.Package('ShenHua.Lin');
 
 ShenHua_Lin.addGenerals([
-    sgs.General({
-        name: 'xuhuang',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'caopi',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Male,
-        lord: true,
-    }),
-    sgs.General({
-        name: 'menghuo',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'zhurong',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Female,
-    }),
-    sgs.General({
-        name: 'sunjian',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'lusu',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'dongzhuo',
-        kingdom: 'qun',
-        hp: 8,
-        gender: Gender.Male,
-        lord: true,
-    }),
-    sgs.General({
-        name: 'jiaxu',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    xuhuang,
+    caopi,
+    menghuo,
+    zhurong,
+    sunjian,
+    lusu,
+    dongzhuo,
+    jiaxu,
 ]);
 
 export const ShenHua_Shan = sgs.Package('ShenHua.Shan');
 
 ShenHua_Shan.addGenerals([
-    sgs.General({
-        name: 'zhanghe',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'dengai',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'jiangwei',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'liushan',
-        kingdom: 'shu',
-        hp: 3,
-        gender: Gender.Male,
-        lord: true,
-    }),
-    sgs.General({
-        name: 'sunce',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-        lord: true,
-    }),
-    sgs.General({
-        name: 'zhangzhaozhanghong',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'zuoci',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'caiwenji',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Female,
-    }),
+    zhanghe,
+    dengai,
+    jiangwei,
+    liushan,
+    sunce,
+    zhangzhaozhanghong,
+    zuoci,
+    caiwenji,
 ]);
 
-export const ShenHua_Yin = sgs.Package('ShenHua.Yin');
+export const ShenHua_Yin = sgs.Package('XingHuo.Yin');
 
 ShenHua_Yin.addGenerals([
-    sgs.General({
-        name: 'wangji',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    wangji,
     sgs.General({
         name: 'kuailiangkuaiyue',
         kingdom: 'wei',
@@ -239,12 +105,7 @@ ShenHua_Yin.addGenerals([
         hp: 4,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'wangping',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
+    wangping,
     sgs.General({
         name: 'luji',
         kingdom: 'wu',
@@ -272,15 +133,10 @@ ShenHua_Yin.addGenerals([
     }),
 ]);
 
-export const ShenHua_Lei = sgs.Package('ShenHua.Lei');
+export const ShenHua_Lei = sgs.Package('XingHuo.Lei');
 
 ShenHua_Lei.addGenerals([
-    sgs.General({
-        name: 'haozhao',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
+    haozhao,
     sgs.General({
         name: 'guanqiujian',
         kingdom: 'wei',
@@ -293,12 +149,7 @@ ShenHua_Lei.addGenerals([
         hp: 4,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'zhugezhan',
-        kingdom: 'shu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    zhugezhan,
     sgs.General({
         name: 'zhoufei',
         kingdom: 'wu',
@@ -370,7 +221,6 @@ ShenHua_Shen.addGenerals([
         kingdom: 'god',
         hp: 2,
         gender: Gender.Male,
-        lord: true,
     }),
     sgs.General({
         name: 'god.simayi',
@@ -378,6 +228,12 @@ ShenHua_Shen.addGenerals([
         hp: 4,
         gender: Gender.Male,
     }),
+    diaochan,
+]);
+
+export const XingHuo_Shen = sgs.Package('XingHuo.Shen');
+
+XingHuo_Shen.addGenerals([
     sgs.General({
         name: 'god.liubei',
         kingdom: 'god',
@@ -395,18 +251,11 @@ ShenHua_Shen.addGenerals([
         kingdom: 'god',
         hp: 4,
         gender: Gender.Male,
-        lord: true,
     }),
     sgs.General({
         name: 'god.ganning',
         kingdom: 'god',
         hp: [3, 6],
         gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'god.diaochan',
-        kingdom: 'god',
-        hp: 3,
-        gender: Gender.Female,
     }),
 ]);

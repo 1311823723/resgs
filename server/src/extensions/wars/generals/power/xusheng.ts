@@ -2,6 +2,7 @@ import { CardType } from '../../../../core/card/card.types';
 import { EventTriggers } from '../../../../core/event/triggers';
 import { UseCardEvent } from '../../../../core/event/types/event.use';
 import { Gender } from '../../../../core/general/general.type';
+import { PriorityType, SkillTag } from '../../../../core/skill/skill.types';
 
 export const xusheng = sgs.General({
     name: 'wars.xusheng',
@@ -14,6 +15,27 @@ export const xusheng = sgs.General({
 export const yicheng = sgs.Skill({
     name: 'wars.xusheng.yicheng',
 });
+
+yicheng.addEffect(
+    sgs.TriggerEffect({
+        tag: [SkillTag.Lock],
+        audio: ['xusheng/olex.xusheng/pojun1'],
+        priorityType: PriorityType.None,
+        trigger: EventTriggers.StateChangeEnd,
+        can_trigger(room, player, data) {
+            return (
+                data.is(sgs.DataType.OpenEvent) &&
+                data.generals.includes(this.skill?.sourceGeneral)
+            );
+        },
+        async effect(room, data, context) {
+            room.broadcast({
+                type: 'MsgChangeBgmAndBg',
+                bg_url: 'resources/background/xusheng.png',
+            });
+        },
+    })
+);
 
 yicheng.addEffect(
     sgs.TriggerEffect({

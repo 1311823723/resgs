@@ -1,5 +1,8 @@
 import { EventTriggers } from '../../../../core/event/triggers';
-import { UseCardEvent } from '../../../../core/event/types/event.use';
+import {
+    PreUseCardData,
+    UseCardEvent,
+} from '../../../../core/event/types/event.use';
 import { Gender } from '../../../../core/general/general.type';
 import { GamePlayer } from '../../../../core/player/player';
 import { SkillTag, StateEffectType } from '../../../../core/skill/skill.types';
@@ -49,7 +52,6 @@ export const huyi = sgs.Skill({
 huyi.addEffect(
     sgs.TriggerEffect({
         tag: [SkillTag.Array_Quene],
-        forced: 'cost',
         trigger: EventTriggers.UseCardEnd3,
         can_trigger(room, player, data: UseCardEvent) {
             if (this.isOwner(player) && data.card && data.card.name === 'sha') {
@@ -109,7 +111,7 @@ huyi.addEffect(
                 },
             };
         },
-        async cost(room, data, context) {
+        async choose(room, data, context) {
             const { from } = context;
             return await room.needUseCard({
                 from,
@@ -118,14 +120,20 @@ huyi.addEffect(
                     selectorId: this.getSelectorName('target'),
                     context,
                 },
+                source: data,
+                reason: this.name,
                 reqOptions: {
                     canCancle: true,
                     prompt: `@huyi`,
                     thinkPrompt: this.name,
+                    showMainButtons: true,
                 },
-                source: data,
-                reason: this.name,
+                useNow: false,
             });
+        },
+        async cost(room, data, context) {
+            const use = context.choose as PreUseCardData;
+            return await use.handleUse();
         },
     })
 );

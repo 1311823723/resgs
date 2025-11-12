@@ -118,25 +118,6 @@
       ]
     },
     {
-      "_$id": "hic5dm7p",
-      "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
-      "_$var": true,
-      "name": "Btn_Test",
-      "active": true,
-      "x": 1688,
-      "y": 987,
-      "visible": false,
-      "width": 108,
-      "height": 70,
-      "title": "测试",
-      "_$child": [
-        {
-          "_$override": "x9lkyehy",
-          "fontSize": 40
-        }
-      ]
-    },
-    {
       "_$id": "fpr3cwm9",
       "_$type": "GTextField",
       "name": "txt",
@@ -178,7 +159,7 @@
       "y": 1028,
       "width": 183,
       "height": 45,
-      "text": "v1.0.93",
+      "text": "1.4.21",
       "fontSize": 40,
       "color": "#ffffff",
       "fitContent": 2,
@@ -215,8 +196,8 @@
           "_$type": "GTextField",
           "name": "txt",
           "width": 1855,
-          "height": 167,
-          "text": "联机交流群：939172521\n\n当前版本v1.0.93\n更新公告详情请查看群公告\n",
+          "height": 827,
+          "text": "联机交流群：939172521\n\n当前版本v1.4.2\n新增3v3统率三军模式。创建3v3房间时，将游戏人数设置为2即可启用统率模式。\n身份模式新增对双将模式的支持。需在建房时勾选双将模式启用（无模板）\n\n客户端优化\n1.在旁观切换视角或游戏内操控其他人时不会重新播放BGM\n2.游戏开始后，聊天记录将展示等待房间中的聊天记录\n\n修复重连失败的相关的问题\n修复在包含至少一个不可取消的效果触发时，可以通过烧条不触发任何一个效果的问题\n修复前锋技不显示的问题\n述志、榻谟、筹进的发动时机修改为分发手牌之前\n修复[鲁肃(3v3)-榻谟]导致冷色方联动的问题\n修复[张辽(3v3)]体力值错误的问题\n修复[徐盛(3v3)]体力值错误的问题\n修复[关羽(3v3)-忠义]发动后摸不牌的问题\n修复[马超(界/3v3)-铁骑]发动后锁住全场技能的问题（发动铁骑后不能发动锦姿以及第二次铁骑均是因为此原因）\n修复[刘备(3v3)-激将]响应顺序错误的问题\n修复[刘备(3v3)-激将]使用的【杀】无次数限制的问题\n修复[孙权(3v3)-制衡]队友死亡后摸牌数没有增加的问题\n修复[顾雍-慎行]只能发动一次的问题\n修复[吕布(3v3)-战神]所有效果选完后依旧可以发动且会烧条的问题\n修复[马腾(3v3)]触发刷新雄异后，摸牌数没有增加的问题",
           "fontSize": 30,
           "color": "#ffffff",
           "fitContent": 2,
@@ -239,6 +220,27 @@
       "height": 28,
       "visible": true,
       "title": "不播放大厅BGM",
+      "titleFontSize": 30,
+      "selected": true,
+      "_$child": [
+        {
+          "_$override": "xt2idybo",
+          "y": -5
+        }
+      ]
+    },
+    {
+      "_$id": "f5mmmoy7",
+      "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+      "_$var": true,
+      "name": "saveinfo",
+      "active": true,
+      "x": 940,
+      "y": 888,
+      "width": 249,
+      "height": 28,
+      "visible": true,
+      "title": "记住账号和密码",
       "titleFontSize": 30,
       "selected": true,
       "_$child": [

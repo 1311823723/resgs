@@ -81,10 +81,6 @@
       },
       "_$child": [
         {
-          "_$override": "pxc7zjg7",
-          "mask": null
-        },
-        {
           "_$id": "mm9aa7jb",
           "_$type": "GWidget",
           "name": "mask_1",
@@ -113,6 +109,8 @@
       "font": "res://f69bd55c-f37d-4938-a7ea-559c8976cc6b",
       "fontSize": 20,
       "color": "#ffffff",
+      "ubb": true,
+      "templateVars": true,
       "align": "center",
       "valign": "middle",
       "wordWrap": true,

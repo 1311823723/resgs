@@ -191,12 +191,11 @@ export class GameAniComp extends Laya.Script {
     }
 
     public skills(ani: string, data: any = {}) {
-        Laya.loader
-            .load(`resources/room/cc_ani/${ani}.lh`)
-            .then((prefab: Laya.Prefab) => {
-                const node = prefab.create() as any;
-                node.play(data);
-                this.owner.addChild(node);
-            });
+        const prefab = Laya.loader.getRes(
+            `resources/room/cc_ani/${ani}.lh`
+        ) as Laya.Prefab;
+        const node = prefab.create() as any;
+        this.owner.addChild(node);
+        node.play?.(data);
     }
 }

@@ -272,6 +272,7 @@ fengying.addEffect(
                 false
             );
             card.custom.method = 1;
+            card.transform = this;
             return await room.preUseCard({
                 from,
                 card,
@@ -281,7 +282,6 @@ fengying.addEffect(
                     context,
                 },
                 reason: this.name,
-                transform: this,
             });
         },
     })

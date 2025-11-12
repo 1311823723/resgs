@@ -73,6 +73,7 @@ xuchu.addSkill(luoyi);
 
 export const luoyi_delay = sgs.TriggerEffect({
     name: 'luoyi.delay',
+    mark: ['mark.luoyi'],
     priorityType: PriorityType.General,
     trigger: EventTriggers.CauseDamage1,
     can_trigger(room, player, data) {
@@ -89,20 +90,6 @@ export const luoyi_delay = sgs.TriggerEffect({
     },
     lifecycle: [
         {
-            trigger: EventTriggers.onObtain,
-            async on_exec(room, data) {
-                this.player?.setMark(this.name, true, {
-                    visible: true,
-                });
-            },
-        },
-        {
-            trigger: EventTriggers.onLose,
-            async on_exec(room, data) {
-                this.player?.removeMark(this.name);
-            },
-        },
-        {
             trigger: EventTriggers.TurnEnded,
             async on_exec(room, data) {
                 if (this.getData('turn') === data) {
@@ -114,5 +101,5 @@ export const luoyi_delay = sgs.TriggerEffect({
 });
 
 sgs.loadTranslation({
-    [luoyi_delay.name]: '裸衣',
+    ['mark.luoyi']: '裸衣',
 });

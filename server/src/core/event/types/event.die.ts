@@ -46,8 +46,6 @@ export class DyingEvent extends EventProcess {
     }
 
     protected async [`${EventTriggers.Dying}_After`]() {
-        this.player.setProperty('indying', -this.eventId);
-        this.triggerNot = false;
         if (this.player.hp <= 0) {
             await this.room.die({
                 player: this.player,
@@ -55,6 +53,8 @@ export class DyingEvent extends EventProcess {
                 reason: 'die_dying',
             });
         }
+        this.player.setProperty('indying', -this.eventId);
+        this.triggerNot = false;
     }
 
     public check_event(): boolean {
@@ -103,12 +103,19 @@ export class DieEvent extends EventProcess {
 
         this.player.setProperty('headOpen', true);
         this.player.setProperty('deputyOpen', true);
+        if (
+            this.room.currentTurn &&
+            this.room.currentTurn.player === this.player
+        ) {
+            await this.room.currentTurn.end();
+        }
         this.room.insertHistory(this);
     }
 
     protected async [`${EventTriggers.BeforeDeath}_After`]() {
-        this.player.setProperty('death', true);
+        if (this.data.buqu) return;
         this.player.definWarsKindom();
+        this.player.setProperty('death', true);
         for (const skill of this.room.skills) {
             if (
                 skill.sourceGeneral === this.player.head ||
@@ -191,6 +198,7 @@ export class DieEvent extends EventProcess {
                     v !== '__offline' &&
                     v !== '__trustship' &&
                     v !== '__escape' &&
+                    v !== '1v1_generals' &&
                     v.at(0) !== '$'
                 ) {
                     this.player.removeMark(v);
@@ -302,9 +310,6 @@ export class DieEvent extends EventProcess {
                 });
             }
         }
-    }
-
-    protected async [`${EventTriggers.DieEnd}_After`]() {
         if (this.player.death && this.player.rest === 0) {
             //失去所有技能
             while (true) {
@@ -319,7 +324,6 @@ export class DieEvent extends EventProcess {
             }
         }
     }
-
     public check(): boolean {
         return this.player && this.player.alive;
     }

@@ -1,6 +1,7 @@
 export * from './standard';
 export * from './standardex';
 export * from './junzheng';
+export * from './wangzhezhizhan';
 
 //基础游戏牌
 export * from './basic/sha';
@@ -37,3 +38,4 @@ export * from './equip/zhugeliannu';
 export * from './equip/zhangbashemao';
 export * from './equip/qinglongyanyuedao';
 export * from './equip/fangtianhuaji';
+export * from './equip/gudingdao';

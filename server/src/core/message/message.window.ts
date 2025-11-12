@@ -1,4 +1,6 @@
 import {
+    Window1V1Datas,
+    Window3V3Datas,
     WindowDatas,
     WindowItemDatas,
     WindowOptions,
@@ -9,7 +11,13 @@ import {
 export interface MsgWindow {
     type: 'MsgWindow';
     options: WindowOptions;
-    data?: WindowDatas | WindowRowDatas | WindowPageDatas | WindowItemDatas;
+    data?:
+        | WindowDatas
+        | WindowRowDatas
+        | WindowPageDatas
+        | WindowItemDatas
+        | Window1V1Datas
+        | Window3V3Datas;
     create?: boolean;
     close?: boolean;
 }

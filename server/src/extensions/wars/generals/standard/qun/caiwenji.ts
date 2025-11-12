@@ -171,24 +171,17 @@ duanchang.addEffect(
         getSelectors(room, context) {
             return {
                 choose: () => {
-                    const target = context.targets[0];
-                    const generals = target.getGenerls();
                     return {
                         selectors: {
-                            general: room.createChooseGeneral({
+                            option: room.createChooseOptions({
                                 step: 1,
                                 count: 1,
-                                selectable: generals,
-                                selecte_type: 'win',
-                                windowOptions: {
-                                    title: '断肠',
-                                    timebar: room.responseTime,
-                                    prompt: '断肠：请选择一张武将牌，失去该武将牌上的所有技能',
-                                },
+                                selectable: context.handles,
                             }),
                         },
                         options: {
                             canCancle: false,
+                            prompt: '断肠：请选择一张武将牌，失去该武将牌上的所有技能',
                             showMainButtons: false,
                             thinkPrompt: this.name,
                         },
@@ -201,16 +194,39 @@ duanchang.addEffect(
                 from,
                 targets: [target],
             } = context;
-            const req = await room.doRequest({
-                player: from,
-                get_selectors: {
-                    selectorId: this.getSelectorName('choose'),
-                    context,
-                },
-            });
-            const result = room.getResult(req, 'general').result as General[];
-            if (result && result[0]) {
-                const general = result[0];
+            let general: General;
+            if (target.getGenerls().length === 1) {
+                general = target.getGenerls().at(0);
+            } else {
+                const handles: string[] = [];
+                if (target.hasHead()) {
+                    handles.push('head');
+                }
+                if (target.hasDeputy()) {
+                    handles.push('deputy');
+                }
+                context.handles = handles;
+                const req = await room.doRequest({
+                    player: from,
+                    get_selectors: {
+                        selectorId: this.getSelectorName('choose'),
+                        context,
+                    },
+                });
+                const result = room
+                    .getResult(req, 'option')
+                    .result.at(0) as string;
+                if (result === 'head') {
+                    general = target.head;
+                }
+                if (result === 'deputy') {
+                    general = target.deputy;
+                }
+            }
+            if (!general) {
+                general = target.getGenerls().at(0);
+            }
+            if (general) {
                 const length = general.skills.length;
                 for (let i = 0; i < length; i++) {
                     const skill = room.skills.find(

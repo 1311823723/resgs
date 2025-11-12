@@ -49,6 +49,7 @@ export class Custom {
                     type: options?.type,
                     areaId: options?.areaId,
                     url: options?.url,
+                    link: options?.link,
                 },
             });
         } else if (value !== undefined) {
@@ -65,6 +66,7 @@ export class Custom {
                     type: options?.type,
                     areaId: options?.areaId,
                     url: options?.url,
+                    link: options?.link,
                 },
             });
         }
@@ -145,5 +147,6 @@ export type SetMark = {
         type?: string;
         areaId?: string;
         url?: string;
+        link?: string;
     };
 };

@@ -194,7 +194,7 @@ export class GameCard {
      * @param player 检测玩家
      */
     public canVisible(player: GamePlayer) {
-        // if (player.playerId === 'alone') return true;
+        if (player.playerId === 'alone') return true;
         if (this.put === CardPut.Up) return true;
         if (this.area && this.area.visibles.includes(player)) return true;
         const v = !!this.visibles.find((v) => v.includes(player.playerId));

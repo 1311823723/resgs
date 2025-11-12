@@ -52,7 +52,11 @@ xiongyi.addEffect(
                                 step: 1,
                                 count: [1, -1],
                                 filter(item, selected) {
-                                    return room.sameAsKingdom(from, item, 1);
+                                    return room.sameAsKingdom(
+                                        from,
+                                        item,
+                                        from.isNoneKingdom() ? 1 : 0
+                                    );
                                 },
                                 auto: true,
                             }),

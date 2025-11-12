@@ -60,6 +60,7 @@ import {
     UseCardSpecialEvent,
 } from '../../event/types/event.use';
 import { WatchGeneralData, WatchHandData } from '../../event/types/event.watch';
+import { General } from '../../general/general';
 import { GamePlayer } from '../../player/player';
 import { TriggerEffect } from '../../skill/effect';
 import { StateEffectType, TriggerEffectContext } from '../../skill/skill.types';
@@ -406,6 +407,7 @@ export class RoomHandleMixin {
                     can_play_cards: play.cards,
                     can_use_skills: contexts,
                     reqOptions: play.reqOptions,
+                    playNow: play.playNow,
                 },
                 play.copy()
             )
@@ -464,14 +466,12 @@ export class RoomHandleMixin {
             }
         }
         if (play.card) {
-            play.card.transform = play.transform;
             play.played = this.createEventData(
                 PlayCardEvent,
                 Object.assign(
                     {
                         from: play.from,
                         card: play.card,
-                        transform: useskill,
                     },
                     play.copy()
                 )
@@ -490,7 +490,9 @@ export class RoomHandleMixin {
             }
             if (useskill && useskill.inTrigger(EventTriggers.NeedPlayCard3)) {
                 play.played.skill = useskill;
-                play.card.transform = useskill;
+                if (useskill.data.not_viewas) {
+                    play.card.transform = useskill;
+                }
                 await this.useskill({
                     use_skill: useskill,
                     context: data.can_use_skills.get(useskill),
@@ -500,10 +502,13 @@ export class RoomHandleMixin {
                 });
             }
         }
-        if (play.played && !play.played.isComplete) {
-            await play.played.exec();
+        if (play.playNow) {
+            return await play.handlePlay();
+        } else {
+            if (play.played && !play.played.isComplete) {
+                return play;
+            }
         }
-        return play.played;
     }
 
     /**
@@ -582,41 +587,51 @@ export class RoomHandleMixin {
             );
         });
         if (use.cards.length === 0 && use.reason !== 'playphase') return;
-        use.trigger = EventTriggers.NeedUseCard1;
-        await this.trigger(use.trigger, use);
-        if (use.used) return use.used;
-        use.triggerCurrent = use.from;
-        const contexts = new Map<TriggerEffect, TriggerEffectContext>();
-        this.trigger_effects.forEach((v) => {
-            use.trigger = EventTriggers.NeedUseCard2;
-            if (v.check(use)) {
-                const context = v.getContext(use);
-                contexts.set(v, context);
+        let skill = true;
+        let ret: any;
+        while (true) {
+            use.trigger = EventTriggers.NeedUseCard1;
+            await this.trigger(use.trigger, use);
+            if (use.used) return use.used;
+            use.triggerCurrent = use.from;
+            const contexts = new Map<TriggerEffect, TriggerEffectContext>();
+            if (skill) {
+                this.trigger_effects.forEach((v) => {
+                    use.trigger = EventTriggers.NeedUseCard2;
+                    if (v.check(use)) {
+                        const context = v.getContext(use);
+                        contexts.set(v, context);
+                    }
+                    use.trigger = EventTriggers.NeedUseCard3;
+                    if (v.check(use)) {
+                        const context = v.getContext(use);
+                        contexts.set(v, context);
+                    }
+                });
             }
-            use.trigger = EventTriggers.NeedUseCard3;
-            if (v.check(use)) {
-                const context = v.getContext(use);
-                contexts.set(v, context);
+            if (use.reason === 'playphase') {
+                use.playphase_skills.forEach((v, k) => {
+                    contexts.set(k, v);
+                });
             }
-        });
-        if (use.reason === 'playphase') {
-            use.playphase_skills.forEach((v, k) => {
-                contexts.set(k, v);
-            });
+            ret = await this.preUseCard(
+                Object.assign(
+                    {
+                        from: use.from,
+                        can_use_cards: use.cards,
+                        can_use_skills: contexts,
+                        playphase_skills: use.playphase_skills,
+                        reqOptions: use.reqOptions,
+                        targetSelector: use.targetSelector,
+                        useNow: use.useNow,
+                    },
+                    use.copy()
+                )
+            );
+            if (ret !== false) break;
+            skill = false;
         }
-        return this.preUseCard(
-            Object.assign(
-                {
-                    from: use.from,
-                    can_use_cards: use.cards,
-                    can_use_skills: contexts,
-                    playphase_skills: use.playphase_skills,
-                    reqOptions: use.reqOptions,
-                    targetSelector: use.targetSelector,
-                },
-                use.copy()
-            )
-        );
+        return ret;
     }
 
     /**
@@ -703,7 +718,7 @@ export class RoomHandleMixin {
             .filter((v) => {
                 return v.canuses.length > 0;
             });
-        if (canuses.length === 0) return false;
+        if (canuses.length === 0) return;
         //TODO 竞技类询问会默认询问3秒
         use.trigger = EventTriggers.NeedUseCard1;
         await this.trigger(use.trigger, use);
@@ -853,7 +868,6 @@ export class RoomHandleMixin {
             }
         }
         if (use.card) {
-            use.card.transform = use.transform;
             const vdata = use.card.vdata;
             const skill = this.getCardUse(vdata);
             const condition = skill.condition.call(
@@ -905,7 +919,9 @@ export class RoomHandleMixin {
             }
             if (useskill && useskill.inTrigger(EventTriggers.NeedUseCard3)) {
                 use.used.skill = useskill;
-                use.card.transform = useskill;
+                if (useskill.data.not_viewas) {
+                    use.card.transform = useskill;
+                }
                 await this.useskill({
                     use_skill: useskill,
                     context: data.can_use_skills.get(useskill),
@@ -915,10 +931,17 @@ export class RoomHandleMixin {
                 });
             }
         }
-        if (use.used && !use.used.isComplete) {
-            await use.used.exec();
+        if (use.useNow) {
+            const ret = await use.handleUse();
+            return ret;
+        } else {
+            if (use.cancel) {
+                return false;
+            }
+            if (use.used && !use.used.isComplete) {
+                return use;
+            }
         }
-        return use.used;
     }
 
     /**
@@ -987,7 +1010,6 @@ export class RoomHandleMixin {
             req.result.selected_skill
         ) as TriggerEffect;
         if (use.card) {
-            use.card.transform = use.transform;
             const vdata = use.card.vdata;
             const skill = this.getCardUse(vdata);
             const condition = skill.condition.call(
@@ -1039,7 +1061,9 @@ export class RoomHandleMixin {
             }
             if (useskill && useskill.inTrigger(EventTriggers.NeedUseCard3)) {
                 use.used.skill = useskill;
-                use.card.transform = useskill;
+                if (useskill.data.not_viewas) {
+                    use.card.transform = useskill;
+                }
                 await this.useskill({
                     use_skill: useskill,
                     context: use.can_use_skills.get(useskill),
@@ -1049,10 +1073,16 @@ export class RoomHandleMixin {
                 });
             }
         }
-        if (use.used && !use.used.isComplete) {
-            await use.used.exec();
+        if (use.useNow) {
+            return await use.handleUse();
+        } else {
+            if (use.cancel) {
+                return false;
+            }
+            if (use.used && !use.used.isComplete) {
+                return use;
+            }
         }
-        return use.used;
     }
 
     /**
@@ -1274,7 +1304,7 @@ export class RoomHandleMixin {
         const from = card.area?.player;
         const to = targets.find((v) => v !== from);
         if (from !== to) {
-            await this.moveCards({
+            return await this.moveCards({
                 move_datas: [
                     {
                         cards: [card],
@@ -1302,8 +1332,9 @@ export class RoomHandleMixin {
         player: GamePlayer,
         cards: GameCard[],
         areas: { title: string; max: number; condition?: number }[] = [],
-        options: RequestOptionData
+        options: RequestOptionData = {}
     ) {
+        options.ms = Math.min(35, this.responseTime + cards.length * 2);
         const req = await this.doRequest({
             player,
             get_selectors: {
@@ -1315,12 +1346,44 @@ export class RoomHandleMixin {
                 },
             },
         });
-        if (!req || !req.result.sort_result) {
-            req.result.sort_result = [];
-            areas.reverse().forEach((v) => {
-                req.result.sort_result.push({
-                    title: v.title,
-                    items: cards.splice(0, v.condition ? v.condition : v.max),
+        if (req) {
+            if (!req.result.sort_result) {
+                req.result.sort_result = [];
+                areas.reverse().forEach((v) => {
+                    req.result.sort_result.push({
+                        title: v.title,
+                        items: cards.splice(
+                            0,
+                            v.condition ? v.condition : v.max
+                        ),
+                    });
+                });
+            }
+            req.result.sort_result.forEach((v) => {
+                this.broadcast({
+                    type: 'MsgPlayCardMoveAni',
+                    data: [
+                        {
+                            cards: v.items.map((c) => c.id),
+                            fromArea: this.drawArea.areaId,
+                            toArea: this.processingArea.areaId,
+                            movetype: CardPut.Down,
+                            puttype: CardPut.Down,
+                            animation: true,
+                            moveVisibles: [],
+                            cardVisibles: [],
+                            isMove: false,
+                            label: {
+                                text: '{0}',
+                                values: [
+                                    {
+                                        type: 'string',
+                                        value: v.title,
+                                    },
+                                ],
+                            },
+                        },
+                    ],
                 });
             });
         }
@@ -1431,6 +1494,73 @@ export class RoomHandleMixin {
             this.currentTurn = currentTurn;
         } else {
             this.extraTurns.push(data);
+        }
+    }
+
+    public async swapGeneral(
+        this: GameRoom,
+        players: [GamePlayer, GamePlayer],
+        generals: [General, General],
+        source?: EventData,
+        reason?: string
+    ) {
+        const from = generals.at(0);
+        const target = generals.at(1);
+        const from_player = players.at(0);
+        const to_player = players.at(1);
+        if (!from || !target || !from_player || !to_player) return;
+        //记录限定技状态
+        const limit_skills: { [key: string]: string } = {};
+        for (const general of generals) {
+            const skills = this.skills.filter(
+                (v) => v.sourceGeneral === general
+            );
+            for (const skill of skills) {
+                for (const effect of skill.trigger_effects) {
+                    if (effect.isLimit && effect.player) {
+                        const limit = effect.player.getMark<string>(
+                            `@limit:${effect.id}`
+                        );
+                        limit_skills[effect.name] = limit;
+                    }
+                }
+            }
+        }
+        await this.change({
+            player: to_player,
+            general: target,
+            to_general: from,
+            source,
+            reason,
+            triggerNot: true,
+        });
+        await this.change({
+            player: from_player,
+            general: from,
+            to_general: target,
+            source,
+            reason,
+            triggerNot: true,
+        });
+        //还原限定技状态
+        for (const general of generals) {
+            const skills = this.skills.filter(
+                (v) => v.sourceGeneral === general
+            );
+            for (const skill of skills) {
+                for (const effect of skill.trigger_effects) {
+                    if (effect.isLimit && effect.player) {
+                        const visible = effect.isOpen();
+                        const limit =
+                            limit_skills[effect.name] ?? '@limit-false';
+                        effect.player.setMark(`@limit:${effect.id}`, limit, {
+                            type: 'img',
+                            visible: visible ? true : [effect.player.playerId],
+                            url: limit,
+                        });
+                    }
+                }
+            }
         }
     }
 }

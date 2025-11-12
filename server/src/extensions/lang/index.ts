@@ -11,6 +11,7 @@ sgs.loadTranslation({
     close_handle: '',
     remove_handle: '',
     punish: '',
+    ['mark.putup']: '明牌',
 
     //花色
     ['suit0']: '',
@@ -18,11 +19,18 @@ sgs.loadTranslation({
     ['suit1']: '黑桃',
     ['suit4']: '方片',
     ['suit2']: '红桃',
+    ['img_suit0']: '',
     ['img_suit3']: '♣',
     ['img_suit1']: '♠',
     ['img_suit4']: '♦',
     ['img_suit2']: '♥',
     ['color0']: '',
+
+    //类型
+    ['type0']: '',
+    ['type1']: '基',
+    ['type2']: '锦',
+    ['type3']: '装',
 
     //颜色
     ['color1']: '红色',
@@ -90,6 +98,9 @@ sgs.loadTranslation({
 
     ['#reserve_up']: '明区',
     ['#reserve_down']: '暗区',
+
+    //一些固有的翻译
+    beishui: '背水',
 });
 
 //log
@@ -138,13 +149,15 @@ sgs.loadTranslation({
     ['#ChooseJunling_Yes']: `[b][color=#ff0000]{0}[/color][/b] 选择执行军令`,
     ['#ChooseJunling_No']: `[b][color=#ff0000]{0}[/color][/b] 选择不执行军令`,
 
-    ['#XianCe']: `[b][color=#008000]{0}[/color][/b] 对 [b][color=#008000]{1}[/color][/b]献策[b]了[color=#008000]妙计{2}[/color][/b]`,
-    ['#ChooseXianCe_Yes']: `[b][color=#008000]{0}[/color][/b] 令 [b][color=#ff0000]{1}[/color][/b] 执行妙计{2}`,
+    ['#XianCe']: `[b][color=#008000]{0}[/color][/b] 对 [b][color=#008000]{1}[/color][/b]献策[b]了[color=#008000]{2}[/color][/b]`,
+    ['#ChooseXianCe_Yes']: `[b][color=#008000]{0}[/color][/b] 令 [b][color=#ff0000]{1}[/color][/b] 执行{2}`,
 
     ['#UseSkill1']: `[b][color=#008000]{0}[/color][/b] 使用了{1}[color=#ffff00]{2}[/color] `,
-    ['#UseSkill2']: `[b][color=#008000]{0}[/color][/b] 使用了{1}[color=#ffff00]{2}[/color] 目标是：[b][color=#ff0000]{1}[/color][/b]`,
+    ['#UseSkill2']: `[b][color=#008000]{0}[/color][/b] 使用了{1}[color=#ffff00]{2}[/color] 目标是：[b][color=#ff0000]{3}[/color][/b]`,
 
     ['#BanCountry']: '本局禁用[b][color=#ffff00]{0}[/color][/b]势力',
+
+    ['#1V1LiuFang']: '[b][color=#008000]{0}[/color][/b]被流放',
 });
 
 sgs.loadTranslation({
@@ -262,7 +275,7 @@ sgs.loadTranslation({
     ['#ChooseJunling_Yes']: `[b][color=#ff0000]{0}[/color][/b] 选择执行军令`,
     ['#ChooseJunling_No']: `[b][color=#ff0000]{0}[/color][/b] 选择不执行军令`,
     ['#junling1']: '军令1：造成一点伤害',
-    ['#junling2']: '军令2：摸一张牌\n交出两张牌',
+    ['#junling2']: '军令2：摸一张牌；交出两张牌',
     ['#junling3']: '军令3：失去1点体力',
     ['#junling4']: '军令4：不能使用打出手牌；非锁定技失效',
     ['#junling5']: '军令5：叠置；不能回复体力',
@@ -288,13 +301,34 @@ sgs.loadTranslation({
     ['@junling85.res']: '妙计6：请弃置{0}张牌',
     ['@junling86.res']: '妙计7：请选择一张手牌和一张装备牌，弃置其余的牌',
     ['@junling87.res']: '妙计8：请弃置一张锦囊牌或两张牌',
+
+    ['#junling80']: '妙计1：造成一点伤害',
+    ['#junling81']: '妙计2：摸一张牌；交出两张牌',
+    ['#junling82']: '妙计3：失去1点体力',
+    ['#junling83']: '妙计4：不能使用打出手牌；受到属性伤害+1',
+    ['#junling84']: '妙计5：非锁定技失效；回复体力时弃置两张牌',
+    ['#junling85']: '妙计6：弃置一张牌并横置；若已横置改为弃置两张',
+    ['#junling86']: '妙计7：保留一张手牌和一张装备牌',
+    ['#junling87']: '妙计8：弃置一张锦囊牌或两张牌',
+    ['#junling88']: '妙计9：受到一点伤害',
+    ['#junling89']: '妙计10：展示手牌；弃置一张牌',
+    ['#junling90']: '妙计11：重铸所有手牌；弃置一张手牌',
+    ['#junling91']: '妙计12：收回装备牌；弃置一张牌',
 });
 
-export * from './lang_name';
-export * from './lang';
-export * from './lang2';
+export * from './judge';
+export * from './lang_bs';
+export * from './lang_ex';
 export * from './lang_cards';
 export * from './lang_concepts';
-export * from './lang_mobile';
-export * from './lang_xl';
 export * from './lang_kangli';
+export * from './lang_mobile';
+export * from './lang_name';
+export * from './lang_ol';
+export * from './lang_ten';
+export * from './lang_xl';
+export * from './lang_xl2';
+export * from './lang';
+export * from './lang2';
+export * from './lang1v1';
+export * from './lang3v3';

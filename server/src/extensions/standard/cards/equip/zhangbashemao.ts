@@ -59,17 +59,22 @@ zhangba_skill.addEffect(
                     sha.custom.method = 1;
                     return {
                         selectors: {
-                            card: room.createChooseCard({
-                                step: 1,
-                                count: 2,
-                                selectable: from.getHandCards(),
-                                onChange(type, item) {
-                                    if (type === 'add') sha.addSubCard(item);
-                                    if (type === 'remove') sha.delSubCard(item);
-                                    sha.set({ attr: [] });
-                                    this._use_or_play_vcard = sha;
+                            card: room.createChooseCard(
+                                {
+                                    step: 1,
+                                    count: 2,
+                                    selectable: from.getHandCards(),
+                                    onChange(type, item) {
+                                        if (type === 'add')
+                                            sha.addSubCard(item);
+                                        if (type === 'remove')
+                                            sha.delSubCard(item);
+                                        sha.set({ attr: [] });
+                                        this._use_or_play_vcard = sha;
+                                    },
                                 },
-                            }),
+                                false
+                            ),
                         },
                         options: {
                             canCancle: true,
@@ -110,17 +115,22 @@ zhangba_skill.addEffect(
                     sha.custom.method = 1;
                     return {
                         selectors: {
-                            card: room.createChooseCard({
-                                step: 1,
-                                count: 2,
-                                selectable: from.getHandCards(),
-                                onChange(type, item) {
-                                    if (type === 'add') sha.addSubCard(item);
-                                    if (type === 'remove') sha.delSubCard(item);
-                                    sha.set({ attr: [] });
-                                    this._use_or_play_vcard = sha;
+                            card: room.createChooseCard(
+                                {
+                                    step: 1,
+                                    count: 2,
+                                    selectable: from.getHandCards(),
+                                    onChange(type, item) {
+                                        if (type === 'add')
+                                            sha.addSubCard(item);
+                                        if (type === 'remove')
+                                            sha.delSubCard(item);
+                                        sha.set({ attr: [] });
+                                        this._use_or_play_vcard = sha;
+                                    },
                                 },
-                            }),
+                                false
+                            ),
                         },
                         options: {
                             canCancle: true,

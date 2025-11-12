@@ -1,5 +1,5 @@
 import { GameRoom } from '../room/room';
-import { Phase } from './player.types';
+import { Phase, SameCampConfig } from './player.types';
 import { SkillId, StateEffectType } from '../skill/skill.types';
 import { Custom, SetMark } from '../custom/custom';
 import { Gender, GeneralId } from '../general/general.type';
@@ -42,16 +42,19 @@ export class GamePlayer {
 
     /** 预选武将 */
     public prechooses: string[] = [];
+    /** 预选位置 */
+    public seattag: string;
 
     /** mvp分 */
     public mvp_score = {
-        kill: 0,
+        role_rank_score: 0,
         damage: 0,
+        losehp: 0,
         recover: 0,
-        assistant: 0,
-        kill_count: 0,
-        damage_count: 0,
-        recover_count: 0,
+        card: 0,
+        kill: 0,
+        win: 0,
+        use_card: 0,
     };
 
     /** 唯一id */
@@ -94,12 +97,16 @@ export class GamePlayer {
         }
         return name;
     }
+    /** 起始手牌数 */
+    public initHandCard: number = 4;
     /** 座次 */
     public seat: number = 0;
     /** 阶段 */
     public phase: Phase = Phase.None;
     /** 身份 */
     public role: string = 'none';
+    /** 身份牌放置方式 */
+    public rolePut: CardPut = CardPut.Down;
     /** 势力 */
     public _kingdom: string = 'none';
     public set kingdom(value: string) {
@@ -127,7 +134,9 @@ export class GamePlayer {
         return bigs.length > 0 && !bigs.includes(this.kingdom);
     }
     /** 性别 */
+    public _gender: Gender = Gender.None;
     public get gender(): Gender {
+        if (this._gender) return this._gender;
         if (this.head && this.headOpen) {
             return this.head.gender;
         } else if (this.deputy && this.deputyOpen) {
@@ -162,7 +171,10 @@ export class GamePlayer {
     /** 是否处于濒死状态 */
     public _indying: number[] = [];
     public get indying() {
-        return lodash.max(this._indying) ?? 0;
+        if (this._indying.length) {
+            return Math.max(...this._indying) ?? 0;
+        }
+        return 0;
     }
     public set indying(value: number) {
         if (value < 0) {
@@ -177,7 +189,7 @@ export class GamePlayer {
     public inthp: number = 0;
     /** 已损失体力值 */
     public get losshp() {
-        return this.maxhp - this.hp;
+        return this.maxhp - this.inthp;
     }
     /** 体力 */
     public hp: number = 0;
@@ -226,6 +238,9 @@ export class GamePlayer {
             });
         return Math.max(0, value);
     }
+
+    /** 持有妙计 */
+    public miaojis: number[] = [];
 
     /** 阵营模式 */
     public camp_mode: 'role' | 'kingdom' = 'kingdom';
@@ -336,6 +351,16 @@ export class GamePlayer {
                     .some((v) => v)
         );
     }
+    public headAsset: string = '';
+    public deputyAsset: string = '';
+    public updateGeneralAsset(general: General, url: string) {
+        if (this.head === general) {
+            this.setProperty('headAsset', url);
+        }
+        if (this.deputy === general) {
+            this.setProperty('deputyAsset', url);
+        }
+    }
 
     /** 判定区里的牌 */
     public judgeCards: VirtualCard[] = [];
@@ -428,6 +453,60 @@ export class GamePlayer {
         return prev === this ? undefined : prev;
     }
 
+    /** 是否为同阵营角色 */
+    public isSelfCamp(to: GamePlayer) {
+        if (!to) return false;
+        if (this.camp_mode === 'kingdom') {
+            return this.room.sameAsKingdom(this, to);
+        }
+        const config = SameCampConfig.find((v) => v.includes(this.role));
+        return config && config.includes(to.role);
+    }
+
+    /** 是否为其他阵营角色 */
+    public isOtherCamp(to: GamePlayer) {
+        if (!to) return false;
+        if (this.camp_mode === 'kingdom') {
+            return this.room.differentAsKingdom(this, to);
+        }
+        const config = SameCampConfig.find((v) => v.includes(this.role));
+        return !config || !config.includes(to.role);
+    }
+
+    /** 获取所有己方角色 */
+    public getSelfCampPlayers(includeDead: boolean = false) {
+        if (this.camp_mode === 'kingdom') {
+            return this.room.getPlayerByFilter(
+                (v) => this.room.sameAsKingdom(this, v),
+                includeDead
+            );
+        }
+        const config = SameCampConfig.find((v) => v.includes(this.role));
+        return config
+            ? this.room.getPlayerByFilter(
+                  (v) => config.includes(v.role),
+                  includeDead
+              )
+            : [this];
+    }
+
+    /** 获取所有敌方角色 */
+    public getOhterCampPlayers(includeDead: boolean = false) {
+        if (this.camp_mode === 'kingdom') {
+            return this.room.getPlayerByFilter(
+                (v) => this.room.differentAsKingdom(this, v),
+                includeDead
+            );
+        }
+        const config = SameCampConfig.find((v) => v.includes(this.role));
+        return config
+            ? this.room.getPlayerByFilter(
+                  (v) => !config.includes(v.role),
+                  includeDead
+              )
+            : [this];
+    }
+
     /** 与其他角色的距离 */
     public distanceTo(to: GamePlayer) {
         return this.room.distance(this, to);
@@ -462,6 +541,7 @@ export class GamePlayer {
      * @description 如果这张牌已经在等待判定，则删除
      */
     public async setEquip(card: GameCard) {
+        if (!card) return;
         if (card.type !== CardType.Equip) return;
         if (!this.equipCards.includes(card)) {
             this.room.propertyChanges.push([
@@ -485,6 +565,7 @@ export class GamePlayer {
      * @description 如果这张牌已经在等待判定，则删除
      */
     public async removeEquip(card: GameCard) {
+        if (!card) return;
         if (card.type !== CardType.Equip) return;
         if (this.equipCards.includes(card)) {
             this.room.propertyChanges.push([
@@ -513,6 +594,7 @@ export class GamePlayer {
      * @description 如果这张牌已经在等待判定，则删除
      */
     public setDelayedScroll(card: VirtualCard) {
+        if (!card) return;
         if (card.subtype === CardSubType.DelayedScroll) {
             if (!this.judgeCards.includes(card)) {
                 this.judgeCards.push(card);
@@ -530,6 +612,7 @@ export class GamePlayer {
      * @description 如果这张牌已经在等待判定，则删除
      */
     public delDelayedScroll(card: VirtualCard) {
+        if (!card) return;
         if (card.subtype === CardSubType.DelayedScroll) {
             if (this.judgeCards.includes(card)) {
                 lodash.remove(this.judgeCards, (c) => c === card);
@@ -617,7 +700,8 @@ export class GamePlayer {
     }
 
     /** 国战模式下赋予玩家势力 */
-    public definWarsKindom() {
+    public definWarsKindom(reset: boolean = false) {
+        if (this.kingdom !== 'none' && !reset) return;
         let kindom = this.getKingdomAfterOpen();
         if (this.kingdom !== kindom) {
             this.setProperty('kingdom', kindom);
@@ -739,6 +823,7 @@ export class GamePlayer {
         const cards: GameCard[] = [];
         if (pos.includes('h')) cards.push(...this.getHandCards());
         if (pos.includes('e')) cards.push(...this.getEquipCards());
+        if (pos.includes('j')) cards.push(...this.getJudgeCards());
         return (
             cards.filter((v) => player.canDropCard(v, reason)).length >= number
         );
@@ -781,6 +866,7 @@ export class GamePlayer {
             }
             audio_url = `./audio/equip/${audio}.mp3`;
         } else {
+            audio_url = sgs.card2datas[card.name]?.audio ?? audio_url;
             audio_url = `./audio/card/${
                 this.gender === Gender.Male ? 'male' : 'female'
             }/${audio_url}.mp3`;
@@ -831,12 +917,17 @@ export class GamePlayer {
             _card = card;
         }
         let skipTimes = false;
+        let skipDistances = false;
         if (targetSelector && (targetSelector.excluesCardTimesLimit ?? true)) {
             skipTimes = true;
         }
-        let skipDistances = false;
-        if (targetSelector && targetSelector.excluesCardDistanceLimit) {
+        if (_card.custom.check) {
+            // skipTimes = true;
             skipDistances = true;
+        } else {
+            if (targetSelector && targetSelector.excluesCardDistanceLimit) {
+                skipDistances = true;
+            }
         }
         //1、其受到技能的效果的影响。
         if (

@@ -22,12 +22,45 @@ export const chiling_effect = sgs.TriggerEffect({
         return {
             choose: () => {
                 const handles = context.handles as CustomString[];
+                const count = context.choose_count;
                 return {
                     selectors: {
                         option: room.createChooseOptions({
                             step: 1,
                             count: 1,
                             selectable: handles,
+                            filter(item, selected) {
+                                if (count === 2 && selected[0]) {
+                                    if (selected[0] === 'openHead') {
+                                        return item !== 'openDeputy';
+                                    }
+                                    if (selected[0] === 'openDeputy') {
+                                        return item !== 'openHead';
+                                    }
+                                }
+                                return true;
+                            },
+                            canConfirm(selected) {
+                                if (count === 1) return selected.length === 1;
+                                else if (count === 2) {
+                                    let s = 0,
+                                        bool = false;
+                                    selected.forEach((v) => {
+                                        if (
+                                            (v === 'openHead' ||
+                                                v === 'openDeputy') &&
+                                            !bool
+                                        ) {
+                                            s++;
+                                            bool = true;
+                                        } else {
+                                            s++;
+                                        }
+                                    });
+                                    return s === 2;
+                                }
+                                return false;
+                            },
                         }),
                     },
                     options: {
@@ -39,11 +72,12 @@ export const chiling_effect = sgs.TriggerEffect({
                 };
             },
             choose_card: () => {
+                const count = context.drop_count;
                 return {
                     selectors: {
                         card: room.createDropCards(from, {
                             step: 1,
-                            count: 1,
+                            count,
                             selectable: from.getSelfCards(),
                             filter(item, selected) {
                                 return item.type === CardType.Equip;
@@ -150,28 +184,41 @@ async function chilingEffect(
         source: data,
         reason: 'chiling',
     });
+    const openAll = room.createEventData(sgs.DataType.OpenEvent, {
+        player,
+        generals: [player.head, player.deputy],
+        source: data,
+        reason: 'chiling',
+    });
     const handles: string[] = [];
-    handles.push(`${openHead.check() ? '' : '!'}openHead`);
-    handles.push(`${openDeputy.check() ? '' : '!'}openDeputy`);
+    if (data.data.yuanliang_effect) {
+        handles.push(`${openAll.check() ? '' : '!'}openAll`);
+    } else {
+        handles.push(`${openHead.check() ? '' : '!'}openHead`);
+        handles.push(`${openDeputy.check() ? '' : '!'}openDeputy`);
+    }
+    const drop_count = data.data.drop_count ?? 1;
     if (
         player
             .getSelfCards()
-            .find(
+            .filter(
                 (v) =>
                     v.type === CardType.Equip &&
                     player.canDropCard(v, 'chiling')
-            )
+            ).length >= drop_count
     ) {
         handles.push(`chiling.drop`);
     } else {
         handles.push(`!chiling.drop`);
     }
-    if (player.hp > 0) {
+    const lose_count = data.data.lose_count ?? 1;
+    if (player.hp >= lose_count) {
         handles.push(`chiling.losehp`);
     } else {
         handles.push(`!chiling.losehp`);
     }
-    if (handles.every((v) => v.at(0) === '!')) {
+    const choose_count = data.data.choose_count ?? 1;
+    if (handles.filter((v) => v.at(0) !== '!').length < choose_count) {
         return;
     }
     const s = room.getData<TriggerEffect>('chiling_effect');
@@ -182,14 +229,27 @@ async function chilingEffect(
             context: {
                 from: player,
                 handles,
+                choose_count,
+                drop_count,
             },
         },
     });
     const result = room.getResult(req, 'option').result as string[];
+    const draw_count = data.data.draw_count ?? 1;
+    if (result.includes('openAll')) {
+        await room.open(openAll);
+        await room.drawCards({
+            player,
+            count: draw_count,
+            source: data,
+            reason: 'chiling',
+        });
+    }
     if (result.includes('openHead')) {
         await room.open(openHead);
         await room.drawCards({
             player,
+            count: draw_count,
             source: data,
             reason: 'chiling',
         });
@@ -198,6 +258,7 @@ async function chilingEffect(
         await room.open(openDeputy);
         await room.drawCards({
             player,
+            count: draw_count,
             source: data,
             reason: 'chiling',
         });
@@ -209,6 +270,7 @@ async function chilingEffect(
                 selectorId: s.getSelectorName('choose_card'),
                 context: {
                     from: player,
+                    drop_count,
                 },
             },
         });
@@ -223,6 +285,7 @@ async function chilingEffect(
     if (result.includes('chiling.losehp')) {
         await room.losehp({
             player,
+            number: lose_count,
             source: data,
             reason: 'chiling',
         });

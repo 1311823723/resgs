@@ -34,7 +34,7 @@ fangtian_skill.addEffect(
                 return 4;
             }
         },
-        [StateEffectType.TargetMod_CardLimit](from, card) {
+        [StateEffectType.TargetMod_CardLimit_ChooseCount](from, card) {
             if (this.isOwner(from) && card.name === 'sha') {
                 if (
                     card.subcards.length &&

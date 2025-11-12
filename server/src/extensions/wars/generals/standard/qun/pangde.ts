@@ -1,5 +1,6 @@
 import { CardType } from '../../../../../core/card/card.types';
 import { EventTriggers } from '../../../../../core/event/triggers';
+import { MoveCardEvent } from '../../../../../core/event/types/event.move';
 import { UseCardEvent } from '../../../../../core/event/types/event.use';
 import { Gender } from '../../../../../core/general/general.type';
 import {
@@ -104,8 +105,14 @@ jianchu.addEffect(
         },
         async effect(room, data: UseCardEvent, context) {
             const { cards, targets } = context;
+            const drop = context.cost as MoveCardEvent;
             const card = cards.at(0);
-            if (card && card.type === CardType.Equip) {
+            if (
+                card &&
+                card.type === CardType.Equip &&
+                drop &&
+                drop.get(card)
+            ) {
                 await data.targetCantResponse(targets);
             } else {
                 await room.obtainCards({

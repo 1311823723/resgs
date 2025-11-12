@@ -2,7 +2,7 @@ sgs.GeneralSetting('wars.caocao', {
     title: '魏武帝',
     id: 'WEI001',
     designer: 'KayaK',
-    cv: '马洋',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
     rs: '卞夫人 典韦 许褚',
@@ -32,8 +32,8 @@ sgs.GeneralSetting('wars.simayi', {
     designer: 'KayaK',
     cv: '龚韶华',
     painter: '木美人',
-    script: '归零',
     rs: '',
+    script: '归零',
     death_audio: '我的气数就到这里了么……',
     skills: {
         ['wars.simayi.fankui']: {
@@ -75,7 +75,7 @@ sgs.GeneralSetting('wars.xiahoudun', {
     title: '独眼的罗刹',
     id: 'WEI003',
     designer: 'KayaK',
-    cv: '冷泉夜月',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
     rs: '夏侯渊 于禁',
@@ -131,7 +131,7 @@ sgs.GeneralSetting('wars.xuchu', {
     title: '虎痴',
     id: 'WEI005',
     designer: 'KayaK',
-    cv: '冷泉夜月',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
     rs: '曹操',
@@ -159,10 +159,10 @@ sgs.GeneralSetting('wars.guojia', {
     title: '早终的先知',
     id: 'WEI006',
     designer: 'KayaK',
-    cv: '花少关',
+    cv: '彭尧',
     painter: '绘聚艺堂',
-    script: '归零',
     rs: '',
+    script: '归零',
     death_audio: '咳，咳……',
     skills: {
         ['wars.guojia.tiandu']: {
@@ -204,15 +204,15 @@ sgs.GeneralSetting('wars.zhenji', {
     designer: 'KayaK',
     cv: '林簌',
     painter: 'DH',
-    script: '归零',
     rs: '曹丕',
+    script: '归零',
     death_audio: '悼良会之永绝兮，哀一逝而异乡。',
     skills: {
         ['wars.zhenji.luoshen']: {
             name: '洛神',
-            desc: '准备阶段，你可以进行判定，若结果为黑色，你可以重复此流程。然后你获得所有的黑色判定牌。',
+            desc: '准备阶段，你可以进行判定，当黑色判定牌生效后，你获得之并可以重复此流程。',
             desc2:
-                '准备阶段开始时，你可判定▶若结果为黑色，你可重复此流程。你获得所有的黑色判定牌。\n' +
+                '准备阶段开始时，你可判定▶（→）当判定结果确定后❶，若结果为黑色，你获得判定牌。若结果为黑色，你可重复此流程。\n' +
                 '◆此流程即"你判定。若结果为黑色，你可重复此流程"。在此流程中的判定流程结束之前，若结果为黑色，不会插入默认的系统将此判定牌置入弃牌堆的移动事件。',
             audios: [
                 {
@@ -247,7 +247,7 @@ sgs.GeneralSetting('wars.xiahouyuan', {
     title: '疾行的猎豹',
     id: 'WEI008',
     designer: 'KayaK',
-    cv: '未知',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
     rs: '夏侯惇',
@@ -303,7 +303,7 @@ sgs.GeneralSetting('wars.xuhuang', {
     title: '周亚夫之风',
     id: 'WEI010',
     designer: 'KayaK',
-    cv: '彭尧',
+    cv: '彭博',
     painter: 'Tuu.',
     script: '归零',
     rs: '',
@@ -473,7 +473,7 @@ sgs.GeneralSetting('wars.yuejin', {
     title: '奋强突固',
     id: 'WEI016',
     designer: '淬毒',
-    cv: '冷泉夜月',
+    cv: '彭博',
     painter: '巴萨小马',
     script: '归零',
     rs: '李典',
@@ -531,7 +531,7 @@ sgs.GeneralSetting('wars.guanyu', {
     title: '美髯公',
     id: 'SHU002',
     designer: 'KayaK',
-    cv: '未知',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
     rs: '刘备 张飞',
@@ -559,7 +559,7 @@ sgs.GeneralSetting('wars.zhangfei', {
     title: '万夫不当',
     id: 'SHU003',
     designer: 'KayaK',
-    cv: '未知',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
     rs: '刘备 关羽',
@@ -587,7 +587,7 @@ sgs.GeneralSetting('wars.zhugeliang', {
     title: '迟暮的丞相',
     id: 'SHU004',
     designer: 'KayaK',
-    cv: '未知',
+    cv: '彭尧',
     painter: '木美人',
     script: '归零',
     rs: '黄月英 蒋琬费祎 姜维',
@@ -630,7 +630,7 @@ sgs.GeneralSetting('wars.zhaoyun', {
     title: '虎威将军',
     id: 'SHU005',
     designer: 'KayaK&Loun老萌',
-    cv: '未知',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
     rs: '刘禅',
@@ -668,16 +668,7 @@ sgs.GeneralSetting('wars.machao', {
             name: '马术',
             desc: '锁定技，你计算与其他角色的距离-1。',
             desc2: '锁定技，你至其他角色的距离-1。',
-            audios: [
-                {
-                    url: 'generals/machao/mashu1',
-                    lang: '',
-                },
-                {
-                    url: 'generals/machao/mashu2',
-                    lang: '',
-                },
-            ],
+            audios: [            ],
         },
         ['wars.machao.tieqi']: {
             name: '铁骑',
@@ -726,25 +717,17 @@ sgs.GeneralSetting('wars.huangyueying', {
             name: '奇才',
             desc: '锁定技，你使用锦囊牌无距离限制。',
             desc2: '锁定技，你使用锦囊牌无距离关系的限制。',
-            audios: [
-                {
-                    url: 'generals/huangyueying/qicai1',
-                    lang: '',
-                },
-                {
-                    url: 'generals/huangyueying/qicai2',
-                    lang: '',
-                },
-            ],
+            audios: [ ],
         },
     },
 });
 
 sgs.GeneralSetting('wars.huangzhong', {
+    version: '2019',
     title: '老当益壮',
     id: 'SHU008',
     designer: 'KayaK',
-    cv: '未知',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
     rs: '魏延',
@@ -772,10 +755,9 @@ sgs.GeneralSetting('wars.v2025.huangzhong', {
     title: '老当益壮',
     id: 'SHU008',
     designer: 'KayaK',
-    cv: '未知',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
-    version: '2025移动版修订',
     rs: '魏延',
     death_audio: '不得不服老了……',
     image_url: 'generals/huangzhong/image',
@@ -974,7 +956,7 @@ sgs.GeneralSetting('wars.menghuo', {
     title: '南蛮王',
     id: 'SHU014',
     designer: 'KayaK',
-    cv: '彭尧',
+    cv: '彭博',
     painter: '废柴男',
     script: '归零',
     rs: '祝融',
@@ -1103,7 +1085,7 @@ sgs.GeneralSetting('wars.sunquan', {
     title: '年轻的贤君',
     id: 'WU001',
     designer: 'KayaK',
-    cv: '薛倞',
+    cv: '彭尧',
     painter: 'KayaK',
     script: '归零',
     rs: '周泰',
@@ -1313,6 +1295,7 @@ sgs.GeneralSetting('wars.daqiao', {
 });
 
 sgs.GeneralSetting('wars.luxun', {
+    version: '2019',
     title: '擎天之柱',
     id: 'WU007',
     designer: 'KayaK&韩旭',
@@ -1356,7 +1339,6 @@ sgs.GeneralSetting('wars.luxun', {
 });
 
 sgs.GeneralSetting('wars.v2025.luxun', {
-    version: '2025移动版修订',
     title: '擎天之柱',
     id: 'WU007',
     designer: 'KayaK&韩旭',
@@ -1502,16 +1484,7 @@ sgs.GeneralSetting('wars.xiaoqiao', {
             name: '红颜',
             desc: '锁定技，你的黑桃牌均视为红桃牌。',
             desc2: '锁定技，你的黑桃牌或你的黑桃判定牌的花色视为红桃。',
-            audios: [
-                {
-                    url: 'generals/xiaoqiao/hongyan1',
-                    lang: '',
-                },
-                {
-                    url: 'generals/xiaoqiao/hongyan2',
-                    lang: '',
-                },
-            ],
+            audios: [],
         },
     },
 });
@@ -1593,6 +1566,7 @@ sgs.GeneralSetting('wars.lusu', {
     designer: 'KayaK',
     cv: '彭尧',
     painter: 'LiuHeng',
+    rs: '',   
     script: '归零',
     death_audio: '此联盟已破，吴蜀休矣……',
     skills: {
@@ -1677,7 +1651,7 @@ sgs.GeneralSetting('wars.dingfeng', {
     title: '清侧重臣',
     id: 'WU016',
     designer: '淬毒',
-    cv: '冷泉夜月',
+    cv: '未知',
     painter: '魔鬼鱼',
     script: '归零',
     rs: '徐盛',
@@ -1763,7 +1737,7 @@ sgs.GeneralSetting('wars.lvbu', {
     title: '武的化身',
     id: 'QUN002',
     designer: 'KayaK',
-    cv: '未知',
+    cv: '彭尧',
     painter: 'LiuHeng',
     script: '归零',
     rs: '貂蝉',
@@ -1891,7 +1865,7 @@ sgs.GeneralSetting('wars.jiaxu', {
     title: '冷酷的毒士',
     id: 'QUN007',
     designer: 'KayaK',
-    cv: '马洋',
+    cv: '彭尧',
     painter: '绘聚艺堂',
     script: '归零',
     rs: '张绣 李傕郭汜',
@@ -1903,11 +1877,11 @@ sgs.GeneralSetting('wars.jiaxu', {
             desc2: '锁定技，当一名角色于你的回合内进入濒死状态后，你令除其外的其他角色于此濒死结算结束之前不能使用【桃】。',
             audios: [
                 {
-                    url: 'generals/jiaxu/wanssha1',
+                    url: 'generals/jiaxu/wansha1',
                     lang: '神仙难救，神仙难救啊。',
                 },
                 {
-                    url: 'generals/jiaxu/wanssha2',
+                    url: 'generals/jiaxu/wansha2',
                     lang: '我要你三更死，谁敢留你到五更！',
                 },
             ],
@@ -1951,6 +1925,7 @@ sgs.GeneralSetting('wars.pangde', {
     designer: '韩旭',
     cv: '刘北辰',
     painter: '凝聚永恒',
+    rs: '',   
     script: '归零',
     death_audio: '我宁为国家鬼，不为贼将也……',
     skills: {
@@ -1982,8 +1957,9 @@ sgs.GeneralSetting('wars.zhangjiao', {
     title: '天公将军',
     id: 'QUN010',
     designer: 'KayaK',
-    cv: '未知',
+    cv: '彭尧',
     painter: 'LiuHeng',
+    rs: '张宝',   
     script: '归零',
     death_audio: '黄天…也死了……',
     skills: {
@@ -2028,6 +2004,7 @@ sgs.GeneralSetting('wars.caiwenji', {
     designer: 'KayaK',
     cv: '未知',
     painter: 'SoniaTang',
+    rs: '',   
     script: '归零',
     death_audio: '人生几何时，怀忧终年岁。',
     skills: {
@@ -2070,6 +2047,7 @@ sgs.GeneralSetting('wars.mateng', {
     designer: '淬毒',
     cv: '龚韶华',
     painter: 'DH',
+    rs: '',   
     script: '归零',
     death_audio: '儿子，为爹报仇啊……',
     skills: {
@@ -2141,6 +2119,7 @@ sgs.GeneralSetting('wars.kongrong', {
 });
 
 sgs.GeneralSetting('wars.jiling', {
+    version: '2019',
     title: '仲家的主将',
     id: 'QUN015',
     designer: '淬毒',
@@ -2169,7 +2148,6 @@ sgs.GeneralSetting('wars.jiling', {
 });
 
 sgs.GeneralSetting('wars.v2025.jiling', {
-    version: '2025移动版修订',
     title: '仲家的主将',
     id: 'QUN015',
     designer: '淬毒',
@@ -2199,11 +2177,13 @@ sgs.GeneralSetting('wars.v2025.jiling', {
 });
 
 sgs.GeneralSetting('wars.tianfeng', {
+    version: '2019',
     title: '河北瑰杰',
     id: 'QUN016',
     designer: '淬毒',
     cv: '龚韶华',
     painter: '地狱许',
+    rs: '',   
     script: '归零',
     death_audio: '不纳吾言而反诛吾心，奈何奈何……',
     skills: {
@@ -2241,12 +2221,12 @@ sgs.GeneralSetting('wars.tianfeng', {
 });
 
 sgs.GeneralSetting('wars.v2025.tianfeng', {
-    version: '2025移动版修订',
     title: '河北瑰杰',
     id: 'QUN016',
     designer: '淬毒',
     cv: '龚韶华',
     painter: '地狱许',
+    rs: '',   
     script: '归零',
     image_url: 'generals/tianfeng/image',
     death_audio: '不纳吾言而反诛吾心，奈何奈何……',
@@ -2285,11 +2265,13 @@ sgs.GeneralSetting('wars.v2025.tianfeng', {
 });
 
 sgs.GeneralSetting('wars.panfeng', {
+    version: '2019',
     title: '联军上将',
     id: 'QUN017',
-    designer: '傅翊钧',
+    designer: '傅轶钧',
     cv: '龚韶华',
     painter: 'Yi章',
+    rs: '',   
     script: '归零',
     death_audio: '潘凤又被华雄斩啦……',
     skills: {
@@ -2312,12 +2294,12 @@ sgs.GeneralSetting('wars.panfeng', {
 });
 
 sgs.GeneralSetting('wars.v2025.panfeng', {
-    version: '2025移动版修订',
     title: '联军上将',
     id: 'QUN017',
-    designer: '傅翊钧&Loun老萌',
+    designer: '傅轶钧&Loun老萌',
     cv: '龚韶华',
     painter: 'Yi章',
+    rs: '',   
     script: '归零',
     image_url: 'generals/panfeng/image',
     death_audio: '潘凤又被华雄斩啦……',
@@ -2346,6 +2328,7 @@ sgs.GeneralSetting('wars.zoushi', {
     designer: '淬毒',
     cv: '水原',
     painter: 'Tuu.',
+    rs: '',   
     script: '归零',
     death_audio: '年老色衰了吗？',
     skills: {
@@ -2389,7 +2372,7 @@ sgs.GeneralSetting('wars.simayi_jin', {
     cv: '马洋',
     painter: '小罗没想好',
     script: '归零',
-    rs: '张春华',
+    rs: '张春华 柏夫人',
     death_audio: '虎入骷冢，司马难兴。',
     skills: {
         ['wars.simayi_jin.yingshi']: {
@@ -2560,6 +2543,7 @@ sgs.GeneralSetting('wars.simazhou', {
     designer: '山巅隐士',
     cv: '云中亭曲',
     painter: '凝聚永恒',
+    rs: '',
     script: '归零',
     death_audio: '恩赐重物，病身难消受……',
     skills: {
@@ -2587,6 +2571,7 @@ sgs.GeneralSetting('wars.simaliang', {
     designer: '山巅隐士',
     cv: 'LIU巴斯',
     painter: '小罗没想好',
+    rs: '',
     script: '归零',
     death_audio: '生此篡逆之世，罪臣难辞其咎……',
     skills: {
@@ -2629,6 +2614,7 @@ sgs.GeneralSetting('wars.simalun', {
     designer: '山巅隐士',
     cv: '冷泉夜月',
     painter: '荆芥',
+    rs: '孙秀',
     script: '归零',
     death_audio: '大事当以急行，而不可缓图……',
     skills: {
@@ -2784,6 +2770,7 @@ sgs.GeneralSetting('wars.weiguan', {
     designer: '山巅隐士',
     cv: '-安志-',
     painter: 'Karneval',
+    rs: '',
     script: '归零',
     death_audio: '辞荣善终，不可求……',
     skills: {
@@ -2912,6 +2899,7 @@ sgs.GeneralSetting('wars.wangjun', {
     designer: '山巅隐士',
     cv: '王教授就是王宇航',
     painter: '荆芥',
+    rs: '',
     script: '归零',
     death_audio: '吾功大无匹，但为浑父子所抑而已……',
     skills: {
@@ -2939,6 +2927,7 @@ sgs.GeneralSetting('wars.malong', {
     designer: '山巅隐士',
     cv: '王教授就是王宇航',
     painter: '荆芥',
+    rs: '',
     script: '归零',
     death_audio: '惟愿长守边境，不使百姓为虏所扰……',
     skills: {

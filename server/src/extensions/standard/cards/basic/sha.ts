@@ -21,7 +21,10 @@ export const sha = sgs.CardUse({
     target(room, from, card) {
         const count =
             room
-                .getStates(StateEffectType.TargetMod_CardLimit, [from, card])
+                .getStates(StateEffectType.TargetMod_CardLimit_ChooseCount, [
+                    from,
+                    card,
+                ])
                 .at(-1) ?? 1;
         return room.createChoosePlayer({
             count,

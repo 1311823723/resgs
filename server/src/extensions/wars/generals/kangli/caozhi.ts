@@ -106,6 +106,16 @@ export const linlang_delay = sgs.TriggerEffect({
     name: 'linlang.delay',
     trigger: EventTriggers.MoveCardAfter2,
     can_trigger(room, player, data: MoveCardEvent) {
+        if (this.isOwner(player)) {
+            const card = this.getData<GameCard>('card');
+            const move = data.get(card);
+            return (
+                card &&
+                move &&
+                card.area === room.discardArea &&
+                move.toArea === room.discardArea
+            );
+        }
         return this.isOwner(player) && data.get(this.getData('card'));
     },
     async cost(room, data, context) {

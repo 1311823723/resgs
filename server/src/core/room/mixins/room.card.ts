@@ -308,4 +308,14 @@ export class RoomCardMixin {
             },
         ];
     }
+
+    /** 获取所有场上的牌 */
+    public getOnFieldCards(this: GameRoom) {
+        const cards: GameCard[] = [];
+        this.players.forEach((v) => {
+            cards.push(...v.getEquipCards());
+            cards.push(...v.getJudgeCards());
+        });
+        return cards;
+    }
 }

@@ -2,7 +2,7 @@ import { Gender } from '../../../../core/general/general.type';
 
 export const shibingn = sgs.General({
     name: 'default.shibingn',
-    kingdom: 'none',
+    kingdom: 'qun',
     hp: 2,
     gender: Gender.Male,
     skills: [],
@@ -13,7 +13,7 @@ export const shibingn = sgs.General({
 
 export const shibingv = sgs.General({
     name: 'default.shibingv',
-    kingdom: 'none',
+    kingdom: 'qun',
     hp: 2,
     gender: Gender.Female,
     skills: [],

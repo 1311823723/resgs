@@ -33,7 +33,7 @@ export abstract class EventProcess extends EventData {
 
     public async exec(): Promise<typeof this> {
         try {
-            if (!this.check() || this.isComplete || this.isEnd) return;
+            if (!this.check() || this.isComplete || this.isEnd) return this;
             await this.init();
             while (
                 this.room.gameState === GameState.Gaming &&
@@ -120,6 +120,7 @@ export abstract class EventProcess extends EventData {
                     'clearUiProcessArea',
                     this.room.clearUiProcessArea + 1
                 );
+                await this.trigger_func(EventTriggers.AllEventEnd);
             }
         }
     }

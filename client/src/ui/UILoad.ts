@@ -8,31 +8,31 @@ export class UILoad extends UILoadBase {
     onAwake(): void {
         this.txt.text = '正在准备加载';
         // const int = sgs.utils.randomInt(1, 17);
-        const int = 17;
-        Laya.loader.load(
-            [
-                'animation/generlas/caomao/state2_beijing/BeiJing.json',
-                'animation/generlas/caomao/state2_skin/XingXiang.json',
-            ],
-            Laya.Loader.SPINE,
-            () => {
-                this.txt.text = '正在加载{text=资源}...{value=0}%';
-                S.res.initLoad(
-                    this.onProgress.bind(this),
-                    this.onComplete.bind(this)
-                );
-            }
-        );
-        // this.bg.loadImage(
-        //     `resources/background/loading/${int}.png`,
-        //     Laya.Handler.create(this, () => {
+        const int = 68;
+        // Laya.loader.load(
+        //     [
+        //         'animation/generlas/caomao/state2_beijing/BeiJing.json',
+        //         'animation/generlas/caomao/state2_skin/XingXiang.json',
+        //     ],
+        //     Laya.Loader.SPINE,
+        //     () => {
         //         this.txt.text = '正在加载{text=资源}...{value=0}%';
         //         S.res.initLoad(
         //             this.onProgress.bind(this),
         //             this.onComplete.bind(this)
         //         );
-        //     })
+        //     }
         // );
+        this.bg.loadImage(
+            `resources/background/loading/${int}.png`,
+            Laya.Handler.create(this, () => {
+                this.txt.text = '正在加载{text=资源}...{value=0}%';
+                S.res.initLoad(
+                    this.onProgress.bind(this),
+                    this.onComplete.bind(this)
+                );
+            })
+        );
     }
 
     onProgress(progress: number) {

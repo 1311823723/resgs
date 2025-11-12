@@ -19,15 +19,51 @@ import { setupBanCleanup } from './scripts/banCleanup';
 import { createAppRouter } from './routes/app';
 import { connectToDatabase } from './db';
 import { setupUserCleanup } from './scripts/userCleanup';
+import { uWebSocketsTransport } from '@colyseus/uwebsockets-transport';
+import { GeneralData } from './core/general/general.type';
 
-sgs.init('server', (name: string) => {
+sgs.init('preview', (name: string) => {
     require(`./extensions/${name}/index`);
 });
 
-for (const pkg of extensions) {
-    const name = pkg.split('@')[0];
-    sgs.loadPackage(name);
-    sgs.extensions.push(pkg);
+if (sgs.side !== 'preview') {
+    for (const pkg of extensions) {
+        const name = pkg.split('@')[0];
+        sgs.loadPackage(name);
+        sgs.extensions.push(pkg);
+    }
+    //处理额外武将
+    sgs.packages.forEach((v) => {
+        v.generals.forEach((g, i) => {
+            if (typeof g === 'string') {
+                v.generals[i] = sgs.generals.get(g);
+            }
+        });
+        lodash.remove(v.generals, (g) => !g);
+        const extra: GeneralData[] = [];
+        v.otherGenerals.forEach((g) => {
+            const general = sgs.generals.get(g);
+            if (
+                general &&
+                !extra.includes(general) &&
+                !v.generals.includes(general)
+            ) {
+                extra.push(general);
+            }
+        });
+        v.addGenerals(extra);
+    });
+    // console.log(sgs.copywiths);
+    //处理跨包扩展
+    sgs.copywiths.forEach((v) => {
+        if (v.type === 'skill') {
+            const skill = sgs.getSkill(v.id);
+            if (skill) {
+                const data = sgs.copy(skill, v.new_data);
+                sgs.Skill(data);
+            }
+        }
+    });
 }
 
 connectToDatabase()
@@ -43,12 +79,21 @@ async function start() {
     const userService = new UserService();
     const banService = new BanService();
     const userManager = UserManager.inst;
+    // const transport = new uWebSocketsTransport(
+    //     {
+    //         /* transport options */
+    //     },
+    //     {
+    //         /* ssl options */
+    //     }
+    // );
+    // const app = transport['expressApp'];
     const app = express();
     const port = 12699;
 
     const allowedOrigin = [
-        'http://192.168.1.2:18090',
-        'http://192.168.1.2:8000',
+        'http://192.168.0.105:18090',
+        'http://192.168.0.105:8000',
         'http://resgs.com/',
         'http://resgs.com/game/',
         'http://resgs.com',

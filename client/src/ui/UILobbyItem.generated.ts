@@ -12,7 +12,5 @@ export class UILobbyItemBase extends Laya.GWidget {
     public btn_joinroom!: UIOptionButton;
     public btn_standroom!: UIOptionButton;
     public btn_options!: UIOptionButton;
-    public inputpassword!: Laya.GTextInput;
-    public btn_confirm!: UIOptionButton;
 }
 

@@ -12,6 +12,7 @@ import {
     EffectType,
     SkillId,
     EffectLifecycle,
+    SkillTag,
 } from '../../skill/skill.types';
 import { GameRoom } from '../room';
 
@@ -32,7 +33,17 @@ export class RoomSkillMixin {
     ) {
         const data = sgs.getSkill(skillId);
         if (!data) return;
-        options.circle = this.circleCount;
+        if (
+            options.source === 'mark.huashen' &&
+            data.effects.every((v) => {
+                const effect = sgs.getEffect(v);
+                return (
+                    effect &&
+                    (effect.type === EffectType.State || effect.tag.length)
+                );
+            })
+        )
+            options.circle = this.circleCount;
         const skill = new Skill(this.skillids++, this, player, data, options);
         this.skills.push(skill);
         this.broadcast({
@@ -77,16 +88,23 @@ export class RoomSkillMixin {
      * @param effect_name 要添加的效果名
      * @param player [可选]所属玩家。该属性只用来区分global属性为false时的主体玩家
      * @param fromSkill [可选]所属技能。如果不提供该属性，则此次添加的效果被视为延时效果
+     * @param llifecycle [可选]再添加效果时赋予声明周期定义
      * @returns
      */
     public async addEffect(
         this: GameRoom,
         effect_name: string,
         player?: GamePlayer,
-        fromSkill?: Skill
+        fromSkill?: Skill,
+        lifecycle?: EffectLifecycle[]
     ) {
         const data = sgs.getEffect(effect_name);
         if (!data) return;
+        const huashen =
+            fromSkill && fromSkill.options.source === 'mark.huashen';
+        if (huashen && data.tag.length) {
+            return;
+        }
         let effect: Effect;
         if (data.type === EffectType.Trigger) {
             const _effect = new TriggerEffect(
@@ -114,6 +132,9 @@ export class RoomSkillMixin {
             effect = _effect;
         }
         if (data.type === EffectType.State) {
+            if (huashen) {
+                return;
+            }
             const _effect = new StateEffect(
                 this.effectids++,
                 this,
@@ -170,6 +191,43 @@ export class RoomSkillMixin {
                     }
                 }
             });
+            if (lifecycle) {
+                effect.setData('lifecycle', lifecycle);
+                lifecycle.forEach((v) => {
+                    if (!v.priority) v.priority = 'after';
+                    if (Array.isArray(v.trigger)) {
+                        v.trigger.forEach((t) => {
+                            if (!this.lifes.get(t)) {
+                                this.lifes.set(t, {
+                                    before: [],
+                                    after: [],
+                                });
+                            }
+                            this.lifes.get(t)[v.priority].push({
+                                effect,
+                                life: v,
+                            });
+                            if (t === EventTriggers.onObtain) {
+                                obtain.push(v);
+                            }
+                        });
+                    } else {
+                        if (!this.lifes.get(v.trigger)) {
+                            this.lifes.set(v.trigger, {
+                                before: [],
+                                after: [],
+                            });
+                        }
+                        this.lifes.get(v.trigger)[v.priority].push({
+                            effect,
+                            life: v,
+                        });
+                        if (v.trigger === EventTriggers.onObtain) {
+                            obtain.push(v);
+                        }
+                    }
+                });
+            }
             //执行获得效果时的周期
             for (const o of obtain) {
                 await o.on_exec?.call(effect, this);
@@ -229,7 +287,32 @@ export class RoomSkillMixin {
                     }
                 }
             });
-            //执行获得效果时的周期
+            const lifecycle = effect.getData<EffectLifecycle[]>('lifecycle');
+            if (lifecycle) {
+                lifecycle.forEach((v) => {
+                    if (!v.priority) v.priority = 'after';
+                    if (Array.isArray(v.trigger)) {
+                        v.trigger.forEach((t) => {
+                            lodash.remove(
+                                this.lifes.get(t)[v.priority],
+                                (v) => v.effect === effect
+                            );
+                            if (t === EventTriggers.onLose) {
+                                lose.push(v);
+                            }
+                        });
+                    } else {
+                        lodash.remove(
+                            this.lifes.get(v.trigger)[v.priority],
+                            (v) => v.effect === effect
+                        );
+                        if (v.trigger === EventTriggers.onLose) {
+                            lose.push(v);
+                        }
+                    }
+                });
+            }
+            //执行失去效果时的周期
             for (const o of lose) {
                 await o.on_exec?.call(effect, this);
             }
@@ -335,10 +418,11 @@ export class RoomSkillMixin {
     }
 
     /** 处理国战左慈的化身 */
-    public async addWarsHuashen(
+    public async addHuashen(
         from: GamePlayer,
         general: General,
-        mark: string
+        mark: string,
+        handleSkill: boolean = true
     ) {
         const room = from.room;
         const huashen = from.upArea.generals.filter((v) => v.hasMark(mark));
@@ -357,22 +441,25 @@ export class RoomSkillMixin {
             ),
         });
 
-        for (const name of general.skills) {
-            if (name.at(0) !== '#') {
-                const hskill = await room.addSkill(name, from, {
-                    showui: 'other',
-                    source: mark,
-                });
-                hskill.setData('huashen_source', general);
+        if (handleSkill) {
+            for (const name of general.skills) {
+                if (name.at(0) !== '#') {
+                    const hskill = await room.addSkill(name, from, {
+                        showui: 'other',
+                        source: mark,
+                    });
+                    hskill.setData('huashen_source', general);
+                }
             }
         }
     }
 
     /** 处理国战左慈的化身 */
-    public async removeWarsHuashen(
+    public async removeHuashen(
         from: GamePlayer,
         general: General,
-        mark: string
+        mark: string,
+        handleSkill: boolean = true
     ) {
         const room = from.room;
         const huashen = from.upArea.generals.filter((v) => v.hasMark(mark));
@@ -391,14 +478,16 @@ export class RoomSkillMixin {
             });
         }
 
-        const skills = room.skills.filter(
-            (v) =>
-                v.player === from &&
-                v.options.source === mark &&
-                v.getData('huashen_source') === general
-        );
-        for (const skill of skills) {
-            await skill.removeSelf();
+        if (handleSkill) {
+            const skills = room.skills.filter(
+                (v) =>
+                    v.player === from &&
+                    v.options.source === mark &&
+                    v.getData('huashen_source') === general
+            );
+            for (const skill of skills) {
+                await skill.removeSelf();
+            }
         }
     }
 }

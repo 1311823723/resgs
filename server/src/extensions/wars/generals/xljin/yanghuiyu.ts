@@ -266,7 +266,8 @@ ciwei.addEffect(
                 targets: [target],
             } = context;
             const give = context.cost as MoveCardEvent;
-            context.count = give.getMoveCount() - 1;
+            const count = give.getMoveCount();
+            context.count = count - 1;
             if (context.count > 0) {
                 const req = await room.doRequest({
                     player: from,
@@ -282,22 +283,22 @@ ciwei.addEffect(
                     source: data,
                     reason: this.name,
                 });
-                if (context.count > target.hp) {
-                    await room.chooseYesOrNo(
-                        from,
-                        {
-                            prompt: '@ciwei',
-                            thinkPrompt: this.name,
-                        },
-                        async () => {
-                            await room.recoverhp({
-                                player: target,
-                                source: data,
-                                reason: this.name,
-                            });
-                        }
-                    );
-                }
+            }
+            if (count > target.hp) {
+                await room.chooseYesOrNo(
+                    from,
+                    {
+                        prompt: '@ciwei',
+                        thinkPrompt: this.name,
+                    },
+                    async () => {
+                        await room.recoverhp({
+                            player: target,
+                            source: data,
+                            reason: this.name,
+                        });
+                    }
+                );
             }
         },
     })

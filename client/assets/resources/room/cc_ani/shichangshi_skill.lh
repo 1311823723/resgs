@@ -36,6 +36,29 @@
   ],
   "_$child": [
     {
+      "_$id": "x46qlz2g",
+      "_$var": true,
+      "_$type": "Sprite",
+      "name": "shichangshi_body",
+      "x": 50,
+      "y": 51,
+      "width": 1081,
+      "height": 764,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "visible": false,
+      "_$comp": [
+        {
+          "_$type": "Spine2DRenderNode",
+          "layer": 0,
+          "source": "res://eb7edbd9-d9b6-4f29-ae5d-fa9a0b5d6f45",
+          "animationName": "play1",
+          "preview": true,
+          "physicsUpdate": 2
+        }
+      ]
+    },
+    {
       "_$id": "n7jaxlh7",
       "_$var": true,
       "_$type": "Sprite",
@@ -299,29 +322,6 @@
               "physicsUpdate": 2
             }
           ]
-        }
-      ]
-    },
-    {
-      "_$id": "x46qlz2g",
-      "_$var": true,
-      "_$type": "Sprite",
-      "name": "shichangshi_body",
-      "x": 50,
-      "y": 51,
-      "width": 1081,
-      "height": 764,
-      "anchorX": 0.5,
-      "anchorY": 0.5,
-      "visible": false,
-      "_$comp": [
-        {
-          "_$type": "Spine2DRenderNode",
-          "layer": 0,
-          "source": "res://eb7edbd9-d9b6-4f29-ae5d-fa9a0b5d6f45",
-          "animationName": "play1",
-          "preview": true,
-          "physicsUpdate": 2
         }
       ]
     }

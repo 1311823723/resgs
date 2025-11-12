@@ -3,6 +3,8 @@ import { ChooseItemComp } from '../comps/ChooseItemComp';
 import { GameCard } from '../core/card/card';
 import { CustomString } from '../core/custom/custom.type';
 import { General } from '../core/general/general';
+import { EntityTypeEnum } from '../enums';
+import { S } from '../singleton';
 import { UICard } from './UICard';
 import { UIItemsBase } from './UIItems.generated';
 import { UIItemsRow } from './UIItemsRow';
@@ -10,6 +12,34 @@ import { UIWindow } from './UIWindow';
 
 @regClass()
 export class UIItems extends UIItemsBase {
+    private static prefab: Laya.HierarchyResource;
+
+    public static create(
+        data: {
+            title: CustomString;
+            items: {
+                title: CustomString;
+                card: any;
+            }[];
+        }[],
+        isDrag: boolean = false,
+        window: UIWindow
+    ) {
+        if (!this.prefab) {
+            this.prefab = Laya.loader.getRes(
+                'resources/window/templete/items.lh'
+            );
+        }
+        const node = S.ui.getObjectFromPool(EntityTypeEnum.WindowItems, () => {
+            return this.prefab.create() as UIItems;
+        }) as UIItems;
+        node.pos(0, 0);
+        node.window = window;
+        window.contentNode = node;
+        node.init(data, isDrag);
+        return node;
+    }
+
     public window: UIWindow;
     public rows: UIItemsRow[] = [];
     public items: Map<any, UICard> = new Map();
@@ -56,10 +86,8 @@ export class UIItems extends UIItemsBase {
                 row.items[ii].areaname.text = this.window.room.getTranslation(
                     item.title
                 );
-                const fromPoint = Laya.Point.create();
-                row.items[ii].localToGlobal(fromPoint, false, this.window);
-                item.x = fromPoint.x + 90;
-                item.y = fromPoint.y + 132;
+                item.x = 118 + ii * 145;
+                item.y = 130 + i * 200;
                 if (item.card) {
                     if (typeof item.card === 'string') {
                         item.card =
@@ -82,7 +110,7 @@ export class UIItems extends UIItemsBase {
                     }
                     if (isDrag) {
                         this.window.addChild(ui);
-                        ui.pos(fromPoint.x + 90, fromPoint.y + 132);
+                        ui.pos(item.x, item.y);
                     } else {
                         row.items[ii].addChild(ui);
                         ui.pos(70, 97);
@@ -92,8 +120,8 @@ export class UIItems extends UIItemsBase {
                 }
             });
         });
-        this.frameOnce(10, this, () => {
-            this.window.setContent(this);
+        this.frameOnce(2, this, () => {
+            this.window?.setContent(this);
             if (isDrag) {
                 this.items.forEach((v) => {
                     v.item.onClick(undefined);
@@ -116,7 +144,7 @@ export class UIItems extends UIItemsBase {
                         return true;
                     }
                 });
-                this.window.buttonNodes.forEach((v, k) => {
+                this.window?.buttonNodes.forEach((v, k) => {
                     if (k === 'confirm') {
                         v.item.setCanClick(isok);
                         return;
@@ -143,6 +171,9 @@ export class UIItems extends UIItemsBase {
             v.items.forEach((i) => (i.visible = false));
             v.visible = false;
         });
+        this.window = undefined;
+        this.datas = undefined;
+        S.ui.retObjectFromPool(EntityTypeEnum.WindowItems, this);
     }
 
     protected onStartDrag(item: ChooseItemComp) {

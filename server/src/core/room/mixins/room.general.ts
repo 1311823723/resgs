@@ -24,33 +24,36 @@ export class RoomGeneralMixin {
     /** 记录武将 */
     public recordGeneral(
         this: GameRoom,
+        playerId: string,
         generalId: string,
         records: (
             | 'isOffered'
             | 'isInitialPick'
             | 'isChangePick'
             | 'isRemovals'
-            | 'isWin'
             | 'isHead'
             | 'isDeputy'
         )[]
     ) {
         if (!this.generalsRecords[generalId]) {
-            this.generalsRecords[generalId] = { generalId } as any;
+            this.generalsRecords[generalId] = { generalId, players: [] } as any;
         }
         records.forEach((v) => {
             this.generalsRecords[generalId][v] = true;
         });
+        if (!this.generalsRecords[generalId].players.includes(playerId)) {
+            this.generalsRecords[generalId].players.push(playerId);
+        }
     }
 
     /** 给所有玩家分配备选武将 */
     public async allocateGenerals(this: GameRoom) {
         const count = this.options.chooseGeneralCount * this.playerCount;
-        if (this.generalNames.length < count) {
+        const names = sgs.utils.shuffle(this.generalNames).slice();
+        if (names.length < count) {
             await this.gameOver([], 'InsufficientQuantityGeneral');
             return undefined;
         }
-        const names = sgs.utils.shuffle(this.generalNames).slice();
         this.generalArea.shuffle();
         const map = new Map<GamePlayer | 'unUse', string[]>();
         for (const player of this.players) {
@@ -73,7 +76,7 @@ export class RoomGeneralMixin {
                 selectable.map((v) => {
                     const gs = this.getGeneralByName(v);
                     const id = gs[sgs.utils.randomInt(0, gs.length - 1)].id;
-                    this.recordGeneral(id, ['isOffered']);
+                    this.recordGeneral(player.playerId, id, ['isOffered']);
                     return id;
                 })
             );

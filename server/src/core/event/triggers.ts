@@ -10,6 +10,7 @@ export const enum EventTriggers {
     /** 选择武将 */ ChooseGeneral = 'ChooseGeneral',
     /** 选择武将牌后 */ ChooseGeneralAfter = 'ChooseGeneralAfter',
     /** 初始化属性 等同于选择体力牌 */ InitProperty = 'InitProperty',
+    /** 游戏即将开始 */ GameStartReady = 'GameStartReady',
     /** 分配起始手牌 */ InitHandCard = 'InitHandCard',
 
     //回合相关时机
@@ -166,6 +167,10 @@ export const enum EventTriggers {
     /** 失去技能后 */ onLose = 'onLose',
     /** 技能检测时 */ onCheck = 'onCheck',
     /** 执行消耗后 */ BeCost = 'BeCost',
+    /** 发动技能后 */ BeEffect = 'BeEffect',
+
+    /** 所有事件结算结束后 */
+    AllEventEnd = 'AllEventEnd',
 }
 
 export type Triggers = EventTriggers | string;

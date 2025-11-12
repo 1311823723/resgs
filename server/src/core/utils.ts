@@ -119,4 +119,70 @@ export class Utils {
         if (typeof count === 'number') return result >= count;
         if (Array.isArray(count) && count.length > 0) return result >= count[0];
     }
+
+    public static replaceKeywordsWithLinksRegex(text: string) {
+        // 按关键词长度排序，优先匹配长关键词
+        const sortedKeywords = [...Object.keys(sgs.concept[sgs.lang])].sort(
+            (a, b) => b.length - a.length
+        );
+        const keywordPattern = sortedKeywords
+            .map((keyword) => keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+            .join('|');
+
+        const regex = new RegExp(
+            `(${keywordPattern})|(<[^>]*>)|(['"][^'"]*['"])`,
+            'gi'
+        );
+
+        let result = '';
+        let lastIndex = 0;
+        let inTag = false;
+        let inAttribute = false;
+
+        let match;
+        while ((match = regex.exec(text)) !== null) {
+            const [fullMatch, keyword, tag, attribute] = match;
+
+            // 添加到之前未匹配的部分
+            result += text.substring(lastIndex, match.index);
+
+            if (tag) {
+                // 这是 HTML 标签，原样保留
+                result += tag;
+                inTag = tag[1] !== '/'; // 检查是否是开始标签（不是 </xxx>）
+            } else if (attribute) {
+                // 这是属性值，原样保留
+                result += attribute;
+                inAttribute = true;
+            } else if (keyword && !inTag && !inAttribute) {
+                // 检查单词边界
+                const before = match.index > 0 ? text[match.index - 1] : '';
+                const after =
+                    match.index + keyword.length < text.length
+                        ? text[match.index + keyword.length]
+                        : '';
+                const isWordBoundary = !/\w/.test(before) && !/\w/.test(after);
+
+                if (isWordBoundary) {
+                    result += `<a href="${keyword}" class="entry-link"><b>${keyword}</b></a>`;
+                } else {
+                    result += keyword;
+                }
+            } else {
+                result += fullMatch;
+            }
+
+            lastIndex = regex.lastIndex;
+
+            // 重置属性状态（属性值结束后）
+            if (attribute) {
+                inAttribute = false;
+            }
+        }
+
+        // 添加剩余文本
+        result += text.substring(lastIndex);
+
+        return result;
+    }
 }

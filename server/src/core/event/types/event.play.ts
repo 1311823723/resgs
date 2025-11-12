@@ -21,6 +21,7 @@ export class NeedPlayCardData extends EventData {
     reqOptions?: RequestOptionData;
     /** 是否已经打出过牌 */
     played: PlayCardEvent;
+    playNow: boolean = true;
 
     /** 检测是否是否包含指定的牌 */
     has(name: string) {
@@ -54,7 +55,18 @@ export class PrePlayCardData extends EventData {
     reqOptions?: RequestOptionData;
     /** 是否已经打出过牌 */
     played: PlayCardEvent;
-    transform: TriggerEffect;
+    cancel: boolean = false;
+    playNow: boolean = true;
+
+    async handlePlay() {
+        if (this.cancel) {
+            return false;
+        }
+        if (this.played && !this.played.isComplete) {
+            await this.played.exec();
+        }
+        return this.played;
+    }
 }
 
 export class PlayCardEvent extends EventProcess {
@@ -71,24 +83,6 @@ export class PlayCardEvent extends EventProcess {
         if (this.card.transform || this.skill) {
             viewas = this.card.vdata;
         }
-        //将所有实体牌置入处理区
-        await this.room.moveCards({
-            move_datas: [
-                {
-                    cards: this.card.subcards,
-                    toArea: this.room.processingArea,
-                    reason: MoveCardReason.Play,
-                    animation: true,
-                    viewas,
-                    label: {
-                        text: '#Move_Play',
-                        values: [{ type: 'player', value: this.from.playerId }],
-                    },
-                },
-            ],
-            source: this,
-            reason: 'play',
-        });
         //客户端播放相关动画
         if (this.card.subcards.length === 0) {
             this.room.broadcast({
@@ -127,6 +121,24 @@ export class PlayCardEvent extends EventProcess {
                     { type: 'vcard', value: this.card.vdata },
                 ],
             },
+        });
+        //将所有实体牌置入处理区
+        await this.room.moveCards({
+            move_datas: [
+                {
+                    cards: this.card.subcards,
+                    toArea: this.room.processingArea,
+                    reason: MoveCardReason.Play,
+                    animation: true,
+                    viewas,
+                    label: {
+                        text: '#Move_Play',
+                        values: [{ type: 'player', value: this.from.playerId }],
+                    },
+                },
+            ],
+            source: this,
+            reason: 'play',
         });
         this.room.insertHistory(this);
     }

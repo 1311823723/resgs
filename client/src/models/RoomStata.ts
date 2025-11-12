@@ -3,6 +3,10 @@ import { GameRoom } from '../core/room/room';
 
 export class PlayerState extends Schema {
     token: string;
+    key: string;
+    /** 座位 */
+    @type('string')
+    seattag: string;
     /** 唯一id */
     @type('string')
     playerId: string;
@@ -26,6 +30,10 @@ export class PlayerState extends Schema {
     /** 逃跑次数 */
     @type('number')
     escape: number = 0;
+
+    /** 模式积分 */
+    @type('number')
+    score: number = 0;
 
     /** 是否为房主 */
     @type('boolean')
@@ -45,6 +53,7 @@ export class PlayerState extends Schema {
 
 export class SpectateState extends Schema {
     token: string;
+    key: string;
     /** 唯一id */
     @type('string')
     playerId: string;
@@ -69,6 +78,10 @@ export class SpectateState extends Schema {
     @type('number')
     escape: number = 0;
 
+    /** 模式积分 */
+    @type('number')
+    score: number = 0;
+
     /** 旁观目标 */
     @type('string')
     spectateBy: string;
@@ -85,6 +98,8 @@ export class RoomOptionState extends Schema {
     playerCountMax: number;
     @type('number')
     responseTime?: number;
+    @type('number')
+    chooseGeneralTIme?: number;
     @type('string')
     extensions: string;
     @type('string')

@@ -186,6 +186,7 @@ export class JudgeEvent extends EventProcess {
                     'clearUiProcessArea',
                     this.room.clearUiProcessArea + 1
                 );
+                await this.trigger_func(EventTriggers.AllEventEnd);
             }
         }
     }

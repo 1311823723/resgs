@@ -20,6 +20,7 @@ export const suiyu = sgs.Skill({
 suiyu.addEffect(
     sgs.TriggerEffect({
         auto_log: 1,
+        audio: [`xl/xl.tangbin/suiyu1`],
         forced: 'cost',
         trigger: EventTriggers.UseCardEnd3,
         can_trigger(room, player, data: UseEvent) {
@@ -72,6 +73,7 @@ suiyu.addEffect(
     sgs.TriggerEffect({
         auto_log: 1,
         auto_directline: 1,
+        audio: [`xl/xl.tangbin/suiyu2`],
         trigger: EventTriggers.BecomeTarget,
         getSelectors(room, context) {
             return {

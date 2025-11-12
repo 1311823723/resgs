@@ -9,6 +9,7 @@ import {
     UseCardSpecialEvent,
 } from '../../../../core/event/types/event.use';
 import { Phase } from '../../../../core/player/player.types';
+import { StateEffectType } from '../../../../core/skill/skill.types';
 
 export const bingliangcunduan = sgs.CardUse({
     name: 'bingliangcunduan',
@@ -23,7 +24,14 @@ export const bingliangcunduan = sgs.CardUse({
         });
     },
     distanceCondition(room, from, target, card) {
-        return from.distanceTo(target) === 1;
+        const number =
+            room
+                .getStates(StateEffectType.TargetMod_CardLimit_Distance, [
+                    from,
+                    card,
+                ])
+                .at(-1) ?? 1;
+        return from.distanceTo(target) <= number;
     },
     async effect(room, target: TargetListItem, data: UseCardSpecialEvent) {
         const judge = await room.judge({

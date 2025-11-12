@@ -4,6 +4,7 @@ import { ScenesEnum } from '../enums';
 import { AloneServerRoom } from '../server/server_table';
 import { S } from '../singleton';
 import { UIVideoItemBase } from './UIVideoItem.generated';
+import { ShareCode } from '../core/room/ShareCode';
 
 @regClass()
 export class UIVideoItem extends UIVideoItemBase {
@@ -22,10 +23,11 @@ export class UIVideoItem extends UIVideoItemBase {
         S.ui.openModelLoad();
         S.replay.getRelayById(this.video_data.id).then((data) => {
             S.ui.closeModelLoad();
-            const replay_data = JSON.parse(Pako.ungzip(data, { to: 'string' }));
+            const replay_data = ShareCode.decode(data);
+            console.log(replay_data);
             const server = new AloneServerRoom();
             server.sessionId = replay_data.self;
-            server.roomId = replay_data.messages.at(0).message.roomId;
+            server.roomId = replay_data.messages.at(0).roomId;
             S.ui.openScene(ScenesEnum.Room, [server, replay_data]);
         });
     }

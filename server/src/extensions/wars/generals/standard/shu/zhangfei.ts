@@ -95,7 +95,6 @@ paoxiao.addEffect(
 paoxiao.addEffect(
     sgs.TriggerEffect({
         tag: [SkillTag.Lock],
-        audio: [],
         auto_log: 1,
         auto_directline: 1,
         priorityType: PriorityType.General,

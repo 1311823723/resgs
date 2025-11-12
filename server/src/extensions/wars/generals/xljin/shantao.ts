@@ -2,7 +2,9 @@ import { EventTriggers } from '../../../../core/event/triggers';
 import { DieEvent } from '../../../../core/event/types/event.die';
 import { ChangeEvent } from '../../../../core/event/types/event.state';
 import { PhaseEvent } from '../../../../core/event/types/event.turn';
+import { General } from '../../../../core/general/general';
 import { Gender } from '../../../../core/general/general.type';
+import { GamePlayer } from '../../../../core/player/player';
 import { PriorityType, SkillTag } from '../../../../core/skill/skill.types';
 
 export const shantao = sgs.General({
@@ -171,7 +173,9 @@ qishi.addEffect(
         },
         async cost(room, data: ChangeEvent, context) {
             const generlas = [data.to_general];
+            room.generalArea.shuffle();
             room.generalArea.generals.forEach((v) => {
+                if (v.kingdom === 'ye') return;
                 if (
                     generlas.find(
                         (g) =>
@@ -234,51 +238,76 @@ yifu.addEffect(
                 (g) => g.name === 'xl.jishao'
             );
             if (jishao) {
-                target.setProperty('death', false);
-                room.broadcast({
-                    type: 'MsgPlayFaceAni',
-                    player: target.playerId,
-                    ani: 'fuhuo',
-                });
-                await room.delay(1);
-                target.setProperty('kingdom', from.kingdom);
-                await room.change({
-                    player: target,
-                    general: 'head',
-                    to_general: jishao,
-                    source: data,
-                    reason: this.name,
-                });
-                await room.remove({
-                    player: target,
-                    general: target.deputy,
-                    source: data,
-                    reason: this.name,
-                });
-                target.setProperty('maxhp', 2);
-                target.changeHp(2);
-                target.setProperty('general_mode', 'single');
-                target.setMark('uncle', from.playerId);
-                const players = room.sortPlayers(room.players);
-                lodash.remove(players, (v) => v === target);
-                const index = players.findIndex((v) => v === from);
-                players.splice(index + 1, 0, target);
-                players.forEach((v, i) => {
-                    v.setProperty('seat', i + 1);
-                });
-                await room.delay(1);
-                room.setProperty('updateSeat', 1);
-                await room.delay(1);
-                await room.drawCards({
-                    player: target,
-                    count: 2,
-                    source: data,
-                    reason: this.name,
-                });
+                const effect = await room.addEffect('yifu.delay');
+                effect.setData('from', from);
+                effect.setData('target', target);
+                effect.setData('general', jishao);
             }
         },
     })
 );
+
+export const feilong_delay = sgs.TriggerEffect({
+    name: 'yifu.delay',
+    trigger: EventTriggers.AllEventEnd,
+    priorityType: PriorityType.GlobalRule,
+    can_trigger(room, player, data) {
+        return (
+            this.getData<GamePlayer>('target') &&
+            this.getData<General>('general') &&
+            this.getData<GamePlayer>('from')
+        );
+    },
+    async effect(room, data, context) {
+        const from = this.getData<GamePlayer>('from');
+        const target = this.getData<GamePlayer>('target');
+        const general = this.getData<General>('general');
+        if (from && target && general) {
+            target.setProperty('death', false);
+            room.broadcast({
+                type: 'MsgPlayFaceAni',
+                player: target.playerId,
+                ani: 'fuhuo',
+            });
+            await room.delay(1);
+            target.setProperty('kingdom', from.kingdom);
+            await room.change({
+                player: target,
+                general: 'head',
+                to_general: general,
+                source: data,
+                reason: this.name,
+            });
+            await room.remove({
+                player: target,
+                general: target.deputy,
+                source: data,
+                reason: this.name,
+            });
+            target.setProperty('maxhp', 2);
+            target.changeHp(2);
+            target.setProperty('general_mode', 'single');
+            target.setMark('uncle', from.playerId);
+            const players = room.sortPlayers(room.players);
+            lodash.remove(players, (v) => v === target);
+            const index = players.findIndex((v) => v === from);
+            players.splice(index + 1, 0, target);
+            players.forEach((v, i) => {
+                v.setProperty('seat', i + 1);
+            });
+            await room.delay(1);
+            room.setProperty('updateSeat', 1);
+            await room.delay(1);
+            await room.drawCards({
+                player: target,
+                count: 2,
+                source: data,
+                reason: this.name,
+            });
+        }
+        await this.removeSelf();
+    },
+});
 
 shantao.addSkill(lunbei);
 shantao.addSkill(qishi);

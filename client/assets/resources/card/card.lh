@@ -27,7 +27,8 @@
         "card",
         "general",
         "command"
-      ]
+      ],
+      "_editingIndex": 1
     }
   },
   "_startPages": {
@@ -49,6 +50,33 @@
         "_$ref": "vb5rrsjr"
       },
       "isButton": null
+    },
+    {
+      "_$type": "Animator2D",
+      "controller": {
+        "_$uuid": "d9726632-0e5f-4688-9967-a6ff8a413f3a",
+        "_$type": "AnimationController2D"
+      },
+      "controllerLayers": [
+        {
+          "_$type": "AnimatorControllerLayer2D",
+          "name": "Base Layer",
+          "states": [
+            {
+              "_$type": "AnimatorState2D",
+              "name": "fanmian",
+              "clipStart": 0,
+              "clip": {
+                "_$uuid": "54d5ea3e-1741-4963-95a2-9f684c7bcaf2",
+                "_$type": "AnimationClip2D"
+              },
+              "soloTransitions": []
+            }
+          ],
+          "playOnWake": false,
+          "defaultStateName": "fanmian"
+        }
+      ]
     }
   ],
   "_$child": [
@@ -227,35 +255,19 @@
           "_$var": true,
           "_$type": "GTextField",
           "name": "pkgname",
-          "x": 62,
-          "y": 172,
-          "width": 76,
-          "height": 23,
-          "visible": false,
+          "y": 165,
+          "width": 140,
+          "height": 30,
           "background": {
             "_$type": "DrawRectCmd",
             "fillColor": "rgba(0,0,0,0.5882352941176471)"
           },
-          "relations": [
-            {
-              "_$type": "Relation",
-              "target": {
-                "_$ref": "25j3nym3"
-              },
-              "data": [
-                9,
-                0,
-                16,
-                0
-              ]
-            }
-          ],
-          "text": "国战标准",
+          "text": "",
           "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
-          "fontSize": 18,
+          "fontSize": 25,
           "color": "rgba(255, 255, 255, 1)",
-          "fitContent": 1,
-          "align": "right",
+          "fitContent": 2,
+          "align": "center",
           "valign": "middle",
           "strokeColor": "rgba(255,255,255,0.5882352941176471)"
         },
@@ -279,7 +291,8 @@
           "scaleX": 0.6,
           "scaleY": 0.6,
           "_mouseState": 2,
-          "src": "res://98eba5af-f1f2-4ead-9533-09d2355b10f5",
+          "_filters": [],
+          "src": "res://58484447-8dd4-4ee5-a3a7-d35721df1d9e",
           "autoSize": false
         },
         {
@@ -335,12 +348,12 @@
           "_$var": true,
           "_$type": "GImage",
           "name": "shield",
-          "x": 116,
+          "x": 107,
           "y": 5,
           "width": 46,
           "height": 49,
-          "scaleX": 0.5,
-          "scaleY": 0.5,
+          "scaleX": 0.7,
+          "scaleY": 0.7,
           "visible": false,
           "src": "res://eee3939d-8532-4774-8b80-b35ac47c4bc2",
           "autoSize": false,
@@ -473,8 +486,8 @@
           "_$var": true,
           "_$type": "GImage",
           "name": "pkg_icon",
-          "x": 97,
-          "y": 152,
+          "x": 102,
+          "y": 155,
           "width": 40,
           "height": 40,
           "src": "",
@@ -702,9 +715,9 @@
       "_$id": "72v0mh8s",
       "_$var": true,
       "_$type": "GImage",
-      "name": "cardtag",
+      "name": "cardtag1",
       "x": 4,
-      "y": 143,
+      "y": 140,
       "width": 67,
       "height": 29,
       "visible": false,
@@ -714,10 +727,62 @@
           "_$id": "nuxm6os9",
           "_$var": true,
           "_$type": "GTextField",
-          "name": "tagtext",
+          "name": "tagtext1",
           "width": 67,
           "height": 29,
           "text": "明牌",
+          "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+          "fontSize": 20,
+          "color": "#ffffff"
+        }
+      ]
+    },
+    {
+      "_$id": "w6js0xz4",
+      "_$var": true,
+      "_$type": "GImage",
+      "name": "cardtag2",
+      "x": 4,
+      "y": 114,
+      "width": 67,
+      "height": 29,
+      "visible": false,
+      "src": "res://f5afdabc-c115-4c12-9dd2-a00e3fbc1c05",
+      "_$child": [
+        {
+          "_$id": "hma8eqsr",
+          "_$var": true,
+          "_$type": "GTextField",
+          "name": "tagtext2",
+          "width": 67,
+          "height": 29,
+          "text": "明牌",
+          "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+          "fontSize": 20,
+          "color": "#ffffff"
+        }
+      ]
+    },
+    {
+      "_$id": "tqh2kpvn",
+      "_$var": true,
+      "_$type": "GImage",
+      "name": "cardtag_hezong",
+      "x": 4,
+      "y": 166,
+      "width": 67,
+      "height": 29,
+      "visible": false,
+      "src": "res://f5afdabc-c115-4c12-9dd2-a00e3fbc1c05",
+      "_$child": [
+        {
+          "_$id": "1wte7pp5",
+          "_$var": true,
+          "_$type": "GTextField",
+          "name": "tagtext",
+          "width": 67,
+          "height": 29,
+          "text": "合纵",
           "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
           "fontSize": 20,
           "color": "#ffffff"

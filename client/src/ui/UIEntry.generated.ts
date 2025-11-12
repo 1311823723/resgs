@@ -11,10 +11,10 @@ export class UIEntryBase extends Laya.GWidget {
     public Input_Server!: Laya.GTextInput;
     public Input_Account!: Laya.GTextInput;
     public Input_Password!: Laya.GTextInput;
-    public Btn_Test!: UIOptionButton;
     public Btn_Lobby!: UIOptionButton;
     public txt_1!: Laya.GTextField;
     public txt!: Laya.GTextField;
     public nobgm!: Laya.GButton;
+    public saveinfo!: Laya.GButton;
 }
 

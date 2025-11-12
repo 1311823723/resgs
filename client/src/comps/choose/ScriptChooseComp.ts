@@ -3,6 +3,7 @@ import { UIGameRoom } from '../../ui/UIGameRoom';
 import { ChooseItemComp } from '../ChooseItemComp';
 import { GameChooseComp } from './GameChooseComp';
 import { UIWindow } from '../../ui/UIWindow';
+import { UIOptionButton } from '../../ui/UIOptionButton';
 
 const { regClass, property } = Laya;
 
@@ -96,11 +97,17 @@ export abstract class ScriptChooseComp<
             });
         }
         data.auto_func = this.executeAuto.bind(this);
+        data.render_buttons = this.renderButtons.bind(this);
         if (data.auto) {
             data.auto_func();
         } else {
             this.refresh();
         }
+        this.complete =
+            this.isok() &&
+            (!this.window ||
+                this.data.windowOptions?.buttons?.filter((v) => v !== 'cancle')
+                    .length === 0);
     }
 
     public onItemClick(item: any) {
@@ -265,6 +272,35 @@ export abstract class ScriptChooseComp<
         this.owner.frameOnce(10, this, () => {
             this.base.next();
         });
+    }
+
+    public renderButtons(buttons: string[]) {
+        if (this.window) {
+            this.window.buttons.children.forEach((v) => {
+                v.destroy();
+            });
+            this.window.buttons.removeChildren();
+            this.window.buttonNodes.clear();
+            buttons.forEach((v, i) => {
+                const btn = UIOptionButton.create(this.game.getTranslation(v));
+                this.window.buttons.addChild(btn);
+                this.window.buttonNodes.set(sgs.utils.getString(v), btn);
+            });
+
+            this.window.buttonNodes.forEach((v, k) => {
+                v.item.onClick(() => {
+                    this.window.event(`click:${k}`);
+                });
+                this.window.on(`click:${k}`, () => {
+                    if (k === 'cancle') {
+                        this.request.result.cancle = true;
+                    }
+                    this.complete = true;
+                    this.data.windowResult.push(k);
+                    this.base.next();
+                });
+            });
+        }
     }
 
     des(): void {

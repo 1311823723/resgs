@@ -67,10 +67,21 @@ export const zhijizhibi = sgs.CardUse({
             source: data,
             reason: this.name,
         });
+        const watchAll = room.createEventData(sgs.DataType.WatchGeneralData, {
+            watcher: from,
+            player: current.target,
+            generals: [current.target.head, current.target.deputy],
+            source: data,
+            reason: this.name,
+        });
         const handles: string[] = [];
+        if (data.data.yuanliang_effect) {
+            handles.push(`${watchAll.check() ? '' : '!'}watchAll`);
+        } else {
+            handles.push(`${watchHead.check() ? '' : '!'}watchHead`);
+            handles.push(`${watchDeputy.check() ? '' : '!'}watchDeputy`);
+        }
         handles.push(`${watchHand.check() ? '' : '!'}watchHand`);
-        handles.push(`${watchHead.check() ? '' : '!'}watchHead`);
-        handles.push(`${watchDeputy.check() ? '' : '!'}watchDeputy`);
         const s = room.getData<TriggerEffect>('zhijizhibi_choose');
         const req = await room.doRequest({
             player: from,
@@ -91,6 +102,9 @@ export const zhijizhibi = sgs.CardUse({
         if (result.includes('watchDeputy')) {
             await room.watchGeneral(watchDeputy);
         }
+        if (result.includes('watchAll')) {
+            await room.watchGeneral(watchAll);
+        }
     },
 });
 
@@ -105,6 +119,7 @@ sgs.loadTranslation({
     ['@chooseone_zhijizhibi']: '知己知彼：请选择一项',
     ['@@chooseone_zhijizhibi']: '知己知彼',
 
+    ['watchAll']: '观看全部暗将',
     ['watchHand']: '观看手牌',
     ['watchHead']: '观看主将',
     ['watchDeputy']: '观看副将',

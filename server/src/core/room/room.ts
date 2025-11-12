@@ -58,6 +58,7 @@ import {
 } from '../event/types/event.use';
 import { UseSkillEvent } from '../event/types/event.skill';
 import { MarkValue, CustomStringValue } from '../custom/custom.type';
+import { RoomFunctionMixin } from './mixins/room.function';
 
 export class GameRoom {
     /** 机器人自增ID */
@@ -74,8 +75,12 @@ export class GameRoom {
     public eventids = 0;
     /** 野心家ID */
     public yeids = 0;
+    /** 技能自增ID */
     public skillids = 0;
+    /** 效果自增ID */
     public effectids = 0;
+    /** 投降记录 */
+    public surrenders: Record<string, boolean> = {};
 
     public broadcastCustom: (
         data: Omit<SetMark, 'type' | 'objType' | 'objId'>
@@ -96,7 +101,12 @@ export class GameRoom {
         public _gameOver: (
             wins: GamePlayer[],
             reason: string
-        ) => Promise<void> = async () => {}
+        ) => Promise<void> = async () => {},
+        public sendMessage: (
+            players: GamePlayer[],
+            type: string,
+            data: any
+        ) => void = () => {}
     ) {
         this.roomId = roomId;
         this.options = options;
@@ -124,6 +134,10 @@ export class GameRoom {
     }
     /** 记录所有发送过的消息 */
     public messages: Message[] = [];
+    /** 所有快照 */
+    public snapshots: RoomReconnectData[] = [];
+    /** 快照生成间隔计时器 */
+    public shotstimer: any;
     /** 记录所有属性变化 */
     public propertyChanges: [
         string,
@@ -158,6 +172,10 @@ export class GameRoom {
     public clearUiProcessArea: number = 0;
     /** 修改该值通知客户端刷新座次信息 */
     public updateSeat: number = 0;
+    /** 可标记身份列表 */
+    public roleList: string = '';
+    /** 通知客户端刷新1v1UI */
+    public ui_1v1: number = 0;
 
     /** 房间所有玩家 */
     public _players: GamePlayer[] = [];
@@ -168,6 +186,10 @@ export class GameRoom {
     /** 所有存活玩家 */
     public get playerAlives() {
         return this.players.filter((v) => v.alive);
+    }
+    /** 所有活跃玩家 */
+    public get playerActive() {
+        return this.players.filter((v) => v.alive || v.rest > 0);
     }
     /** 所有死亡玩家 */
     public get playerDeads() {
@@ -181,9 +203,13 @@ export class GameRoom {
     public get aliveCount() {
         return this.playerAlives.length;
     }
-    /** 存活玩家数量 */
+    /** 死亡玩家数量 */
     public get deadCount() {
         return this.playerDeads.length;
+    }
+    /** 活跃玩家数量 */
+    public get activeCount() {
+        return this.playerActive.length;
     }
 
     /** 所有区域 */
@@ -235,9 +261,9 @@ export class GameRoom {
             isInitialPick: boolean;
             isChangePick: boolean;
             isRemovals: boolean;
-            isWin: boolean;
             isHead: boolean;
             isDeputy: boolean;
+            players: string[];
         }
     > = {};
     /** 所有武将名 */
@@ -295,6 +321,8 @@ export class GameRoom {
             playerId: PlayerId;
             username: string;
             prechooses?: string[];
+            seattag?: string;
+            controlId?: string;
         }[] = []
     ) {
         //init area
@@ -311,8 +339,9 @@ export class GameRoom {
             player.playerId = v.playerId;
             player.sessionId = v.playerId;
             player.prechooses = v.prechooses;
-            player.controlId = v.playerId;
+            player.controlId = v.controlId ?? v.playerId;
             player.username = v.username;
+            player.seattag = v.seattag;
             player.room = this;
             this._players.push(player);
             new Area().init(AreaType.Hand, this, player, CardPut.Down, [
@@ -323,6 +352,51 @@ export class GameRoom {
             new Area().init(AreaType.Up, this, player, CardPut.Up);
             new Area().init(AreaType.Side, this, player, CardPut.Up);
         });
+        if (this.options.mode === '3v3' && players.length === 2) {
+            this.setData('3v3_tongshuai', true);
+            [players[0], players[0]].forEach((v, i) => {
+                const player = new GamePlayer();
+                player.playerId = v.playerId + '#' + i;
+                player.sessionId = v.playerId + '#' + i;
+                player.controlId = v.playerId;
+                player.username = v.username + '#' + i;
+                player.room = this;
+                this._players.push(player);
+                new Area().init(AreaType.Hand, this, player, CardPut.Down, [
+                    player,
+                ]);
+                new Area().init(AreaType.Equip, this, player, CardPut.Up);
+                new Area().init(AreaType.Judge, this, player, CardPut.Up);
+                new Area().init(AreaType.Up, this, player, CardPut.Up);
+                new Area().init(AreaType.Side, this, player, CardPut.Up);
+                if (v.seattag === 'cool_zhushuai0') {
+                    player.seattag = 'cool_qianfeng' + (i + 1);
+                } else {
+                    player.seattag = 'warm_qianfeng' + (i + 1);
+                }
+            });
+            [players[1], players[1]].forEach((v, i) => {
+                const player = new GamePlayer();
+                player.playerId = v.playerId + '#' + i;
+                player.sessionId = v.playerId + '#' + i;
+                player.controlId = v.playerId;
+                player.username = v.username + '#' + i;
+                player.room = this;
+                this._players.push(player);
+                new Area().init(AreaType.Hand, this, player, CardPut.Down, [
+                    player,
+                ]);
+                new Area().init(AreaType.Equip, this, player, CardPut.Up);
+                new Area().init(AreaType.Judge, this, player, CardPut.Up);
+                new Area().init(AreaType.Up, this, player, CardPut.Up);
+                new Area().init(AreaType.Side, this, player, CardPut.Up);
+                if (v.seattag === 'warm_zhushuai0') {
+                    player.seattag = 'warm_qianfeng' + (i + 1);
+                } else {
+                    player.seattag = 'cool_qianfeng' + (i + 1);
+                }
+            });
+        }
         //init mode
         this.mode = sgs.getGameMode(this.options.mode);
 
@@ -335,7 +409,11 @@ export class GameRoom {
             });
         });
         //构建武将牌
-        this.options.generals.forEach((id) => {
+        [
+            'default.shibingn',
+            'default.shibingv',
+            ...this.options.generals,
+        ].forEach((id) => {
             const data = sgs.generals.get(id);
             if (!data) return;
             const general = new General(this, data);
@@ -398,6 +476,7 @@ export class GameRoom {
                 }
             }
         }
+        return card;
     }
 
     public buildCard(card: GameCard) {
@@ -451,12 +530,13 @@ export class GameRoom {
             if (
                 !v.isDual() &&
                 !kindoms.includes(v.kingdom) &&
-                v.kingdom !== 'none'
+                v.kingdom !== 'none' &&
+                v.kingdom !== 'ye'
             ) {
                 kindoms.push(v.kingdom);
             }
         });
-        if (kindoms.length < 2) return;
+        if (kindoms.length < 4) return;
         if (this.options.settings.test) {
             lodash.remove(kindoms, (v) => v === 'jin');
         }
@@ -490,13 +570,38 @@ export class GameRoom {
         if (!this.options.settings) {
             this.options.settings = {};
         }
+        let tags =
+            (this.options.settings.seattag as string)?.split(',') ??
+            Array.from({ length: this.options.playerCountMax }, (_, index) =>
+                (index + 1).toString()
+            );
+        if (this.getData('3v3_tongshuai')) {
+            tags = [
+                'cool_zhushuai0',
+                'cool_qianfeng1',
+                'cool_qianfeng2',
+                'warm_zhushuai0',
+                'warm_qianfeng1',
+                'warm_qianfeng2',
+            ];
+        }
+        tags.forEach((v, i) => {
+            const player = this.players.find((player) => player.seattag === v);
+            if (player) {
+                player.seat = i + 1;
+            }
+        });
+        const nones = this.players.filter((v) => v.seat === 0);
+        nones.forEach((v, i) => {
+            v.seat = this.players.length - nones.length + i + 1;
+        });
         //随机座位
         if (this.options.settings.randomSeat) {
             this._players = lodash.shuffle(this.players);
+            this._players.forEach((v, i) => {
+                v.seat = i + 1;
+            });
         }
-        this._players.forEach((v, i) => {
-            v.seat = i + 1;
-        });
         this.broadcast({
             type: 'MsgGameStart',
             options: this.options,
@@ -504,6 +609,7 @@ export class GameRoom {
                 return {
                     playerId: v.playerId,
                     username: v.username,
+                    controlId: v.controlId,
                 };
             }),
             spectate,
@@ -528,10 +634,22 @@ export class GameRoom {
         this.sendLog('#GameStart');
         await this.delay(1);
         //ban势力
-        if (this.options.settings.banCountry === 'true') {
+        if (this.options.settings.banCountry) {
             this.banCountry();
             await this.delay(7, false);
         }
+        this.snapshots.push(this.getReconnectData());
+        /** 每30秒生成一个快照 */
+        // this.shotstimer = setInterval(() => {
+        //     this.snapshots.push(this.getReconnectData());
+        //     if (this.snapshots.length > 10) {
+        //         this.snapshots.shift();
+        //     }
+        // }, 30000);
+        await this.createEventData(GameReadyEvent, {
+            source: undefined,
+            reason: 'gameready',
+        }).exec();
         do {
             try {
                 const last = this.getLastOneHistory(
@@ -556,8 +674,9 @@ export class GameRoom {
                         source: undefined,
                         reason: 'rated_turn',
                     });
+                    this.currentTurn = turn;
                     if (this.mode.mainProcess) {
-                        await this.mode.mainProcess(this, turn);
+                        await this.mode.mainProcess(this, turn, last);
                     } else {
                         //默认流程
                         if (!last) {
@@ -577,38 +696,40 @@ export class GameRoom {
                         }
                         if (!turn.player) {
                             //找不到下一个执行回合的角色
-                            this.currentTurn = turn;
                             await this.gameOver([], 'MainProcessError');
                             break;
                         }
+                        //轮数
+                        if (!turn.isExtra) {
+                            if (!last || last.player.seat > turn.player.seat) {
+                                if (last) {
+                                    await this.trigger(
+                                        EventTriggers.CircleEnd,
+                                        last
+                                    );
+                                    last.isCircleEnd = true;
+                                }
+                                this.setProperty(
+                                    'circleCount',
+                                    this.circleCount + 1
+                                );
+                                await this.trigger(
+                                    EventTriggers.CircleStarted,
+                                    turn
+                                );
+                                turn.isCircleStart = true;
+                            }
+                        }
                     }
-                    this.currentTurn = turn;
                 }
-                const turn = this.currentTurn;
                 //回合数+1
                 this.setProperty('turnCount', this.turnCount + 1);
                 this.currentTurn.turnId = this.turnCount;
                 if (this.turnCount === 1) {
-                    await this.createEventData(GameReadyEvent, {
-                        source: undefined,
-                        reason: 'gameready',
-                    }).exec();
                     this.broadcast({
                         type: 'MsgPlayGlobalAni',
                         ani: 'gamestart',
                     });
-                }
-                //轮数
-                if (!turn.isExtra) {
-                    if (!last || last.player.seat > turn.player.seat) {
-                        if (last) {
-                            await this.trigger(EventTriggers.CircleEnd, last);
-                            last.isCircleEnd = true;
-                        }
-                        this.setProperty('circleCount', this.circleCount + 1);
-                        await this.trigger(EventTriggers.CircleStarted, turn);
-                        turn.isCircleStart = true;
-                    }
                 }
                 await this.currentTurn.exec();
             } catch (e) {
@@ -639,18 +760,15 @@ export class GameRoom {
         this.gameState = GameState.Ending;
         this.players.forEach((v) => {
             if (v.hasHead()) {
-                this.recordGeneral(v.head.id, ['isHead']);
-                if (wins.includes(v)) {
-                    this.recordGeneral(v.head.id, ['isWin']);
-                }
+                this.recordGeneral(v.playerId, v.head.id, ['isHead']);
             }
             if (v.hasDeputy()) {
-                this.recordGeneral(v.deputy.id, ['isDeputy']);
-                if (wins.includes(v)) {
-                    this.recordGeneral(v.deputy.id, ['isWin']);
-                }
+                this.recordGeneral(v.playerId, v.deputy.id, ['isDeputy']);
             }
         });
+        if (this.shotstimer) {
+            clearInterval(this.shotstimer);
+        }
         this._gameOver && (await this._gameOver(wins, reason));
     }
 
@@ -784,7 +902,7 @@ export class GameRoom {
                     case 4:
                         //同时使用的卡牌;
                         if (current === alls.at(0)) {
-                            await this.needUseCardSame({
+                            const ret = await this.needUseCardSame({
                                 from: current,
                                 source: data,
                                 reason: 'default_use',
@@ -792,6 +910,7 @@ export class GameRoom {
                                     canCancle: true,
                                 },
                             });
+                            if (ret === false) continue;
                         }
                         order++;
                         continue;
@@ -804,7 +923,10 @@ export class GameRoom {
                                 canCancle: true,
                             },
                         });
-                        if (trigger === EventTriggers.Dying && use) {
+                        if (
+                            (trigger === EventTriggers.Dying && use) ||
+                            use === false
+                        ) {
                         } else {
                             order++;
                         }
@@ -839,10 +961,23 @@ export class GameRoom {
                             }
                         });
                         if (skillsMapPool.size > 0) {
-                            const result = await this.askForSkillInvoke(
+                            let result = await this.askForSkillInvoke(
                                 primaryPlayer,
                                 skillsMapPool
                             );
+                            if (skillsMapPool.size > 1 && !exec) {
+                                let i = 0;
+                                skillsMapPool.forEach((v, k) => {
+                                    if (i !== 0) {
+                                        skillsMapPool.delete(k);
+                                    }
+                                    i++;
+                                });
+                                result = await this.askForSkillInvoke(
+                                    primaryPlayer,
+                                    skillsMapPool
+                                );
+                            }
                             exec =
                                 result instanceof TriggerEffect
                                     ? result
@@ -905,6 +1040,7 @@ export class GameRoom {
                 });
             }
         }
+        //after lifecycle
         if (lifes && lifes.after && lifes.after.length) {
             const after = lifes.after.slice();
             for (let i = 0; i < after.length; i++) {
@@ -992,28 +1128,36 @@ export class GameRoom {
                     );
                 }
             }
-            if (useskill && useskill.inTrigger(EventTriggers.NeedUseCard2)) {
-                data.skill = useskill;
-                await this.useskill({
-                    use_skill: useskill,
-                    context: data.can_use_skills.get(useskill),
-                    req,
-                    source: data,
-                    reason: data.reason,
-                });
+            if (data.used) {
+                if (
+                    useskill &&
+                    useskill.inTrigger(EventTriggers.NeedUseCard2)
+                ) {
+                    data.skill = useskill;
+                    await this.useskill({
+                        use_skill: useskill,
+                        context: data.can_use_skills.get(useskill),
+                        req,
+                        source: data,
+                        reason: data.reason,
+                    });
+                }
+                if (
+                    useskill &&
+                    useskill.inTrigger(EventTriggers.NeedUseCard3)
+                ) {
+                    data.used.skill = useskill;
+                    data.card.transform = useskill;
+                    await this.useskill({
+                        use_skill: useskill,
+                        context: data.can_use_skills.get(useskill),
+                        req,
+                        source: data.used,
+                        reason: data.reason,
+                    });
+                }
             }
-            if (useskill && useskill.inTrigger(EventTriggers.NeedUseCard3)) {
-                data.used.skill = useskill;
-                data.card.transform = useskill;
-                await this.useskill({
-                    use_skill: useskill,
-                    context: data.can_use_skills.get(useskill),
-                    req,
-                    source: data.used,
-                    reason: data.reason,
-                });
-            }
-            if (data.used && !data.used.isComplete) {
+            if (data.used && !data.used.isComplete && !data.cancel) {
                 await data.used.exec();
             }
         }
@@ -1401,28 +1545,32 @@ export class GameRoom {
         }
     }
 
-    public getReconnectData(selfId: string): RoomReconnectData {
+    public getReconnectData(): RoomReconnectData {
         return {
             roomId: this.roomId,
-            selfId,
+            msgId: this.messages.at(-1)?.msgId ?? 0,
+            startMessage: this.startMessage,
             options: this.options,
             turnCount: this.turnCount,
             circleCount: this.circleCount,
             shuffleCount: this.shuffleCount,
+            roleList: this.roleList,
             players: this.sortPlayers(this.players).map((v) => {
                 return {
-                    camp_mode: v.camp_mode,
-                    general_mode: v.general_mode,
                     playerId: v.playerId,
                     controlId: v.controlId,
                     username: v.username,
                     skipWuxie: v.skipWuxie,
                     seat: v.seat,
                     phase: v.phase,
+                    role: v.role,
+                    rolePut: v.rolePut,
                     kingdom: v.kingdom,
+                    _gender: v._gender,
                     chained: v.chained,
                     skip: v.skip,
                     death: v.death,
+                    rest: v.rest,
                     inturn: v.inturn,
                     inplayphase: v.inplayphase,
                     inresponse: v.inresponse,
@@ -1432,6 +1580,8 @@ export class GameRoom {
                     inthp: v.inthp,
                     hp: v.hp,
                     shield: v.shield,
+                    camp_mode: v.camp_mode,
+                    general_mode: v.general_mode,
                     _head: v._head,
                     _deputy: v._deputy,
                     headOpen: v.headOpen,
@@ -1476,6 +1626,7 @@ export class GameRoom {
                     name: v.name,
                     options: v.options,
                     _mark: v._mark,
+                    _invalids: v._invalids,
                 };
             }),
             effects: this.effects.map((v) => {
@@ -1485,6 +1636,7 @@ export class GameRoom {
                     name: v.data.name,
                     skill: v.skill?.id,
                     _mark: v._mark,
+                    _invalids: v._invalids,
                 };
             }),
             _mark: this._mark,
@@ -1518,4 +1670,5 @@ export interface GameRoom
         RoomHandleMixin,
         RoomChooseMixin,
         RoomJsonMixin,
-        RoomCardMixin {}
+        RoomCardMixin,
+        RoomFunctionMixin {}

@@ -118,7 +118,6 @@ luanchang.addEffect(
                 ),
                 source: data,
                 reason: this.name,
-                transform: this,
             });
         },
     })

@@ -3,6 +3,7 @@ import { CardColor, CardSubType } from '../../../../core/card/card.types';
 import { EventTriggers } from '../../../../core/event/triggers';
 import { DamageEvent } from '../../../../core/event/types/event.damage';
 import { PhaseEvent } from '../../../../core/event/types/event.turn';
+import { PreUseCardData } from '../../../../core/event/types/event.use';
 import { Gender } from '../../../../core/general/general.type';
 import { SkillTag } from '../../../../core/skill/skill.types';
 import { reduce_yinyangyu } from '../../rules';
@@ -22,7 +23,6 @@ export const zhengfeng = sgs.Skill({
 zhengfeng.addEffect(
     sgs.TriggerEffect({
         auto_log: 1,
-        forced: 'cost',
         trigger: EventTriggers.ReadyPhaseStarted,
         can_trigger(room, player, data: PhaseEvent) {
             return (
@@ -30,14 +30,24 @@ zhengfeng.addEffect(
                 room.sameAsKingdom(player, data.executor)
             );
         },
-        async cost(room, data, context) {
+        async choose(room, data, context) {
             const { from } = context;
             return await room.needUseCard({
                 from,
                 cards: [{ name: 'sha' }],
                 source: data,
                 reason: this.name,
+                reqOptions: {
+                    canCancle: true,
+                    prompt: `@zhengfeng`,
+                    thinkPrompt: this.name,
+                },
+                useNow: false,
             });
+        },
+        async cost(room, data, context) {
+            const use = context.choose as PreUseCardData;
+            return await use.handleUse();
         },
     })
 );
@@ -171,3 +181,7 @@ muyang.addEffect(
 guansuo.addSkill(zhengfeng);
 guansuo.addSkill(lvjin);
 guansuo.addSkill(muyang);
+
+sgs.loadTranslation({
+    '@zhengfeng': '征锋：你可以使用一张【杀】',
+});

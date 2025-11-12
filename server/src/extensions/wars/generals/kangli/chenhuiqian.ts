@@ -25,7 +25,7 @@ dejiao.addEffect(
         forced: 'cost',
         trigger: EventTriggers.CauseDamage1,
         can_trigger(room, player, data: DamageEvent) {
-            if (this.isOwner(player) && data.from) {
+            if (this.isOwner(player) && data.from && data.from !== player) {
                 if (data.number > 1) return true;
                 const damages = room.getHistorys(
                     sgs.DataType.DamageEvent,
@@ -165,7 +165,6 @@ jiexu.addEffect(
                     source: data,
                     reason: this.name,
                 });
-                card.setLabel(this.name);
                 return card;
             }
         },
@@ -189,11 +188,10 @@ jiexu.addEffect(
                     result.turnTo(CardPut.Up);
                     await room.showCards({
                         player: from,
-                        cards: [card],
+                        cards: [result],
                         source: data,
                         reason: this.name,
                     });
-                    card.setLabel(this.name);
                     await room.drawCards({
                         player: from,
                         source: data,
@@ -217,6 +215,7 @@ jiexu.addEffect(
                 data.card &&
                 (!data.card.hasSubCards() || data.card.transform) &&
                 data.from &&
+                data.from !== player &&
                 data.from.getHandCards().find((v) => v.put === CardPut.Down)
             );
         },
@@ -295,6 +294,12 @@ jiexu.addEffect(
             const card = room.getResultCards(req).at(0);
             if (card) {
                 card.turnTo(CardPut.Up);
+                await room.showCards({
+                    player: from,
+                    cards: [card],
+                    source: data,
+                    reason: this.name,
+                });
                 return card;
             }
         },
@@ -316,6 +321,12 @@ jiexu.addEffect(
                 const result = room.getResultCards(req).at(0);
                 if (result) {
                     result.turnTo(CardPut.Up);
+                    await room.showCards({
+                        player: from,
+                        cards: [result],
+                        source: data,
+                        reason: this.name,
+                    });
                     await room.drawCards({
                         player: from,
                         source: data,

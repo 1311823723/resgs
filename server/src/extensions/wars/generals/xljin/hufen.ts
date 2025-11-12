@@ -127,7 +127,7 @@ export const jiesha_delay = sgs.TriggerEffect({
                     selectors: {
                         option: room.createChooseOptions({
                             step: 1,
-                            count: [1, count],
+                            count: 1,
                             selectable: context.handles,
                         }),
                     },

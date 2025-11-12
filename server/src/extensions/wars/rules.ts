@@ -29,6 +29,9 @@ export const eyes_reserve = sgs.StateEffect({
 
 export const hezong = sgs.Skill({
     name: 'wars.hezong',
+    global(room, to) {
+        return true;
+    },
 });
 
 hezong.addEffect(
@@ -38,7 +41,7 @@ hezong.addEffect(
         priorityType: PriorityType.Rule,
         trigger: EventTriggers.PlayPhaseProceeding,
         can_trigger(room, player, data: PhaseEvent) {
-            return this.isOwner(player) && data.isOwner(player);
+            return data.isOwner(player);
         },
         getSelectors(room, context) {
             return {
@@ -51,7 +54,10 @@ hezong.addEffect(
                                 count: [1, 3],
                                 selectable: from.getSelfCards(),
                                 filter(item, selected) {
-                                    return item.hasAttr(CardAttr.Transferable);
+                                    return (
+                                        item.hasAttr(CardAttr.Transferable) ||
+                                        item.hasMark('mark.huanshi')
+                                    );
                                 },
                             }),
                             player: room.createChoosePlayer({
@@ -135,146 +141,165 @@ sgs.common_rules.set('reduce_yinyangyu', reduce_yinyangyu);
 //阵法召唤：队列
 export const arraycall_queue = sgs.TriggerEffect({
     tag: [SkillTag.Array_Quene],
-    // priorityType: PriorityType.Rule,
-    // trigger: EventTriggers.PlayPhaseProceeding,
-    // can_trigger(room, player, data: PhaseEvent) {
-    //     return (
-    //         this.isOwner(player) &&
-    //         data.isOwner(player) &&
-    //         (player.next?.isNoneKingdom() || player.prev?.isNoneKingdom())
-    //     );
-    // },
-    // getSelectors(room, context) {
-    //     return {
-    //         skill_cost: () => {
-    //             return room.createCac({
-    //                 canCancle: true,
-    //                 showMainButtons: true,
-    //                 prompt: `是否发起阵法召唤·队列`,
-    //             });
-    //         },
-    //         choose_call: () => {
-    //             const from = context.from;
-    //             return {
-    //                 selectors: {
-    //                     option: room.createChooseOptions({
-    //                         step: 1,
-    //                         count: 1,
-    //                         selectable: context.handles,
-    //                     }),
-    //                 },
-    //                 options: {
-    //                     canCancle: true,
-    //                     showMainButtons: false,
-    //                     prompt: {
-    //                         text: `是否响应{0}的阵法召唤·队列`,
-    //                         values: [{ type: 'player', value: from.playerId }],
-    //                     },
-    //                     thinkPrompt: this.name,
-    //                 },
-    //             };
-    //         },
-    //     };
-    // },
-    // async effect(room, data, context) {
-    //     const { from } = context;
-    //     const responses: GamePlayer[] = [];
-    //     let i = 0;
-    //     let current = from;
-    //     while (i < 2) {
-    //         while (true) {
-    //             current = i === 0 ? current.next : current.prev;
-    //             if (!current) break;
-    //             if (responses.includes(current)) continue;
-    //             responses.push(current);
-    //             if (current.isNoneKingdom()) {
-    //                 const openHead = room.createEventData(
-    //                     sgs.DataType.OpenEvent,
-    //                     {
-    //                         player: current,
-    //                         generals: [current.head],
-    //                         source: data,
-    //                         reason: this.name,
-    //                     }
-    //                 );
-    //                 const openDeputy = room.createEventData(
-    //                     sgs.DataType.OpenEvent,
-    //                     {
-    //                         player: current,
-    //                         generals: [current.deputy],
-    //                         source: data,
-    //                         reason: this.name,
-    //                     }
-    //                 );
-    //                 const openAll = room.createEventData(
-    //                     sgs.DataType.OpenEvent,
-    //                     {
-    //                         player: current,
-    //                         generals: [current.head, current.deputy],
-    //                         source: data,
-    //                         reason: this.name,
-    //                     }
-    //                 );
-    //                 const check = room.sameAsKingdom(from, current, 3);
-    //                 const handles: string[] = [];
-    //                 handles.push(
-    //                     `${openHead.check() && check ? '' : '!'}openHead`
-    //                 );
-    //                 handles.push(
-    //                     `${openDeputy.check() && check ? '' : '!'}openDeputy`
-    //                 );
-    //                 handles.push(
-    //                     `${openAll.check() && check ? '' : '!'}openAll`
-    //                 );
-    //                 context.handles = handles;
-    //                 const req = await room.doRequest({
-    //                     player: current,
-    //                     get_selectors: {
-    //                         effectId: this.id,
-    //                         name: 'choose_call',
-    //                         context,
-    //                     },
-    //                 });
-    //                 const result = req.result.results.option.result as string[];
-    //                 if (result.includes('openHead')) {
-    //                     await room.open(openHead);
-    //                     room.broadcast({
-    //                         type: 'MsgPlayFaceAni',
-    //                         player: from.playerId,
-    //                         ani: 'array',
-    //                         data: { type: 'quene' },
-    //                     });
-    //                     continue;
-    //                 }
-    //                 if (result.includes('openDeputy')) {
-    //                     await room.open(openDeputy);
-    //                     room.broadcast({
-    //                         type: 'MsgPlayFaceAni',
-    //                         player: from.playerId,
-    //                         ani: 'array',
-    //                         data: { type: 'quene' },
-    //                     });
-    //                     continue;
-    //                 }
-    //                 if (result.includes('openAll')) {
-    //                     await room.open(openAll);
-    //                     room.broadcast({
-    //                         type: 'MsgPlayFaceAni',
-    //                         player: from.playerId,
-    //                         ani: 'array',
-    //                         data: { type: 'quene' },
-    //                     });
-    //                     continue;
-    //                 }
-    //                 break;
-    //             } else {
-    //                 if (room.getQueue(from).includes(current)) continue;
-    //                 else break;
-    //             }
-    //         }
-    //         i++;
-    //     }
-    // },
+    priorityType: PriorityType.Rule,
+    trigger: EventTriggers.PlayPhaseProceeding,
+    can_trigger(room, player, data: PhaseEvent) {
+        return (
+            this.isOwner(player) &&
+            data.isOwner(player) &&
+            (player.next?.isNoneKingdom() || player.prev?.isNoneKingdom())
+        );
+    },
+    getSelectors(room, context) {
+        return {
+            skill_cost: () => {
+                return room.createCac({
+                    canCancle: true,
+                    showMainButtons: true,
+                    prompt: `是否发起阵法召唤·队列`,
+                });
+            },
+            choose_call: () => {
+                const from = context.from;
+                return {
+                    selectors: {
+                        option: room.createChooseOptions({
+                            step: 1,
+                            count: 1,
+                            selectable: context.handles,
+                        }),
+                    },
+                    options: {
+                        canCancle: true,
+                        showMainButtons: false,
+                        prompt: {
+                            text: `是否响应{0}的阵法召唤·队列`,
+                            values: [{ type: 'player', value: from.playerId }],
+                        },
+                        thinkPrompt: this.name,
+                    },
+                };
+            },
+        };
+    },
+    async effect(room, data, context) {
+        const { from } = context;
+        const responses: GamePlayer[] = [];
+        let i = 0;
+        let current = from;
+        //从下家开始
+        while (i < 2) {
+            while (true) {
+                current = i === 0 ? current.next : current.prev;
+                if (!current || current === from) break;
+                if (responses.includes(current)) continue;
+                responses.push(current);
+                if (current.isNoneKingdom()) {
+                    const openHead = room.createEventData(
+                        sgs.DataType.OpenEvent,
+                        {
+                            player: current,
+                            generals: [current.head],
+                            source: data,
+                            reason: this.name,
+                        }
+                    );
+                    const openDeputy = room.createEventData(
+                        sgs.DataType.OpenEvent,
+                        {
+                            player: current,
+                            generals: [current.deputy],
+                            source: data,
+                            reason: this.name,
+                        }
+                    );
+                    const openAll = room.createEventData(
+                        sgs.DataType.OpenEvent,
+                        {
+                            player: current,
+                            generals: [current.head, current.deputy],
+                            source: data,
+                            reason: this.name,
+                        }
+                    );
+                    const check = room.sameAsKingdom(from, current, 3);
+                    const handles: string[] = [];
+                    handles.push(
+                        `${openHead.check() && check ? '' : '!'}openHead`
+                    );
+                    handles.push(
+                        `${openDeputy.check() && check ? '' : '!'}openDeputy`
+                    );
+                    handles.push(
+                        `${openAll.check() && check ? '' : '!'}openAll`
+                    );
+                    context.handles = handles;
+                    const req = await room.doRequest({
+                        player: current,
+                        get_selectors: {
+                            selectorId: this.getSelectorName('choose_call'),
+                            context,
+                        },
+                    });
+                    const result = req.result.results.option.result as string[];
+                    if (result.includes('openHead')) {
+                        await room.open(openHead);
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: from.playerId,
+                            ani: 'array',
+                            data: { type: 'queue' },
+                        });
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: current.playerId,
+                            ani: 'array',
+                            data: { type: 'queue' },
+                        });
+                        continue;
+                    }
+                    if (result.includes('openDeputy')) {
+                        await room.open(openDeputy);
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: from.playerId,
+                            ani: 'array',
+                            data: { type: 'queue' },
+                        });
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: current.playerId,
+                            ani: 'array',
+                            data: { type: 'queue' },
+                        });
+                        continue;
+                    }
+                    if (result.includes('openAll')) {
+                        await room.open(openAll);
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: from.playerId,
+                            ani: 'array',
+                            data: { type: 'queue' },
+                        });
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: current.playerId,
+                            ani: 'array',
+                            data: { type: 'queue' },
+                        });
+                        continue;
+                    }
+                    break;
+                } else {
+                    if (room.getQueue(from).includes(current)) continue;
+                    else break;
+                }
+            }
+            i++;
+            current = from;
+        }
+    },
 });
 
 sgs.common_rules.set('arraycall_queue', arraycall_queue);
@@ -282,142 +307,165 @@ sgs.common_rules.set('arraycall_queue', arraycall_queue);
 //阵法召唤：围攻
 export const arraycall_siege = sgs.TriggerEffect({
     tag: [SkillTag.Array_Siege],
-    // priorityType: PriorityType.Rule,
-    // trigger: EventTriggers.PlayPhaseProceeding,
-    // can_trigger(room, player, data: PhaseEvent) {
-    //     return (
-    //         this.isOwner(player) &&
-    //         data.isOwner(player) &&
-    //         ((player.next && room.differentAsKingdom(player, player.next)) ||
-    //             (player.prev && room.differentAsKingdom(player, player.prev)))
-    //     );
-    // },
-    // getSelectors(room, context) {
-    //     return {
-    //         skill_cost: () => {
-    //             return room.createCac({
-    //                 canCancle: true,
-    //                 showMainButtons: true,
-    //                 prompt: `是否发起阵法召唤·围攻`,
-    //             });
-    //         },
-    //         choose_call: () => {
-    //             const from = context.from;
-    //             return {
-    //                 selectors: {
-    //                     option: room.createChooseOptions({
-    //                         step: 1,
-    //                         count: 1,
-    //                         selectable: context.handles,
-    //                     }),
-    //                 },
-    //                 options: {
-    //                     canCancle: true,
-    //                     showMainButtons: false,
-    //                     prompt: {
-    //                         text: `是否响应{0}的阵法召唤·围攻`,
-    //                         values: [{ type: 'player', value: from.playerId }],
-    //                     },
-    //                     thinkPrompt: this.name,
-    //                 },
-    //             };
-    //         },
-    //     };
-    // },
-    // async effect(room, data, context) {
-    //     const { from } = context;
-    //     const responses: GamePlayer[] = [];
-    //     let i = 0;
-    //     while (i < 2) {
-    //         let current = i === 0 ? from.next : from.prev;
-    //         if (current && room.differentAsKingdom(from, current)) {
-    //             current = i === 0 ? current.next : current.prev;
-    //             if (!current) break;
-    //             if (
-    //                 current.isNoneKingdom() &&
-    //                 current !== from &&
-    //                 !responses.includes(current)
-    //             ) {
-    //                 responses.push(current);
-    //                 const openHead = room.createEventData(
-    //                     sgs.DataType.OpenEvent,
-    //                     {
-    //                         player: current,
-    //                         generals: [current.head],
-    //                         source: data,
-    //                         reason: this.name,
-    //                     }
-    //                 );
-    //                 const openDeputy = room.createEventData(
-    //                     sgs.DataType.OpenEvent,
-    //                     {
-    //                         player: current,
-    //                         generals: [current.deputy],
-    //                         source: data,
-    //                         reason: this.name,
-    //                     }
-    //                 );
-    //                 const openAll = room.createEventData(
-    //                     sgs.DataType.OpenEvent,
-    //                     {
-    //                         player: current,
-    //                         generals: [current.head, current.deputy],
-    //                         source: data,
-    //                         reason: this.name,
-    //                     }
-    //                 );
-    //                 const check = room.sameAsKingdom(from, current, 3);
-    //                 const handles: string[] = [];
-    //                 handles.push(
-    //                     `${openHead.check() && check ? '' : '!'}openHead`
-    //                 );
-    //                 handles.push(
-    //                     `${openDeputy.check() && check ? '' : '!'}openDeputy`
-    //                 );
-    //                 handles.push(
-    //                     `${openAll.check() && check ? '' : '!'}openAll`
-    //                 );
-    //                 context.handles = handles;
-    //                 const req = await room.doRequest({
-    //                     player: current,
-    //                     get_selectors: {
-    //                         effectId: this.id,
-    //                         name: 'choose_call',
-    //                         context,
-    //                     },
-    //                 });
-    //                 const result = req.result.results.option.result as string[];
-    //                 if (result.includes('openHead')) {
-    //                     await room.open(openHead);
-    //                     room.broadcast({
-    //                         type: 'MsgPlayFaceAni',
-    //                         player: from.playerId,
-    //                         ani: 'array',
-    //                         data: { type: 'siege' },
-    //                     });
-    //                 }
-    //                 if (result.includes('openDeputy')) {
-    //                     await room.open(openDeputy);
-    //                     room.broadcast({
-    //                         type: 'MsgPlayFaceAni',
-    //                         player: from.playerId,
-    //                         ani: 'array',
-    //                         data: { type: 'siege' },
-    //                     });
-    //                 }
-    //                 if (result.includes('openAll')) {
-    //                     await room.open(openAll);
-    //                     room.broadcast({
-    //                         type: 'MsgPlayFaceAni',
-    //                         player: from.playerId,
-    //                         ani: 'array',
-    //                         data: { type: 'siege' },
-    //                     });
-    //                 }
-    //             }
-    //         }
-    //     }
-    // },
+    priorityType: PriorityType.Rule,
+    trigger: EventTriggers.PlayPhaseProceeding,
+    can_trigger(room, player, data: PhaseEvent) {
+        return (
+            this.isOwner(player) &&
+            data.isOwner(player) &&
+            ((player.next &&
+                room.differentAsKingdom(player, player.next) &&
+                player.next.next.isNoneKingdom()) ||
+                (player.prev &&
+                    room.differentAsKingdom(player, player.prev) &&
+                    player.prev.prev.isNoneKingdom()))
+        );
+    },
+    getSelectors(room, context) {
+        return {
+            skill_cost: () => {
+                return room.createCac({
+                    canCancle: true,
+                    showMainButtons: true,
+                    prompt: `是否发起阵法召唤·围攻`,
+                });
+            },
+            choose_call: () => {
+                const from = context.from;
+                return {
+                    selectors: {
+                        option: room.createChooseOptions({
+                            step: 1,
+                            count: 1,
+                            selectable: context.handles,
+                        }),
+                    },
+                    options: {
+                        canCancle: true,
+                        showMainButtons: false,
+                        prompt: {
+                            text: `是否响应{0}的阵法召唤·围攻`,
+                            values: [{ type: 'player', value: from.playerId }],
+                        },
+                        thinkPrompt: this.name,
+                    },
+                };
+            },
+        };
+    },
+    async effect(room, data, context) {
+        const { from } = context;
+        const responses: GamePlayer[] = [];
+        let i = 0;
+        while (i < 2) {
+            let current = i === 0 ? from.next : from.prev;
+            if (current && room.differentAsKingdom(from, current)) {
+                current = i === 0 ? current.next : current.prev;
+                if (!current) break;
+                if (
+                    current.isNoneKingdom() &&
+                    current !== from &&
+                    !responses.includes(current)
+                ) {
+                    responses.push(current);
+                    const openHead = room.createEventData(
+                        sgs.DataType.OpenEvent,
+                        {
+                            player: current,
+                            generals: [current.head],
+                            source: data,
+                            reason: this.name,
+                        }
+                    );
+                    const openDeputy = room.createEventData(
+                        sgs.DataType.OpenEvent,
+                        {
+                            player: current,
+                            generals: [current.deputy],
+                            source: data,
+                            reason: this.name,
+                        }
+                    );
+                    const openAll = room.createEventData(
+                        sgs.DataType.OpenEvent,
+                        {
+                            player: current,
+                            generals: [current.head, current.deputy],
+                            source: data,
+                            reason: this.name,
+                        }
+                    );
+                    const check = room.sameAsKingdom(from, current, 3);
+                    const handles: string[] = [];
+                    handles.push(
+                        `${openHead.check() && check ? '' : '!'}openHead`
+                    );
+                    handles.push(
+                        `${openDeputy.check() && check ? '' : '!'}openDeputy`
+                    );
+                    handles.push(
+                        `${openAll.check() && check ? '' : '!'}openAll`
+                    );
+                    context.handles = handles;
+                    const req = await room.doRequest({
+                        player: current,
+                        get_selectors: {
+                            selectorId: this.getSelectorName('choose_call'),
+                            context,
+                        },
+                    });
+                    const result = req.result.results.option.result as string[];
+                    if (result.includes('openHead')) {
+                        await room.open(openHead);
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: from.playerId,
+                            ani: 'array',
+                            data: { type: 'siege' },
+                        });
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: current.playerId,
+                            ani: 'array',
+                            data: { type: 'siege' },
+                        });
+                    }
+                    if (result.includes('openDeputy')) {
+                        await room.open(openDeputy);
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: from.playerId,
+                            ani: 'array',
+                            data: { type: 'siege' },
+                        });
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: current.playerId,
+                            ani: 'array',
+                            data: { type: 'siege' },
+                        });
+                    }
+                    if (result.includes('openAll')) {
+                        await room.open(openAll);
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: from.playerId,
+                            ani: 'array',
+                            data: { type: 'siege' },
+                        });
+                        room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: current.playerId,
+                            ani: 'array',
+                            data: { type: 'siege' },
+                        });
+                    }
+                }
+            }
+            i++;
+            current = from;
+        }
+    },
 });
 
 sgs.common_rules.set('arraycall_siege', arraycall_siege);
@@ -629,32 +677,38 @@ export const aozhan = sgs.TriggerEffect({
     can_trigger(room, player, data) {
         if (room.playerCount === 2) return false;
         if (room.hasMark('wars.aozhan')) return false;
-        if (room.playerCount === 10 && room.shuffleCount > 0) {
+        if (
+            room.playerCount === 10 &&
+            room.shuffleCount > 0 &&
+            room.options.settings.aozhan2
+        ) {
             return true;
         }
-        if (room.playerCount < 8) {
-            return (
-                room.aliveCount <= 3 &&
-                !room.playerAlives.find((v1) =>
-                    room.playerAlives.find(
-                        (v2) => v1 !== v2 && room.sameAsKingdom(v1, v2)
+        if (room.options.settings.aozhan) {
+            if (room.playerCount < 8) {
+                return (
+                    room.aliveCount <= 3 &&
+                    !room.playerAlives.find((v1) =>
+                        room.playerAlives.find(
+                            (v2) => v1 !== v2 && room.sameAsKingdom(v1, v2)
+                        )
                     )
-                )
-            );
-        } else {
-            return (
-                room.aliveCount <= 4 &&
-                !room.playerAlives.find((v1) =>
-                    room.playerAlives.find(
-                        (v2) => v1 !== v2 && room.sameAsKingdom(v1, v2)
+                );
+            } else {
+                return (
+                    room.aliveCount <= 4 &&
+                    !room.playerAlives.find((v1) =>
+                        room.playerAlives.find(
+                            (v2) => v1 !== v2 && room.sameAsKingdom(v1, v2)
+                        )
                     )
-                )
-            );
+                );
+            }
         }
+        return false;
     },
     async cost(room, data, context) {
         room.setMark('wars.aozhan', true);
-        room.players.forEach((v) => v.setMark('wars.aozhan', true));
         room.broadcast({
             type: 'MsgPlayGlobalAni',
             ani: 'aozhan',
@@ -663,7 +717,10 @@ export const aozhan = sgs.TriggerEffect({
         room.broadcast({
             type: 'MsgPlayGlobalAni',
             ani: 'aozhan_bg',
-            data: { show: true },
+            data: {
+                show: true,
+                tip: '当存活人数不大于[b][color=#ffff00]4[/color][/b]人时（若游戏人数小于[b][color=#ff0000]8[/color][/b]则改为[b][color=#ffff00]3[/color][/b]）在一名角色的[b][color=#ff0000]回合开始时[/color][/b]，若没有[b][color=#ff0000]相同势力[/color][/b]的角色，游戏进入[b][color=#ff0000]“鏖战”[/color][/b]模式所有角色[b][color=#ff0000]不能使用[/color][/b]实体卡牌【桃】，但可以将【桃】当【杀】或【闪】使用\n*若游戏人数为10人，则在第一次洗牌后的新一回合开始时，进入[b][color=#ff0000]“鏖战”[/color][/b]模式',
+            },
         });
         room.broadcast({
             type: 'MsgChangeBgmAndBg',
@@ -696,16 +753,35 @@ export const warsmark = sgs.TriggerEffect({
         //先驱
         if (!room.getData('__xianqu') && room.playerCount > 2) {
             room.setData('__xianqu', true);
-            room.broadcast({
-                type: 'MsgPlayFaceAni',
-                ani: 'xianqu',
-                player: from.playerId,
-            });
-            await room.delay(2);
-            await room.addSkill('wars.mark.xianqu', from, {
-                source: this.name,
-                showui: 'mark',
-            });
+            if (room.options.settings.xianqu === 'mark') {
+                room.broadcast({
+                    type: 'MsgPlayFaceAni',
+                    ani: 'xianqu',
+                    player: from.playerId,
+                });
+                await room.delay(2);
+                await room.addSkill('wars.mark.xianqu', from, {
+                    source: this.name,
+                    showui: 'mark',
+                });
+            }
+            if (room.options.settings.xianqu === 'rule') {
+                await room.chooseYesOrNo(
+                    from,
+                    {
+                        prompt: '@rule_xianqu',
+                        thinkPrompt: '@@rule_xianqu',
+                    },
+                    async () => {
+                        await room.drawCards({
+                            player: from,
+                            count: 2,
+                            source: data,
+                            reason: this.name,
+                        });
+                    }
+                );
+            }
         }
         //野心家
         if (
@@ -736,16 +812,35 @@ export const warsmark = sgs.TriggerEffect({
                 (head.hpmax + deputy.hpmax) % 1 !== 0
             ) {
                 from.setData('__yinyangyu', true);
-                room.broadcast({
-                    type: 'MsgPlayFaceAni',
-                    ani: 'yinyangyu',
-                    player: from.playerId,
-                });
-                await room.delay(2);
-                await room.addSkill('wars.mark.yinyangyu', from, {
-                    source: this.name,
-                    showui: 'mark',
-                });
+                if (room.options.settings.yinyangyu === 'mark') {
+                    room.broadcast({
+                        type: 'MsgPlayFaceAni',
+                        ani: 'yinyangyu',
+                        player: from.playerId,
+                    });
+                    await room.delay(2);
+                    await room.addSkill('wars.mark.yinyangyu', from, {
+                        source: this.name,
+                        showui: 'mark',
+                    });
+                }
+                if (room.options.settings.yinyangyu === 'rule') {
+                    await room.chooseYesOrNo(
+                        from,
+                        {
+                            prompt: '@rule_yinyangyu',
+                            thinkPrompt: '@@rule_yinyangyu',
+                        },
+                        async () => {
+                            await room.drawCards({
+                                player: from,
+                                count: 1,
+                                source: data,
+                                reason: this.name,
+                            });
+                        }
+                    );
+                }
             }
             //珠联璧合
             if (
@@ -753,16 +848,35 @@ export const warsmark = sgs.TriggerEffect({
                 sgs.utils.isRelationship(head.id, deputy.id)
             ) {
                 from.setData('__zhulianbihe', true);
-                room.broadcast({
-                    type: 'MsgPlayFaceAni',
-                    ani: 'zhulianbihe',
-                    player: from.playerId,
-                });
-                await room.delay(2);
-                await room.addSkill('wars.mark.zhulianbihe', from, {
-                    source: this.name,
-                    showui: 'mark',
-                });
+                if (room.options.settings.zhulianbihe === 'mark') {
+                    room.broadcast({
+                        type: 'MsgPlayFaceAni',
+                        ani: 'zhulianbihe',
+                        player: from.playerId,
+                    });
+                    await room.delay(2);
+                    await room.addSkill('wars.mark.zhulianbihe', from, {
+                        source: this.name,
+                        showui: 'mark',
+                    });
+                }
+                if (room.options.settings.zhulianbihe === 'rule') {
+                    await room.chooseYesOrNo(
+                        from,
+                        {
+                            prompt: '@rule_zhulianbihe',
+                            thinkPrompt: '@@rule_zhulianbihe',
+                        },
+                        async () => {
+                            await room.drawCards({
+                                player: from,
+                                count: 2,
+                                source: data,
+                                reason: this.name,
+                            });
+                        }
+                    );
+                }
             }
         }
     },
@@ -1122,42 +1236,6 @@ export const yinyangyu_delay = sgs.StateEffect({
         }
     },
     lifecycle: [
-        {
-            trigger: EventTriggers.onObtain,
-            async on_exec(room, data) {
-                if (this.player) {
-                    const mark = this.player.getMark(
-                        'mark.yinyangyu.maxhand',
-                        0
-                    );
-                    this.player.setMark('mark.yinyangyu.maxhand', mark + 2, {
-                        visible: true,
-                    });
-                }
-            },
-        },
-        {
-            trigger: EventTriggers.onLose,
-            async on_exec(room, data) {
-                if (this.player) {
-                    const mark = this.player.getMark(
-                        'mark.yinyangyu.maxhand',
-                        0
-                    );
-                    if (mark - 2 > 0) {
-                        this.player.setMark(
-                            'mark.yinyangyu.maxhand',
-                            mark - 2,
-                            {
-                                visible: true,
-                            }
-                        );
-                    } else {
-                        this.player.removeMark('mark.yinyangyu.maxhand');
-                    }
-                }
-            },
-        },
         {
             trigger: EventTriggers.TurnEnded,
             async on_exec(room, data) {
@@ -1886,4 +1964,11 @@ sgs.loadTranslation({
     ['wars.mark.yexinjia']: '野心家',
     ['@desc:wars.mark.yexinjia']:
         '你可以将此标记当“先驱”“阴阳鱼”或“珠联璧合”使用。',
+
+    ['@rule_xianqu']: '您是本局游戏第一个明置武将牌的角色，是否摸两张牌',
+    ['@@rule_xianqu']: '先驱',
+    ['@rule_yinyangyu']: '您的武将牌有多余的0.5体力，是否摸一张牌',
+    ['@@rule_yinyangyu']: '阴阳鱼',
+    ['@rule_zhulianbihe']: '您的武将牌具有“珠联璧合”关系，是否摸两张牌',
+    ['@@rule_zhulianbihe']: '珠联璧合',
 });

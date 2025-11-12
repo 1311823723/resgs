@@ -1,0 +1,389 @@
+{
+  "_$ver": 1,
+  "_$id": "qrfbwna0",
+  "_$var": true,
+  "_$runtime": "res://1cd954bf-fcfc-4ec5-97e0-444dd1fd6ec7",
+  "_$type": "GWidget",
+  "name": "generals_dialog",
+  "x": 1595,
+  "y": 1474,
+  "width": 1104,
+  "height": 768,
+  "anchorX": 0.5,
+  "anchorY": 0.5,
+  "_$child": [
+    {
+      "_$id": "pty57pl2",
+      "_$type": "GLabel",
+      "name": "frame",
+      "width": 1104,
+      "height": 768,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "qrfbwna0"
+          },
+          "data": [
+            1,
+            0,
+            2,
+            0
+          ]
+        }
+      ],
+      "_$child": [
+        {
+          "_$id": "yrziugyl",
+          "_$type": "GImage",
+          "name": "img",
+          "width": 1104,
+          "height": 768,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "qrfbwna0"
+              },
+              "data": [
+                1,
+                0,
+                2,
+                0
+              ]
+            }
+          ],
+          "src": "res://8d07c836-a981-4af7-8ea1-1fbad99880d2",
+          "autoSize": false
+        },
+        {
+          "_$id": "p6z1q5uv",
+          "_$type": "GWidget",
+          "name": "dragArea",
+          "y": 1,
+          "width": 1104,
+          "height": 35,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "qrfbwna0"
+              },
+              "data": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "_$id": "utepb1fi",
+          "_$var": true,
+          "_$type": "GTextField",
+          "name": "txt",
+          "y": 1,
+          "width": 1104,
+          "height": 35,
+          "mouseThrough": true,
+          "background": {
+            "_$type": "Draw9GridTextureCmd",
+            "texture": {
+              "_$uuid": "47586c40-8b14-4f12-a49a-d54a4bbae638",
+              "_$type": "Texture"
+            }
+          },
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "qrfbwna0"
+              },
+              "data": [
+                1,
+                0,
+                10,
+                0
+              ]
+            }
+          ],
+          "text": "将池配置",
+          "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+          "fontSize": 30,
+          "color": "#FFFFFF",
+          "ubb": true,
+          "templateVars": true,
+          "align": "center",
+          "valign": "middle"
+        },
+        {
+          "_$id": "a1t20ojc",
+          "_$var": true,
+          "_$type": "GButton",
+          "name": "closeButton",
+          "x": 1064,
+          "y": 1,
+          "width": 38,
+          "height": 40,
+          "controllers": {
+            "_$type": "Record",
+            "button": {
+              "_$type": "Controller",
+              "pages": [
+                "up",
+                "down",
+                "over",
+                "selectedOver"
+              ]
+            }
+          },
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "qrfbwna0"
+              },
+              "data": [
+                9,
+                0,
+                10,
+                0
+              ]
+            }
+          ],
+          "_$child": [
+            {
+              "_$id": "pq2hvf6e",
+              "_$type": "GImage",
+              "name": "img",
+              "width": 38,
+              "height": 40,
+              "gears": [
+                {
+                  "_$type": "GearDisplay",
+                  "controller": {
+                    "_$ref": "a1t20ojc",
+                    "_$ctrl": "button"
+                  },
+                  "pages": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "_$type": "Relation",
+                  "target": {
+                    "_$ref": "a1t20ojc"
+                  },
+                  "data": [
+                    1,
+                    0,
+                    2,
+                    0
+                  ]
+                }
+              ],
+              "src": "res://28897c64-61f6-44ed-b536-f1e1e39db356",
+              "autoSize": false
+            },
+            {
+              "_$id": "7v2en7jq",
+              "_$type": "GImage",
+              "name": "img",
+              "width": 38,
+              "height": 40,
+              "gears": [
+                {
+                  "_$type": "GearDisplay",
+                  "controller": {
+                    "_$ref": "a1t20ojc",
+                    "_$ctrl": "button"
+                  },
+                  "pages": [
+                    1,
+                    3
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "_$type": "Relation",
+                  "target": {
+                    "_$ref": "a1t20ojc"
+                  },
+                  "data": [
+                    1,
+                    0,
+                    2,
+                    0
+                  ]
+                }
+              ],
+              "src": "res://d8a78b61-f189-4072-a9bc-0d7fa336cd4f",
+              "autoSize": false
+            },
+            {
+              "_$id": "mbiojug6",
+              "_$type": "GImage",
+              "name": "img",
+              "width": 38,
+              "height": 40,
+              "gears": [
+                {
+                  "_$type": "GearDisplay",
+                  "controller": {
+                    "_$ref": "a1t20ojc",
+                    "_$ctrl": "button"
+                  },
+                  "pages": [
+                    2
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "_$type": "Relation",
+                  "target": {
+                    "_$ref": "a1t20ojc"
+                  },
+                  "data": [
+                    1,
+                    0,
+                    2,
+                    0
+                  ]
+                }
+              ],
+              "src": "res://a49d6a96-8132-46bf-9522-c41b01c4b160",
+              "autoSize": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_$id": "fysv6u5t",
+      "_$type": "GWidget",
+      "name": "content",
+      "x": 2,
+      "y": 33,
+      "width": 1092,
+      "height": 732,
+      "_$child": [
+        {
+          "_$id": "qcrq9j5o",
+          "_$var": true,
+          "_$type": "GTextField",
+          "name": "generals_packs",
+          "x": 17,
+          "y": 11,
+          "width": 79,
+          "height": 30,
+          "text": "武将包",
+          "fontSize": 25,
+          "color": "#ffffff",
+          "ubb": true,
+          "valign": "middle"
+        },
+        {
+          "_$id": "6nbghk9m",
+          "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+          "_$var": true,
+          "name": "generals_pkgs",
+          "active": true,
+          "x": 101,
+          "y": 8,
+          "width": 338,
+          "height": 36,
+          "visible": true,
+          "titleColor": "#ffffff",
+          "titleFontSize": 25,
+          "_$child": [
+            {
+              "_$override": "8vomfh1q",
+              "fontSize": 25,
+              "text": "",
+              "padding": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "_$id": "hbj6qjou",
+          "_$var": true,
+          "_$type": "GTextField",
+          "name": "generals_selecteds",
+          "x": 448,
+          "y": 11,
+          "width": 317,
+          "height": 30,
+          "text": "已启用武将数量：{count=1000}",
+          "fontSize": 25,
+          "color": "#ffffff",
+          "ubb": true,
+          "templateVars": true,
+          "valign": "middle"
+        },
+        {
+          "_$id": "2411kh07",
+          "_$var": true,
+          "_$type": "GList",
+          "name": "generals",
+          "x": 10,
+          "y": 54,
+          "width": 1080,
+          "height": 600,
+          "layout": {
+            "type": 3,
+            "rowGap": 5,
+            "columnGap": 5
+          },
+          "scroller": {
+            "_$type": "Scroller",
+            "vScrollBarRes": {
+              "_$uuid": "f109ab10-7012-4000-80bc-5fdff3eae172",
+              "_$type": "Prefab"
+            }
+          },
+          "_initItemNum": null,
+          "_itemData": []
+        },
+        {
+          "_$id": "gm1109b2",
+          "_$var": true,
+          "_$type": "GTextField",
+          "name": "generals_tips",
+          "x": 17,
+          "y": 663,
+          "width": 960,
+          "height": 58,
+          "text": "*衍生武将牌需要加入到将池才可以在游戏中被使用，例如：十常侍的所有“常侍”牌\n*点击子扩展包名可以将对应扩展包下的武将全选/取消全选",
+          "fontSize": 25,
+          "color": "#ffffff",
+          "bold": true,
+          "ubb": true,
+          "templateVars": true,
+          "valign": "middle"
+        },
+        {
+          "_$id": "85qst9n1",
+          "_$prefab": "0ba69d40-ac95-4706-bea8-cc25f9f0d051",
+          "_$var": true,
+          "name": "btn_generals_selectedAll",
+          "active": true,
+          "x": 716,
+          "y": 4,
+          "visible": true,
+          "width": 119,
+          "height": 46,
+          "title": "全选本页",
+          "titleFontSize": 22
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { testPlayers } from '../../config';
+import { ServerConfig, testPlayers } from '../../config';
 import { Message } from '../../core/message/message';
 import { ChatMessage, RoomReconnectData } from '../../core/room/room.types';
 import { ScenesEnum } from '../../enums';
@@ -29,10 +29,7 @@ export class RoomTableComp extends Laya.Script {
     /** 帧数 */
     public _frame = 0;
     /** 游戏消息 */
-    public _message = new Map<
-        number,
-        { message: Message; frame: number; isExcept: boolean }
-    >();
+    public _message = new Map<number, Message>();
 
     public players: TablePlayerComp[] = [];
 
@@ -51,19 +48,21 @@ export class RoomTableComp extends Laya.Script {
         this.owner.getController('state').selectedPage = 'wait';
         this.owner.stands.itemRenderer = this.refreshListItem.bind(this);
         if (this.owner.video_data) {
-            if (this.owner.video_data.reconnect) {
-                this.on_reconnect_data(this.owner.video_data.reconnect);
-            } else {
-                this.on_confirm_start();
-            }
             this.on_video_message(this.owner.video_data.messages);
+            this.on_reconnect_data({
+                data: this.owner.video_data.snapshots.at(0),
+                selfId: this.owner.video_data.self,
+                spectate: false,
+            });
         } else if (this.owner.selfId === 'alone') {
             //alone server
             this.state.game.broadCastMethod = (msgs: Message[]) => {
                 this.on_game_message(msgs);
             };
             this.on_confirm_start();
-            this.state.game.initStart(testPlayers.slice(0, 3));
+            this.state.game.initStart(
+                testPlayers.slice(0, this.state.game.options.playerCountMax)
+            );
             this.state.game.startGame([]);
         } else {
             this.bindRoom();
@@ -73,6 +72,7 @@ export class RoomTableComp extends Laya.Script {
         this.owner.btn_ready.on(Laya.Event.CLICK, this, this.onReadyClick);
         this.owner.btn_cancle.on(Laya.Event.CLICK, this, this.onReadyClick);
         this.owner.btn_exit.on(Laya.Event.CLICK, this, this.onLeaveClick);
+        this.owner.btn_look.on(Laya.Event.CLICK, this, this.onBtnLookClick);
 
         this.owner.chat.on('send', this, this.sendChat);
 
@@ -104,6 +104,20 @@ export class RoomTableComp extends Laya.Script {
             console.log(value);
         });
 
+        this.owner.btn_generals_pool.on(Laya.Event.CLICK, () => {
+            const generals: string[] =
+                JSON.parse(this.room.state.options.generals) ?? [];
+            S.ui.generals_pool_dialog.content.init([], 'preview', generals);
+            S.ui.generals_pool_dialog.show();
+        });
+
+        this.owner.btn_cards_pool.on(Laya.Event.CLICK, () => {
+            const cards: string[] =
+                JSON.parse(this.room.state.options.extensions) ?? [];
+            S.ui.cards_pool_dialog.content.init(cards, 'preview');
+            S.ui.cards_pool_dialog.show();
+        });
+
         this.owner.leave.on(Laya.Event.CLICK, this, this.onLeaveClick);
 
         this.owner.popupadmin_fenghao.on(Laya.Event.CLICK, () => {
@@ -124,6 +138,11 @@ export class RoomTableComp extends Laya.Script {
                 });
             }
         });
+        this.owner.kadun.on(Laya.Event.CLICK, () => {
+            if (this.game) {
+                this.game.switchSelf(this.game.selfId);
+            }
+        });
     }
 
     bindRoom() {
@@ -133,7 +152,8 @@ export class RoomTableComp extends Laya.Script {
                 const ui =
                     this.players.find(
                         (v) => v.state?.playerId === item.playerId
-                    ) ?? this.players.find((v) => v.state === undefined);
+                    ) ??
+                    this.players.find((v) => v.owner.seattag === item.seattag);
                 if (ui) {
                     ui.bindState(item, this);
                 }
@@ -145,6 +165,14 @@ export class RoomTableComp extends Laya.Script {
                         this.game.owner.stands.numItems =
                             this._players.length + this._spectates.length;
                     }
+                }
+
+                if (
+                    this.players.find(
+                        (v) => v.state?.playerId === this.owner.selfId
+                    )
+                ) {
+                    this.owner.btn_look.title = `进入旁观`;
                 }
             })
         );
@@ -179,6 +207,10 @@ export class RoomTableComp extends Laya.Script {
                             this._players.length + this._spectates.length;
                     }
                 }
+
+                if (item.playerId === this.owner.selfId) {
+                    this.owner.btn_look.title = `进入游戏`;
+                }
             })
         );
         this.listens.push(
@@ -197,22 +229,88 @@ export class RoomTableComp extends Laya.Script {
         this.listens.push(
             this.$(this.state).listen('options', (value) => {
                 console.log(value);
-                this.owner.roomname.text = `[${this.room.roomId}]${value.name}`;
+                const settings = JSON.parse(value.settings);
+                const generals = JSON.parse(value.generals);
+                const cardpkgs = JSON.parse(value.extensions) as string[];
+                const cardCount = cardpkgs.reduce<number>((total, pkg) => {
+                    return total + (sgs.getPackage(pkg)?.cards?.length ?? 0);
+                }, 0);
+                this.owner.roomname.text = `${value.name}`;
+                this.owner.roominfo_txt
+                    .setVar('roomId', this.room.roomId)
+                    .setVar('deputy', settings.deputy ? '是' : '否')
+                    .setVar('chat', settings.prohibitChat ? '禁止' : '开启')
+                    .setVar('playerCount', value.playerCountMax)
+                    .setVar('responsetime', value.responseTime)
+                    .setVar('choosetime', value.chooseGeneralTIme)
+                    .setVar('choosecount', value.chooseGeneralCount)
+                    .setVar('choosetime', value.luckyCardCount)
+                    .setVar('generals', generals?.length ?? 0)
+                    .setVar('cards', cardCount);
+                const randomSeat = settings.randomSeat ? '随机' : '固定';
+                if (value.mode === 'wars') {
+                    this.owner.roominfo_txt.setVar(
+                        'mode',
+                        '国战 ' + randomSeat
+                    );
+                } else if (value.mode === 'role') {
+                    this.owner.roominfo_txt.setVar(
+                        'mode',
+                        '身份 ' + randomSeat
+                    );
+                } else if (value.mode === 'doudizhu') {
+                    this.owner.roominfo_txt.setVar(
+                        'mode',
+                        '斗地主 ' + settings.dizhu === 'score' ? '叫分' : '随机'
+                    );
+                } else if (value.mode === '1v1') {
+                    this.owner.roominfo_txt.setVar('mode', '1V1 ' + randomSeat);
+                } else if (value.mode === '2v2') {
+                    this.owner.roominfo_txt.setVar('mode', '2V2 ' + randomSeat);
+                } else if (value.mode === '3v3') {
+                    this.owner.roominfo_txt.setVar('mode', '3V3 ' + randomSeat);
+                } else if (value.mode === '4v4') {
+                    this.owner.roominfo_txt.setVar('mode', '4V4 ' + randomSeat);
+                }
+                const tags = (settings.seattag as string)?.split(',') ?? [
+                    '1',
+                    '2',
+                    '3',
+                    '4',
+                    '5',
+                    '6',
+                    '7',
+                    '8',
+                    '9',
+                    '10',
+                ];
                 this.players = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
                     .map((v, i) => {
                         const node = (this.owner as any)[
                             `table_player_${v}`
                         ] as UITablePlayer;
+                        node.seattag = tags[i];
                         if (i >= value.playerCountMax) {
                             node.img.loadImage(
                                 'resources/room/texture/table/hall_seat_bg_closed.png'
                             );
+                            node.visible = false;
                             return undefined;
                         } else {
+                            node.visible = true;
                             node.img.loadImage(
                                 'resources/room/texture/table/hall_seat_bg.png'
                             );
-                            return node.getComponent(TablePlayerComp);
+                            node.role.visible = true;
+                            node.role.loadImage(
+                                `resources/room/texture/game/figure/${node.seattag.slice(
+                                    0,
+                                    node.seattag.length - 1
+                                )}.png`
+                            );
+                            const comp = node.getComponent(TablePlayerComp);
+                            comp.room = this;
+                            return comp;
                         }
                     })
                     .filter((v) => v);
@@ -224,6 +322,10 @@ export class RoomTableComp extends Laya.Script {
             if (func && typeof func === 'function') {
                 func.call(this, message);
             }
+        });
+
+        this.owner.room.onError((code: number, message?: string) => {
+            console.log(code, message);
         });
 
         this.owner.room.onLeave(this.onLeave.bind(this));
@@ -270,7 +372,7 @@ export class RoomTableComp extends Laya.Script {
     }
 
     onLeaveClick() {
-        if (this.owner.video_data) {
+        if (this.owner.video_data || this.room.roomId === 'alone_server') {
             S.ui.openScene(ScenesEnum.Lobby);
             S.ui.closeScene(ScenesEnum.Room);
         } else {
@@ -278,6 +380,23 @@ export class RoomTableComp extends Laya.Script {
             S.ui.openScene(ScenesEnum.Lobby);
             S.ui.closeScene(ScenesEnum.Room);
         }
+    }
+
+    onBtnLookClick() {
+        if (this.owner.btn_look.title === '进入旁观') {
+            if (this.state.players.size === 1) return;
+            this.owner.room.send('join_spectate', {
+                username: S.client.username,
+                token: S.client.token,
+            });
+        }
+        // if (this.owner.btn_look.title === '进入游戏') {
+        //     this.owner.room.send('join_game', {
+        //         username: S.client.username,
+        //         token: S.client.token,
+        //         playerId: this.owner.selfId,
+        //     });
+        // }
     }
 
     onDestroy(): void {
@@ -289,10 +408,13 @@ export class RoomTableComp extends Laya.Script {
         this.owner.btn_exit.off(Laya.Event.CLICK, this, this.onLeaveClick);
     }
 
-    on_confirm_start() {
+    on_confirm_start(sw: boolean = true) {
+        this.backThis();
         this._frame = 0;
-        this._message = new Map();
-        this.owner.game.removeChildren();
+        if (sw) {
+            this._message = new Map();
+            S.ui.playBgm(`${ServerConfig.res_url}/audio/system/background.mp3`);
+        }
         const game = (
             Laya.loader.getRes(
                 'resources/room/room_game.lh'
@@ -300,7 +422,13 @@ export class RoomTableComp extends Laya.Script {
         ).create();
         this.owner.game.addChild(game);
         const comp = game.getComponent(RoomGameComp);
-        comp.init(this.owner.room, this);
+        this.players.forEach((v) => {
+            if (v?.state) {
+                comp.playerInfos.set(v.state.playerId, v.state);
+            }
+        });
+        comp.init(this.owner.room, this, this.owner.chat.txt.text);
+        comp.mainId = this.room.sessionId;
         this.owner.getController('state').selectedPage = 'game';
         this.game = comp;
         this.owner.popupadmin_jubao.on(Laya.Event.CLICK, () => {
@@ -314,11 +442,6 @@ export class RoomTableComp extends Laya.Script {
             }
         });
         //chat
-        this.owner.chat.clearRelations();
-        this.owner.chat.pos(360, 504);
-        this.owner.chat.addRelation(this.owner, Laya.RelationType.Left_Left);
-        this.owner.chat.addRelation(this.owner, Laya.RelationType.Top_Top);
-        this.owner.chat.visible = false;
     }
 
     on_jubao_response(message: { username: string }) {
@@ -330,39 +453,23 @@ export class RoomTableComp extends Laya.Script {
     }
 
     backThis() {
-        this.owner.game.removeChildren();
-        this.game = undefined;
-        this.owner.getController('state').selectedPage = 'wait';
-        this.owner.chat.clearRelations();
-        this.owner.chat.pos(13, 931);
-        this.owner.chat.addRelation(this.owner, Laya.RelationType.Left_Left);
-        this.owner.chat.addRelation(
-            this.owner,
-            Laya.RelationType.Bottom_Bottom
-        );
-        this.owner.chat.visible = true;
-        this.owner.popupadmin_jubao.offAll(Laya.Event.CLICK);
-        this.owner.popupadmin_pingbi.offAll(Laya.Event.CLICK);
+        if (this.game) {
+            this.game.message.destroy();
+            this.game.window.destroy();
+            this.game.card.destroy();
+            this.game.owner.removeSelf();
+            // this.game.owner.destroy();
+            this.game = undefined;
+            this.owner.getController('state').selectedPage = 'wait';
+            this.owner.popupadmin_jubao.offAll(Laya.Event.CLICK);
+            this.owner.popupadmin_pingbi.offAll(Laya.Event.CLICK);
+        }
     }
 
-    on_video_message(
-        messages: { message: Message; frame: number; isExcept: boolean }[]
-    ) {
+    on_video_message(messages: Message[]) {
         messages.forEach((v) => {
-            const msg = v.message;
-            if (
-                msg.roomId === this.owner.room.roomId &&
-                !Reflect.has(this._message, v.frame)
-            ) {
-                this._message.set(v.frame, {
-                    message: msg,
-                    frame: v.frame,
-                    isExcept: v.isExcept,
-                });
-            }
+            this._message.set(v.msgId, v);
         });
-        if (this.game && this._message.size > 0 && !this.game._reconnecting)
-            this.game._pause = false;
     }
 
     on_game_message(message: Message[]) {
@@ -371,53 +478,58 @@ export class RoomTableComp extends Laya.Script {
                 v.roomId === this.owner.room.roomId &&
                 !Reflect.has(this._message, v.msgId)
             ) {
-                this._message.set(v.msgId, {
-                    message: v,
-                    frame: 0,
-                    isExcept: false,
-                });
+                this._message.set(v.msgId, v);
             }
         });
-        if (this.game && this._message.size > 0 && !this.game._reconnecting)
+        if (this.game && !this.game._reconnecting_data)
             this.game._pause = false;
     }
 
-    on_reconnect_data(data: {
-        msgId: number;
-        data: RoomReconnectData;
-        spectate: boolean;
-    }) {
-        this.on_confirm_start();
-        this.game._msgId = data.msgId - 1;
-        this.game._reconnecting = data.data;
-        this.game.spectate = data.spectate;
+    on_reconnect_data(
+        data: {
+            data: RoomReconnectData;
+            selfId: string;
+            spectate: boolean;
+        },
+        sw: boolean = true
+    ) {
+        this.on_confirm_start(sw);
+        this.game._reconnecting_data = data;
+        this.game.mainId = data.selfId;
     }
 
     on_owner_timeout() {
         S.ui.toast('房主长时间未开始游戏，将在5秒后踢出房主');
     }
 
-    on_surrender_result(data: { count?: number; timeout?: boolean }) {
+    on_surrender_result(data: {
+        text?: string;
+        start?: boolean;
+        timeout?: boolean;
+    }) {
         if (this.game) {
-            if (this.game.checkTouxiang()) {
-                if (data.count) {
-                    this.game.owner.touxiang_item.visible = true;
-                    this.game.owner.touxiang_result.setVar('count', data.count);
-                    if (data.count === 1) {
-                        this.surrender_time = 15;
-                        this.owner.timerLoop(1000, this, this.onSurrenderTime);
-                    }
-                }
+            if (data.start) {
+                this.game.owner.touxiang_item.visible = true;
+                this.surrender_time = 15;
+                this.game.owner.touxiang_item.setVar(
+                    'time',
+                    this.surrender_time
+                );
+                this.owner.timerLoop(1000, this, this.onSurrenderTime);
             }
             if (data.timeout) {
                 this.game.owner.touxiang_item.visible = false;
+                this.owner.clearTimer(this, this.onSurrenderTime);
+            }
+            if (data.text) {
+                this.game.owner.touxiang_item.setVar('text', data.text);
             }
         }
     }
 
     protected onSurrenderTime() {
         this.surrender_time--;
-        this.game?.owner.touxiang_result.setVar('time', this.surrender_time);
+        this.game?.owner.touxiang_item.setVar('time', this.surrender_time);
         if (this.surrender_time === -1 && this.game) {
             this.game.owner.touxiang_item.visible = false;
             this.owner.clearTimer(this, this.onSurrenderTime);
@@ -431,11 +543,12 @@ export class RoomTableComp extends Laya.Script {
             }
             return;
         }
-        const text = this.owner.chat.onChat(chat.username, chat);
-        if (text === '') return;
         if (this.game) {
-            this.game.onChat(chat, text);
+            this.game.onChat(chat);
         } else {
+            const text = this.owner.chat.onChat(chat.username, chat);
+            if (text === '') return;
+
             const player = this.players.find(
                 (v) => v.state && v.state.username === chat.username
             );
@@ -529,7 +642,7 @@ export class RoomTableComp extends Laya.Script {
                             // 确保从下一条未处理的消息开始
                             if (this.game._messaged.length > 0) {
                                 this.game._msgId =
-                                    this.game._messaged.at(-1).message.msgId;
+                                    this.game._messaged.at(-1).msgId;
                                 this.game.getMessage(this.game._msgId + 1);
                             } else {
                                 this.game.getMessage(0); // 如果没有历史消息，从第一条开始

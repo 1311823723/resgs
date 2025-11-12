@@ -8,5 +8,8 @@ export class UIEquipBase extends Laya.GWidget {
     public img!: Laya.GImage;
     public number!: Laya.GImage;
     public suit!: Laya.GImage;
+    public txt!: Laya.GTextField;
+    public cardname!: Laya.GTextField;
+    public canClick!: Laya.GWidget;
 }
 

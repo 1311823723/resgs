@@ -50,6 +50,7 @@ export type MessageData = (
     | MsgGamePrompt
     | MsgChangeBgmAndBg
     | MsgBuildGameCard
+    | MsgLuckyCard
 ) &
     MsgExter;
 
@@ -66,13 +67,13 @@ export interface MsgGameOver {
     scores: {
         player: string;
         score: {
-            kill: number;
             damage: number;
+            losehp: number;
             recover: number;
-            assistant: number;
-            kill_count: number;
-            damage_count: number;
-            recover_count: number;
+            card: number;
+            kill: number;
+            win: number;
+            use_card: number;
         };
     }[];
     reason: string;
@@ -143,4 +144,10 @@ export interface MsgBuildGameCard {
     type: 'MsgBuildGameCard';
     data: GameCardData;
     initArea: AreaId;
+}
+
+export interface MsgLuckyCard {
+    type: 'MsgLuckyCard';
+    player: PlayerId;
+    times: number;
 }

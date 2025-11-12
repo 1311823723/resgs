@@ -633,7 +633,7 @@ sgs.GeneralSetting('xl.huliehuyuan', {
     script: '归零',
     rs: '胡奋',
     death_audio: '既临战场，何惧生死，啊！',
-    image_url: 'generals/xl/xl.huyuanhulie/image',
+    image_url: 'generals/xl/xl.huliehuyuan/image',
     image_self_url: 'generals/xl/xl.huliehuyuan/image',
     image_dual_url: 'generals/xl/xl.huliehuyuan/image.dual',
     death_url: 'generals/xl/xl.huliehuyuan/death',
@@ -641,7 +641,7 @@ sgs.GeneralSetting('xl.huliehuyuan', {
     skills: {
         ['xl.huliehuyuan.fenmie']: {
             name: '焚灭',
-            desc: '出牌阶段限一次，你可以失去1点体力，视为使用 ß一张火【杀】。',
+            desc: '出牌阶段限一次，你可以失去1点体力，视为使用一张火【杀】。',
             desc2: '',
             audios: [
                 {
@@ -675,6 +675,7 @@ sgs.GeneralSetting('xl.huliehuyuan', {
 sgs.GeneralSetting('xl.lord_simayan', {
     title: '狼图天下',
     id: 'EM005',
+    prefix: '君',
     designer: '千幻&梦魇狂朝',
     cv: '苏子墨',
     painter: '波子',
@@ -1073,7 +1074,7 @@ sgs.GeneralSetting('xl.malong', {
     id: 'JIN011',
     designer: '梦魇狂朝&千幻',
     cv: '寂镜',
-    painter: '未知',
+    painter: '李敏然',
     script: '归零',
     rs: '',
     death_audio: '凉州未安，马隆……有愧……',
@@ -1242,7 +1243,7 @@ sgs.GeneralSetting('xl.jishao', {
     skills: {
         ['xl.jishao.bugu']: {
             name: '不孤',
-            desc: '*此武将为衍生武将牌不加入将池\n一名与你势力相同的其他角色的准备阶段，其可以交给你一张牌。\n当你即将被其他角色弃置或获得牌时，与你势力相同的其他角色可代替你结算。',
+            desc: '一名与你势力相同的其他角色的准备阶段，其可以交给你一张牌。\n当你即将被其他角色弃置或获得牌时，与你势力相同的其他角色可代替你结算。',
             desc2: '',
             audios: [
                 {
@@ -1257,7 +1258,7 @@ sgs.GeneralSetting('xl.jishao', {
         },
         ['xl.jishao.xiangan']: {
             name: '乡安',
-            desc: '*此武将为衍生武将牌不加入将池\n锁定技，你以单将模式角色加入游戏。\n你的势力始终和山涛相同。\n与你势力不同的其他角色计算与你的距离时+1。\n当山涛死亡时，你失去此武将牌上的所有技能。',
+            desc: '锁定技，你以单将模式角色加入游戏。\n你的势力始终和山涛相同。\n与你势力不同的其他角色计算与你的距离时+1。\n当山涛死亡时，你失去此武将牌上的所有技能。',
             desc2: '',
             audios: [
                 {
@@ -1323,7 +1324,7 @@ sgs.GeneralSetting('xl.yanghuiyu', {
     title: '俪皇协运',
     id: 'JIN007',
     designer: 'dk语文&梦魇狂朝',
-    cv: '凉辰',
+    cv: '乐乐常乐',
     painter: '随随',
     script: '归零',
     rs: '司马师',
@@ -1499,7 +1500,7 @@ sgs.GeneralSetting('xl.luyun', {
     skills: {
         ['xl.luyun.duisong']: {
             name: '对颂',
-            desc: '*此武将为衍生武将牌不加入将池\n出牌阶段限一次，你可以弃置一张牌，令一名其他角色弃置一张牌。\n若这两张牌点数或牌名字数相同，你与其各摸一张牌；\n若均不同，你可以获得其区域里的一张牌。\n纵横：将“获得”改为“弃置”。',
+            desc: '出牌阶段限一次，你可以弃置一张牌，令一名其他角色弃置一张牌。\n若这两张牌点数或牌名字数相同，你与其各摸一张牌；\n若均不同，你可以获得其区域里的一张牌。\n纵横：将“获得”改为“弃置”。',
             desc2: '',
             audios: [
                 {
@@ -1524,7 +1525,7 @@ sgs.GeneralSetting('xl.luyun', {
         },
         ['xl.luyun.fengxu']: {
             name: '凤煦',
-            desc: '*此武将为衍生武将牌不加入将池\n当此牌被替换、变更或移除时，你可以令一名角色回复1点体力。',
+            desc: '当此牌被替换、变更或移除时，你可以令一名角色回复1点体力。',
             desc2: '',
             audios: [
                 {

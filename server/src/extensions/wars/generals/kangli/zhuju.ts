@@ -383,9 +383,9 @@ miaoji_cizheng.addEffect(
                                 step: 1,
                                 count: 1,
                                 filter(item, selected) {
-                                    return (
-                                        item !== from &&
-                                        room.differentAsKingdom(item, source)
+                                    return room.differentAsKingdom(
+                                        item,
+                                        source
                                     );
                                 },
                             }),
@@ -393,7 +393,7 @@ miaoji_cizheng.addEffect(
                         options: {
                             canCancle: true,
                             showMainButtons: true,
-                            prompt: `辞正：请选择一名角色执行妙计，或点击取消弃置妙计`,
+                            prompt: `辞正：请选择一名角色执行妙计，或点击取消弃置妙计并跳过此回合的弃牌阶段`,
                             thinkPrompt: `辞正`,
                         },
                     };
@@ -402,6 +402,27 @@ miaoji_cizheng.addEffect(
         },
         async cost(room, data, context) {
             const { from } = context;
+            const command = this.skill.getData<number>('command');
+            this.room.broadcast({
+                type: 'MsgPlayCardMoveAni',
+                data: [
+                    {
+                        cards: [command],
+                        fromArea: from.handArea.areaId,
+                        toArea: room.processingArea.areaId,
+                        movetype: CardPut.Up,
+                        puttype: CardPut.Up,
+                        animation: true,
+                        moveVisibles: [],
+                        cardVisibles: [],
+                        isMove: false,
+                        label: {
+                            text: '{0}',
+                            values: [{ type: 'string', value: this.name }],
+                        },
+                    },
+                ],
+            });
             const req = await room.doRequest({
                 player: from,
                 get_selectors: {
@@ -418,6 +439,7 @@ miaoji_cizheng.addEffect(
             const target = context.cost as GamePlayer | boolean;
             if (typeof target === 'boolean') {
                 room.miaojis.push(command);
+                lodash.remove(from.miaojis, (v) => v === command);
                 this.room.broadcast({
                     type: 'MsgPlayCardMoveAni',
                     data: [
@@ -440,6 +462,7 @@ miaoji_cizheng.addEffect(
                 });
                 await room.currentTurn.skipPhase(Phase.Drop);
             } else {
+                room.directLine(from, [target]);
                 await room.xiance({
                     from,
                     to: target,

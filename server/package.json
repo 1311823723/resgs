@@ -11,6 +11,7 @@
         "start": "tsx watch src/index.ts",
         "loadtest": "tsx loadtest/example.ts --room my_room --numClients 2",
         "build": "npm run clean && tsc",
+        "build-rollup": "npm run clean && tsc && rollup --config config.rollup.js",
         "clean": "rimraf build",
         "test": "mocha -r tsx test/**_test.ts --exit --timeout 15000"
     },
@@ -43,6 +44,7 @@
         "@colyseus/redis-driver": "^0.16.1",
         "@colyseus/redis-presence": "^0.16.1",
         "@colyseus/tools": "^0.16.0",
+        "@colyseus/uwebsockets-transport": "^0.16.10",
         "@colyseus/ws-transport": "^0.16.3",
         "bcryptjs": "^3.0.2",
         "body-parser": "^2.2.0",

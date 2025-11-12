@@ -497,7 +497,7 @@ export class PutToCardsData extends EventData {
         return {
             text: '#Move_PutTo',
             values: [
-                { type: 'player', value: this.player.playerId },
+                { type: 'player', value: this.player?.playerId },
                 { type: 'area', value: this.toArea.areaId },
             ],
         };
@@ -507,7 +507,7 @@ export class PutToCardsData extends EventData {
         return {
             text: '#PutToCard',
             values: [
-                { type: 'player', value: this.player.playerId },
+                { type: 'player', value: this.player?.playerId },
                 { type: 'number', value: data.cards.length },
                 { type: '[carddata]', value: this.room.getCardIds(data.cards) },
                 { type: 'area', value: data.toArea.areaId },
@@ -1207,7 +1207,7 @@ export class ShowCardsData extends EventData {
                     });
             });
             room.broadcast(ani);
-            await room.delay(1);
+            // await room.delay(1);
             down_cards.forEach((v) => v.turnTo(CardPut.Down));
             room.broadcast({ type: 'None' });
             return show;

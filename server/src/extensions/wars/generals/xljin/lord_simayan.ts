@@ -35,6 +35,7 @@ export const taishi = sgs.Skill({
 
 taishi.addEffect(
     sgs.TriggerEffect({
+        audio: [`xl/xl.lord_simayan/taishi1`],
         tag: [SkillTag.Lock, SkillTag.Lord],
         priorityType: PriorityType.None,
         trigger: EventTriggers.StateChangeEnd,
@@ -80,6 +81,7 @@ taishi.addEffect(
 taishi.addEffect(
     sgs.TriggerEffect({
         tag: [SkillTag.Lock, SkillTag.Lord],
+        audio: [`xl/xl.lord_simayan/taishi2`],
         auto_log: 1,
         trigger: EventTriggers.CircleEnd,
         can_trigger(room, player, data: TurnEvent) {
@@ -92,7 +94,7 @@ taishi.addEffect(
                 'wars.lord_caocao',
                 'wars.lord_zhangjiao',
                 'wars.lord_sunquan',
-                'wars.lord_simayi',
+                'wars.lord_simayan',
             ];
             const old = [
                 'wars.liubei',
@@ -118,6 +120,7 @@ taishi.addEffect(
                         //将原武将牌加入到仓廪
                         room.generalArea.remove([lord]);
                         room.granaryArea.add([lord]);
+                        room.removeData(`lord_${general.kingdom}`);
                         if (
                             room.getPlayerCountByKingdom(player.kingdom) >
                             room.playerCount / 2
@@ -128,7 +131,10 @@ taishi.addEffect(
                                 Math.ceil(room.playerCount / 2);
                             for (const current of room.playerAlives) {
                                 if (current.kingdom === kingdom) {
-                                    current.kingdom = `ye_${kingdom}`;
+                                    current.setProperty(
+                                        'kingdom',
+                                        `ye_${kingdom}`
+                                    );
                                     count--;
                                     if (count === 0) break;
                                 }
@@ -763,6 +769,7 @@ bagong.addEffect(
     sgs.TriggerEffect({
         tag: [SkillTag.Lock],
         auto_log: 1,
+        audio: [`xl/xl.lord_simayan/bagongbizhengshu3`],
         trigger: EventTriggers.MoveCardAfter2,
         can_trigger(room, player, data: MoveCardEvent) {
             return (
@@ -839,6 +846,7 @@ bagong.addEffect(
 bagong.addEffect(
     sgs.TriggerEffect({
         name: 'xl.lord_simayan.bagongbizhengshu.remove',
+        audio: [`xl/xl.lord_simayan/bagongbizhengshu1`],
         auto_log: 1,
         priorityType: PriorityType.General,
         trigger: EventTriggers.PlayPhaseProceeding,
@@ -888,8 +896,10 @@ bagong.addEffect(
 bagong.addEffect(
     sgs.TriggerEffect({
         name: 'xl.lord_simayan.bagongbizhengshu.use',
+        audio: [`xl/xl.lord_simayan/bagongbizhengshu2`],
         auto_log: 1,
         trigger: EventTriggers.NeedUseCard3,
+        not_viewas: false,
         can_trigger(room, player, data: NeedUseCardData) {
             if (room.sameAsKingdom(this.player, player)) {
                 const phase = room.getCurrentPhase();
@@ -960,6 +970,7 @@ bagong.addEffect(
 bagong.addEffect(
     sgs.TriggerEffect({
         tag: [SkillTag.Lock],
+        audio: [`xl/xl.lord_simayan/bagongbizhengshu4`],
         auto_log: 1,
         auto_directline: 1,
         trigger: EventTriggers.Death,

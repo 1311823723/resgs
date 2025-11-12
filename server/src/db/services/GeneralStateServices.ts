@@ -6,20 +6,29 @@ export class GeneralStatsService {
     private readonly collection =
         getDatabase().collection<GeneralState>('generals');
 
-    async processGameResult(matchResult: MatchResult) {
+    async processGameResult(matchResult: MatchResult, win_players: string[]) {
         const { mode } = matchResult;
 
         if (mode === 'wars_temp_jin' || mode === 'wars_temp_xl') {
-            await this.processWarsGameResult(matchResult);
+            await this.processWarsGameResult(matchResult, win_players);
         }
     }
 
-    private async processWarsGameResult(matchResult: MatchResult) {
+    private async processWarsGameResult(
+        matchResult: MatchResult,
+        win_players: string[]
+    ) {
         const { mode, generals } = matchResult;
 
         const bulkOps = generals.map((data) => {
             const { generalId } = data;
-            const update = this.buildBaseUpdate(mode, data);
+            const isWin = !!data.players?.find((v) =>
+                win_players.find((p) => p === v)
+            );
+            const update = this.buildBaseUpdate(
+                mode,
+                Object.assign(data, { isWin })
+            );
             return {
                 updateOne: {
                     filter: { generalId },
@@ -231,8 +240,8 @@ export interface MatchResult {
         isInitialPick: boolean;
         isChangePick: boolean;
         isRemovals: boolean;
-        isWin: boolean;
         isHead: boolean;
         isDeputy: boolean;
+        players: string[];
     }[];
 }

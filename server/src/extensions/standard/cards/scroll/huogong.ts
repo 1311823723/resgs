@@ -1,5 +1,9 @@
 import { GameCard } from '../../../../core/card/card';
-import { CardSubType, CardType } from '../../../../core/card/card.types';
+import {
+    CardSubType,
+    CardSuit,
+    CardType,
+} from '../../../../core/card/card.types';
 import { DamageType } from '../../../../core/event/event.types';
 import { EventTriggers } from '../../../../core/event/triggers';
 import { UseCardEvent } from '../../../../core/event/types/event.use';
@@ -11,11 +15,12 @@ export const huogong_choose = sgs.TriggerEffect({
         const target = context.targets.at(0);
         return {
             show: () => {
+                const count = context.count;
                 return {
                     selectors: {
                         card: room.createChooseCard({
                             step: 1,
-                            count: 1,
+                            count: count,
                             selectable: target.getHandCards(),
                         }),
                     },
@@ -29,8 +34,8 @@ export const huogong_choose = sgs.TriggerEffect({
             },
             drop: () => {
                 const from = context.from;
-                const suit = context.suit;
-                const s_suit = sgs.getTranslation(`suit${suit}`);
+                const suit: CardSuit[] = context.suit ?? [];
+                const count = context.count;
                 return {
                     selectors: {
                         card: room.createDropCards(from, {
@@ -38,14 +43,14 @@ export const huogong_choose = sgs.TriggerEffect({
                             count: 1,
                             selectable: from.getHandCards(),
                             filter(item, selected) {
-                                return item.suit === suit;
+                                return suit.includes(item.suit);
                             },
                         }),
                     },
                     options: {
                         canCancle: true,
                         showMainButtons: true,
-                        prompt: `火攻，你可以弃置一张${s_suit}牌，对${target.gameName}造成1点火焰伤害`,
+                        prompt: `火攻，你可以弃置一张同花色的牌，对${target.gameName}造成1点火焰伤害`,
                         thinkPrompt: '火攻弃置牌',
                     },
                 };
@@ -75,46 +80,49 @@ export const huogong = sgs.CardUse({
         if (!current.target.hasHandCards()) return;
         const s = room.getData<TriggerEffect>('huogong_choose');
         //展示手牌
+        const show_count = data.data.show_count ?? 1;
+        if (current.target.getHandCards().length < show_count) return;
         const req_show = await room.doRequest({
             player: current.target,
             get_selectors: {
                 selectorId: s.getSelectorName('show'),
                 context: {
                     targets: [current.target],
+                    count: show_count,
                 },
             },
         });
-        const show_result = room
-            .getResult(req_show, 'card')
-            .result.at(0) as GameCard;
-        if (!show_result) return;
+        const show_result = room.getResult(req_show, 'card')
+            .result as GameCard[];
+        if (!show_result || !show_result.length) return;
         const show = await room.showCards({
             player: current.target,
-            cards: [show_result],
+            cards: show_result,
             source: data,
             reason: this.name,
         });
         if (!show) return;
-        if (!from.hasCanDropCards('h', from, 1, this.name)) return;
         //弃置牌
+        const drop_count = data.data.drop_count ?? 1;
+        if (!from.hasCanDropCards('h', from, drop_count, this.name)) return;
         const req_drop = await room.doRequest({
             player: from,
             get_selectors: {
                 selectorId: s.getSelectorName('drop'),
                 context: {
-                    suit: show_result.suit,
+                    suit: show_result.map((v) => v.suit),
                     from,
                     targets: [current.target],
+                    count: drop_count,
                 },
             },
         });
-        const drop_result = room
-            .getResult(req_drop, 'card')
-            .result.at(0) as GameCard;
-        if (!drop_result) return;
+        const drop_result = room.getResult(req_drop, 'card')
+            .result as GameCard[];
+        if (!drop_result || !drop_result.length) return;
         await room.dropCards({
             player: from,
-            cards: [drop_result],
+            cards: drop_result,
             source: data,
             reason: this.name,
         });

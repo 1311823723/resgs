@@ -89,4 +89,17 @@ sgs.setRelationship('xl.shichong', 'xl.lvzhu');
 sgs.setRelationship('wars.yanghu_wei', 'wars.duyu_wei');
 sgs.setRelationship('wars.miheng', 'wars.kongrong');
 
+//西凉衡
+sgs.setRelationship('wars.dianwei', 'xl.caoang');
+sgs.setRelationship('wars.wolong', 'xl.xushu');
+sgs.setRelationship('xl.shitao', 'xl.xushu');
+sgs.setRelationship('wars.zhaoyun', 'xl.xushu');
+sgs.setRelationship('wars.dongzhuo', 'xl.liru');
+sgs.setRelationship('xl.simashi', 'xl.shibao');
+sgs.setRelationship('xl.chenqian', 'xl.shibao');
+sgs.setRelationship('wars.zhugejin', 'wars.sunquan');
+
+//野心家
+sgs.setRelationship('wars.zhonghui', 'wars.jiangwei');
+
 export {};

@@ -11,6 +11,7 @@ export class GameReadyEvent extends EventProcess {
             EventTriggers.ChooseGeneral,
             EventTriggers.ChooseGeneralAfter,
             EventTriggers.InitProperty,
+            EventTriggers.GameStartReady,
             EventTriggers.InitHandCard,
             EventTriggers.GameStarted,
         ];

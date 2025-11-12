@@ -21,14 +21,15 @@ export class UIChat extends UIChatBase {
                 this.onBtnSend();
             }
         });
+        this.btn_clear.on(Laya.Event.CLICK, () => {
+            this.txt.text = ``;
+        });
         //小表情点击
         for (let i = 0; i < 56; i++) {
             ((this as any)[`img_${i}`] as Laya.Image).on(
                 Laya.Event.CLICK,
                 () => {
-                    this.inputChat.text += `<img src='resources/chat/texture/face/${
-                        i + 1
-                    }.png' width = 36 height=36/>`;
+                    this.inputChat.text += `[face#${i + 1}]`;
                     this.box.visible = false;
                 }
             );
@@ -69,7 +70,7 @@ export class UIChat extends UIChatBase {
         this.btn_hide.visible = false;
     }
 
-    protected onBtnRandom() {
+    public onBtnRandom() {
         this.event('send', `$random:${Math.floor(Math.random() * 100) + 1}`);
     }
 
@@ -112,8 +113,9 @@ export class UIChat extends UIChatBase {
             text = fastAudio[index];
             this.addChatText(`[b]${from}[/b]：${text}`, !!message.spectate);
         } else if (msg.includes('$audio')) {
-            const url = msg.split(':')[1];
-            S.ui.playAudio(`${ServerConfig.res_url}/${url}`);
+            const data = msg.slice(6);
+            console.log(data);
+            // S.ui.playAudio(`${ServerConfig.res_url}/${url}`);
         } else if (msg.includes('$throw')) {
         } else if (msg.includes('$random')) {
             const num = parseInt(msg.split(':')[1]);
@@ -123,7 +125,11 @@ export class UIChat extends UIChatBase {
             );
         } else {
             text = msg;
-            this.addChatText(`[b]${from}[/b]：${msg}`, !!message.spectate);
+            text = text.replaceAll(
+                /\[face#(\d+)\]/g,
+                '<img src="resources/chat/texture/face/$1.png" width="36" height="36" />'
+            );
+            this.addChatText(`[b]${from}[/b]：${text}`, !!message.spectate);
         }
         return text;
     }

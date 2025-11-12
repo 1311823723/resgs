@@ -5,6 +5,7 @@ import { AloneServerRoom } from '../server/server_table';
 import { S } from '../singleton';
 import { UIVideoBase } from './UIVideo.generated';
 import { UIVideoItem } from './UIVideoItem';
+import { ShareCode } from '../core/room/ShareCode';
 
 @regClass()
 export class UIVideo extends UIVideoBase {
@@ -61,17 +62,14 @@ export class UIVideo extends UIVideoBase {
                     const compressedData = new Uint8Array(
                         e.target.result as any
                     );
-                    // 解压数据
-                    const decompressed = Pako.ungzip(compressedData);
                     // 转换为字符串
-                    const jsonString = new TextDecoder().decode(decompressed);
-                    // 解析JSON
-                    const replay_data = JSON.parse(jsonString);
+                    const jsonString = new TextDecoder().decode(compressedData);
+                    const data = ShareCode.decode(jsonString);
                     //播放
                     const server = new AloneServerRoom();
-                    server.sessionId = replay_data.self;
-                    server.roomId = replay_data.messages.at(0).message.roomId;
-                    S.ui.openScene(ScenesEnum.Room, [server, replay_data]);
+                    server.sessionId = data.self;
+                    server.roomId = data.messages.at(0).roomId;
+                    S.ui.openScene(ScenesEnum.Room, [server, data]);
                 } catch (error: any) {
                     console.log(error);
                 }

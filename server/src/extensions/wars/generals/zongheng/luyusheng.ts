@@ -182,6 +182,21 @@ zhiwei.addEffect(
             });
             return true;
         },
+        lifecycle: [
+            {
+                trigger: EventTriggers.onLose,
+                async on_exec(room, data) {
+                    const effects = room.trigger_effects.filter(
+                        (v) =>
+                            v.name === 'zhiwei.delay' &&
+                            v.player === this.player
+                    );
+                    for (const effect of effects) {
+                        await effect.removeSelf();
+                    }
+                },
+            },
+        ],
     })
 );
 
@@ -309,31 +324,6 @@ export const zhiwei_delay = sgs.TriggerEffect({
         }
     },
     lifecycle: [
-        {
-            trigger: EventTriggers.StateChange,
-            async on_exec(room, data) {
-                if (data.is(sgs.DataType.CloseEvent)) {
-                    const general = this.getData<General>('general');
-                    if (data.generals.includes(general)) {
-                        await this.removeSelf();
-                    }
-                }
-                if (data.is(sgs.DataType.RemoveEvent)) {
-                    const general = this.getData<General>('general');
-                    if (data.general === general) {
-                        await this.removeSelf();
-                    }
-                }
-            },
-        },
-        {
-            trigger: EventTriggers.DieEnd,
-            async on_exec(room, data: DieEvent) {
-                if (data.player === this.player) {
-                    await this.removeSelf();
-                }
-            },
-        },
         {
             trigger: EventTriggers.onLose,
             async on_exec(room, data) {

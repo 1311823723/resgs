@@ -30,9 +30,11 @@ export class UIOptionButton extends UIOptionButtonBase {
         this.title = title;
     }
 
-    onRet() {
-        this.item?.onClick(undefined);
+    onGet() {
         this.offAll(Laya.Event.CLICK);
+        this.item?.onClick(undefined);
+        this.item?.setCanClick(true);
+        this.item?.setSelected(false);
     }
 
     destroy(): void {

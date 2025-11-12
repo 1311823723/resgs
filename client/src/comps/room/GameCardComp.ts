@@ -15,6 +15,7 @@ import { General } from '../../core/general/general';
 import { GeneralId } from '../../core/general/general.type';
 import { PlayerId } from '../../core/player/player.types';
 import { UICard } from '../../ui/UICard';
+import { UIEquip } from '../../ui/UIEquip';
 import { UIGameRoom } from '../../ui/UIGameRoom';
 import { RoomGameComp } from './RoomGameComp';
 
@@ -211,9 +212,10 @@ export class GameCardComp extends Laya.Script {
                         this.showCardInfo(v.card);
                     }
                 });
-                v.cardtag.visible =
+                v.renderMark(
                     v.card.put === CardPut.Up &&
-                    v.card.area === this.game.self.handArea;
+                        v.card.area === this.game.self.handArea
+                );
             }
             v.parent.addChild(v);
         });
@@ -414,15 +416,13 @@ export class GameCardComp extends Laya.Script {
     }
 
     refreshEquipCards() {
-        [
-            this.game.selfComp.owner.equip31,
-            this.game.selfComp.owner.equip32,
-            this.game.selfComp.owner.equip33,
-            this.game.selfComp.owner.equip34,
-            this.game.selfComp.owner.equip35,
-            this.game.selfComp.owner.equip36,
-        ].forEach((v) => {
-            const x = v.item.selected ? 131 : v.item.canClick ? 125 : 119;
+        this.game.selfComp.owner.equips.children.forEach((v: UIEquip) => {
+            const sourceX = (v as any)['__sourceX'] ?? 118;
+            const x = v.item.selected
+                ? sourceX + 12
+                : v.item.canClick
+                ? sourceX + 6
+                : sourceX;
             if (v.x !== x) {
                 Laya.Tween.create(v)
                     .to('x', x)
@@ -724,5 +724,23 @@ export class GameCardComp extends Laya.Script {
         this.owner.card_note.visible = true;
         this.owner.card_note.text = text;
         Laya.GRoot.inst.showPopup(this.owner.card_note);
+    }
+
+    onDestroy(): void {
+        this.field_cards.forEach((v) => {
+            v.destroy();
+        });
+        this.hand_cards.forEach((v) => {
+            v.destroy();
+        });
+        this.process_cards.forEach((v) => {
+            v.destroy();
+        });
+        this.cards.forEach((v) => {
+            v.destroy();
+        });
+        this.skill_cards.forEach((v) => {
+            v.destroy();
+        });
     }
 }

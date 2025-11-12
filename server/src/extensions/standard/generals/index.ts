@@ -1,173 +1,68 @@
 import { Gender } from '../../../core/general/general.type';
+import { diaochan } from './qun/diaochan';
+import { huatuo } from './qun/huatuo';
+import { lvbu } from './qun/lvbu';
+import { guanyu } from './shu/guanyu';
+import { huangyueying } from './shu/huangyueying';
+import { liubei } from './shu/liubei';
+import { machao } from './shu/machao';
+import { yiji } from './shu/yiji';
+import { zhangfei } from './shu/zhangfei';
+import { zhaoyun } from './shu/zhaoyun';
+import { zhugeliang } from './shu/zhugeliang';
+import { caocao } from './wei/caocao';
+import { guojia } from './wei/guojia';
+import { simayi } from './wei/simayi';
+import { xiahoudun } from './wei/xiahoudun';
+import { xuchu } from './wei/xuchu';
+import { zhangliao } from './wei/zhangliao';
+import { zhenji } from './wei/zhenji';
+import { daqiao } from './wu/daqiao';
+import { ganning } from './wu/ganning';
+import { huanggai } from './wu/huanggai';
+import { luxun } from './wu/luxun';
+import { lvmeng } from './wu/lvmeng';
+import { sunquan } from './wu/sunquan';
+import { sunshangxiang } from './wu/sunshangxiang';
+import { zhouyu } from './wu/zhouyu';
 
 export const StandardGenerals = sgs.Package('StandardGenerals');
 
 StandardGenerals.addGenerals([
-    sgs.General({
-        name: 'caocao',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-        lord: true,
-    }),
-    sgs.General({
-        name: 'simayi',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'xiahoudun',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'zhangliao',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'xuchu',
-        kingdom: 'wei',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'guojia',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'zhenji',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Female,
-    }),
+    caocao,
+    simayi,
+    xiahoudun,
+    zhangliao,
+    xuchu,
+    guojia,
+    zhenji,
     sgs.General({
         name: 'yangxiu',
         kingdom: 'wei',
         hp: 3,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'liubei',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-        lord: true,
-    }),
-    sgs.General({
-        name: 'guanyu',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'zhangfei',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'zhugeliang',
-        kingdom: 'shu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'zhaoyun',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'machao',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'huangyueying',
-        kingdom: 'shu',
-        hp: 3,
-        gender: Gender.Female,
-    }),
-    sgs.General({
-        name: 'yiji',
-        kingdom: 'shu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'sunquan',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-        lord: true,
-    }),
-    sgs.General({
-        name: 'ganning',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'lvmeng',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'huanggai',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'zhouyu',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'daqiao',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Female,
-    }),
-    sgs.General({
-        name: 'luxun',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'sunshangxiang',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Female,
-    }),
-    sgs.General({
-        name: 'huatuo',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'lvbu',
-        kingdom: 'qun',
-        hp: 4,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'diaochan',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Female,
-    }),
+    //shu
+    liubei,
+    guanyu,
+    zhangfei,
+    zhugeliang,
+    zhaoyun,
+    machao,
+    huangyueying,
+    yiji,
+    //wu
+    sunquan,
+    ganning,
+    lvmeng,
+    huanggai,
+    zhouyu,
+    daqiao,
+    luxun,
+    sunshangxiang,
+    huatuo,
+    lvbu,
+    diaochan,
     sgs.General({
         name: 'huaxiong',
         kingdom: 'qun',

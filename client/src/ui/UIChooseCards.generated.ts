@@ -2,7 +2,7 @@
 
 
 /**
- * resources/window/cards.lh
+ * resources/window/templete/cards.lh
  */
 export class UIChooseCardsBase extends Laya.GWidget {
     public cards!: Laya.GBox;

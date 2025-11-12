@@ -52,7 +52,7 @@ baguazhen_skill.addEffect(
             if (judge.success) {
                 const shan = room.createVirtualCardByNone('shan');
                 shan.custom.method = 1;
-                data.used = await room.preUseCard(
+                const use = await room.preUseCard(
                     Object.assign(
                         {
                             from,
@@ -61,6 +61,9 @@ baguazhen_skill.addEffect(
                         data.copy()
                     )
                 );
+                if (use !== false) {
+                    data.used = use as any;
+                }
             }
         },
     })
@@ -98,7 +101,7 @@ baguazhen_skill.addEffect(
             const judge = context.cost as JudgeEvent;
             if (judge.success) {
                 const shan = room.createVirtualCardByNone('shan');
-                data.played = await room.prePlayCard(
+                data.played = (await room.prePlayCard(
                     Object.assign(
                         {
                             from,
@@ -106,7 +109,7 @@ baguazhen_skill.addEffect(
                         },
                         data.copy()
                     )
-                );
+                )) as any;
             }
         },
     })

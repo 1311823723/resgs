@@ -16,15 +16,17 @@ export const yuanjiaojingong = sgs.CardUse({
     },
     async effect(room, target, data: UseCardEvent) {
         const { from, current } = data;
+        const target_draw = data.data.target_draw ?? 1;
+        const self_draw = data.data.self_draw ?? 3;
         await room.drawCards({
             player: current.target,
-            count: 1,
+            count: target_draw,
             source: data,
             reason: this.name,
         });
         await room.drawCards({
             player: from,
-            count: 3,
+            count: self_draw,
             source: data,
             reason: this.name,
         });

@@ -3,12 +3,35 @@ import { RoomGameComp } from '../comps/room/RoomGameComp';
 import { ChooseGeneralData } from '../core/choose/types/choose.general';
 import { General } from '../core/general/general';
 import { WindowOptions } from '../core/room/room.types';
+import { EntityTypeEnum } from '../enums';
+import { S } from '../singleton';
 import { UICard } from './UICard';
+import { UIChooseCards } from './UIChooseCards';
 import { UIChooseGeneralDualBase } from './UIChooseGeneralDual.generated';
 import { UIWindow } from './UIWindow';
 
 @regClass()
 export class UIChooseGeneralDual extends UIChooseGeneralDualBase {
+    private static prefab: Laya.HierarchyResource;
+
+    public static create(data: ChooseGeneralData, window: UIWindow) {
+        if (!this.prefab) {
+            this.prefab = Laya.loader.getRes(
+                'resources/window/templete/general_dual.lh'
+            );
+        }
+        const node = S.ui.getObjectFromPool(
+            EntityTypeEnum.WindowGeneralsDual,
+            () => {
+                return this.prefab.create() as UIChooseGeneralDual;
+            }
+        ) as UIChooseGeneralDual;
+        node.pos(0, 0);
+        node.window = window;
+        window.contentNode = node;
+        node.init(data);
+        return node;
+    }
     public window: UIWindow;
 
     public items: Map<General, UICard> = new Map();
@@ -108,5 +131,7 @@ export class UIChooseGeneralDual extends UIChooseGeneralDualBase {
         this.items.forEach((v) => v.destroy());
         this.selecteds.clear();
         this.items.clear();
+        this.window = undefined;
+        S.ui.retObjectFromPool(EntityTypeEnum.WindowGeneralsDual, this);
     }
 }

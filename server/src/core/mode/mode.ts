@@ -19,7 +19,11 @@ export interface GameModeData {
      * 你需要在内部实现中对turn参数的数据进行修改
      * 关于额外回合：主流程逻辑表示游戏中的每个额定回合如何确定，无需考虑额外回合的实现。
      */
-    mainProcess?: (room: GameRoom, turn: TurnEvent) => Promise<void>;
+    mainProcess?: (
+        room: GameRoom,
+        turn: TurnEvent,
+        last?: TurnEvent
+    ) => Promise<void>;
 }
 
 /** 创建一个新模式 */

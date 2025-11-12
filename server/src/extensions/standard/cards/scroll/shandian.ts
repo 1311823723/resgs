@@ -10,7 +10,10 @@ import {
     TargetListItem,
     UseCardSpecialEvent,
 } from '../../../../core/event/types/event.use';
-import { PriorityType } from '../../../../core/skill/skill.types';
+import {
+    PriorityType,
+    StateEffectType,
+} from '../../../../core/skill/skill.types';
 
 const shandian_end = sgs.TriggerEffect({
     name: 'shandian_end',
@@ -26,7 +29,35 @@ const shandian_end = sgs.TriggerEffect({
     async cost(room, data: UseCardSpecialEvent, context) {
         let target = data.target.target.next;
         while (true) {
-            if (!target) break;
+            let next = true;
+            if (data.card_skill.target) {
+                const selector = data.card_skill.target.call(
+                    data.card_skill,
+                    room,
+                    target,
+                    data.card
+                );
+                const state_check = this.room
+                    .getStates(StateEffectType.Prohibit_UseCard, [
+                        undefined,
+                        data.card,
+                        target,
+                        'shandian',
+                    ])
+                    .some((v) => v);
+                if (state_check) {
+                    target = target.next;
+                    if (target === data.target.target.next) break;
+                    continue;
+                }
+                const card_check =
+                    selector.filter?.call(undefined, target, []) ?? true;
+                if (!card_check) {
+                    target = target.next;
+                    if (target === data.target.target.next) break;
+                    continue;
+                }
+            }
             const putto = room.createEventData(sgs.DataType.PutToCardsData, {
                 player: target,
                 cards: data.card.subcards,

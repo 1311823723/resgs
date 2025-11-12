@@ -1,12 +1,32 @@
 const { regClass } = Laya;
 import { GameCard } from '../core/card/card';
 import { General } from '../core/general/general';
+import { EntityTypeEnum } from '../enums';
+import { S } from '../singleton';
 import { UICard } from './UICard';
 import { UIChooseCardsBase } from './UIChooseCards.generated';
 import { UIWindow } from './UIWindow';
 
 @regClass()
 export class UIChooseCards extends UIChooseCardsBase {
+    private static prefab: Laya.HierarchyResource;
+
+    public static create(data: any[], window: UIWindow) {
+        if (!this.prefab) {
+            this.prefab = Laya.loader.getRes(
+                'resources/window/templete/cards.lh'
+            );
+        }
+        const node = S.ui.getObjectFromPool(EntityTypeEnum.WindowCards, () => {
+            return this.prefab.create() as UIChooseCards;
+        }) as UIChooseCards;
+        node.pos(0, 0);
+        node.window = window;
+        window.contentNode = node;
+        node.init(data);
+        return node;
+    }
+
     public window: UIWindow;
     public items: Map<any, UICard> = new Map();
 
@@ -43,7 +63,7 @@ export class UIChooseCards extends UIChooseCardsBase {
             this.window.room.card.cards.push(ui);
         });
         this.frameOnce(2, this, () => {
-            this.window.setContent(this);
+            this.window?.setContent(this);
         });
     }
 
@@ -60,5 +80,7 @@ export class UIChooseCards extends UIChooseCardsBase {
             v.destroy();
         });
         this.items.clear();
+        this.window = undefined;
+        S.ui.retObjectFromPool(EntityTypeEnum.WindowCards, this);
     }
 }

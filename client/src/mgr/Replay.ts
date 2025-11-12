@@ -1,4 +1,5 @@
 import Pako from 'pako';
+import { ShareCode } from '../core/room/ShareCode';
 
 export class Replay {
     private static instance: Replay;
@@ -65,7 +66,7 @@ export class Replay {
             const store = transaction.objectStore(this.storeName);
 
             const replay = {
-                data: Pako.gzip(JSON.stringify(replayData)),
+                data: ShareCode.encode(replayData),
                 timestamp: Date.now(),
                 name: replayData.name,
             };

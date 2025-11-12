@@ -4,7 +4,7 @@ sgs.GeneralSetting('wars.caohong', {
     designer: '韩旭',
     cv: '绯川陵彦',
     painter: 'YellowKiss',
-    script: '归零',
+    script: '归零',     
     rs: '曹仁',
     death_audio: '曹公，可安好……',
     skills: {
@@ -42,13 +42,13 @@ sgs.GeneralSetting('wars.dengai', {
     designer: 'KayaK&韩旭',
     cv: '贾志超',
     painter: 'amo',
-    script: '归零',
+    script: '归零',   
     rs: '',
     death_audio: '君不知臣，臣不知君，罢了，罢了……',
     skills: {
         ['wars.dengai.tuntian']: {
             name: '屯田',
-            desc: '当你于回合外失去牌时，你可以进行一次判定，若结果不为红桃，你可以将此判定牌置于你的武将牌上，称为“田”（你计算与其他角色的距离时减少“田”的数量）。',
+            desc: '当你于回合外失去牌后，你可以进行判定，若结果不为红桃，你将此判定牌置于你的武将牌上，称为“田”。你计算与其他角色的距离-X（X为“田”的数量）。',
             desc2: '①当你于回合外失去牌后❷，你可判定▶若结果不为红桃，你可将弃牌堆里的此判定牌置于武将牌上（称为“田”）。②你至其他角色的距离-X（X 为“田”数）。',
             audios: [
                 {
@@ -100,7 +100,7 @@ sgs.GeneralSetting('wars.jiangwei', {
     designer: 'KayaK&韩旭',
     cv: '绯川陵彦',
     painter: '木美人',
-    script: '归零',
+    script: '归零',   
     rs: '诸葛亮·迟暮的丞相',
     death_audio: '臣等正欲死战，陛下何故先降……',
 
@@ -171,7 +171,7 @@ sgs.GeneralSetting('wars.jiangwanfeiyi', {
     designer: '淬毒',
     cv: '绯川陵彦',
     painter: '关东煮（cometrue）',
-    script: '归零',
+    script: '归零',   
     rs: '诸葛亮·迟暮的丞相',
     image_self_url: 'generals/jiangwanfeiyi/image',
     death_audio: '墨守成规，终为其害啊……',
@@ -215,7 +215,7 @@ sgs.GeneralSetting('wars.xusheng', {
     designer: '淬毒',
     cv: '九命黑猫',
     painter: 'XXX-狗爷（天信）',
-    script: '归零',
+    script: '归零',    
     rs: '丁奉',
     death_audio: '可怜一身胆略，皆随一抔黄土……',
     skills: {
@@ -243,7 +243,7 @@ sgs.GeneralSetting('wars.jiangqin', {
     designer: '韩旭',
     cv: '马洋',
     painter: '天空之城',
-    script: '归零',
+    script: '归零',    
     rs: '周泰',
     death_audio: '竟……破我阵法……',
     skills: {
@@ -288,7 +288,8 @@ sgs.GeneralSetting('wars.hetaihou', {
     designer: '淬毒',
     cv: '水原',
     painter: 'KayaK&木美人',
-    script: '归零',
+    script: '归零',   
+    rs: '',
     death_audio: '你们男人造的孽，非要说什么红颜祸水……',
     skills: {
         ['wars.hetaihou.zhendu']: {
@@ -330,7 +331,7 @@ sgs.GeneralSetting('wars.yuji', {
     designer: '韩旭',
     cv: '贾志超',
     painter: 'G.G.G.',
-    script: '归零',
+    script: '归零',    
     rs: '左慈',
     death_audio: '幻化之物，终是算不得真呐……',
     skills: {
@@ -358,7 +359,7 @@ sgs.GeneralSetting('wars.lidian', {
     designer: 'KayaK',
     cv: '未知',
     painter: '张帅',
-    script: '归零',
+    script: '归零',    
     rs: '乐进',
     death_audio: '报国杀敌，虽死犹荣……',
     skills: {
@@ -401,7 +402,7 @@ sgs.GeneralSetting('wars.zangba', {
     designer: '韩旭',
     cv: '墨禅',
     painter: 'HOOO',
-    script: '归零',
+    script: '归零',  
     rs: '张辽',
     death_audio: '断刃沉江，负主重托……',
     skills: {
@@ -538,7 +539,6 @@ sgs.GeneralSetting('wars.sunce', {
     painter: '木美人',
     script: '归零',
     rs: '大乔、周瑜、太史慈',
-    image_self_url: 'generals/chenwudongxi/image',
     death_audio: '内事不决问张昭，外事不决问周瑜……',
 
     skills: {
@@ -617,7 +617,9 @@ sgs.GeneralSetting('wars.chenwudongxi', {
     designer: '韩旭',
     cv: '彭博',
     painter: '地狱许',
+    rs: '',
     script: '归零',
+    image_self_url: 'generals/chenwudongxi/image',
     death_audio: '杀身为主，死而无憾……',
     skills: {
         ['wars.chenwudongxi.duanxie']: {
@@ -660,6 +662,7 @@ sgs.GeneralSetting('wars.dongzhuo', {
     cv: '九命黑猫',
     painter: '巴萨小马',
     script: '归零',
+    rs: '',
     death_audio: '为何人人皆与我为敌……',
     skills: {
         ['wars.dongzhuo.hengzheng']: {
@@ -959,7 +962,7 @@ sgs.GeneralSetting('wars.lingtong', {
     title: '豪情烈胆',
     id: 'WU021',
     designer: '韩旭',
-    cv: '清水浊流',
+    cv: '爱恰饭的漠桀',
     painter: 'F.源',
     script: '归零',
     rs: '甘宁',
@@ -1002,7 +1005,7 @@ sgs.GeneralSetting('wars.lijueguosi', {
     title: '犯祚倾祸',
     id: 'QUN022',
     designer: '千幻',
-    cv: '李傕',
+    cv: '拜跃%REAL-Jason（曹真）',
     painter: '旭',
     script: '归零',
     rs: '贾诩',
@@ -1317,7 +1320,7 @@ sgs.GeneralSetting('wars.wuguotai', {
     id: 'WU024',
     designer: '诺思冥羽&韩旭',
     cv: '水原',
-    painter: '吴秀森',
+    painter: '李秀森',
     script: '归零',
     rs: '孙坚',
     death_audio: '诸位卿家，还请尽力辅佐仲谋啊……',
@@ -1402,9 +1405,9 @@ sgs.GeneralSetting('wars.zhangxiu', {
     title: '北地枪王',
     id: 'QUN023',
     designer: '荼蘼',
-    cv: '拜跃',
+    cv: '拜跃&Aaron_Bo',
     painter: '青岛磐蒲',
-    script: '归零',
+    script: '归零',   
     rs: '贾诩',
     death_audio: '若失文和，吾将何归……',
     skills: {
@@ -1487,6 +1490,7 @@ sgs.GeneralSetting('wars.yuanshu', {
 sgs.GeneralSetting('wars.lord_liubei', {
     title: '龙横蜀汉',
     id: 'EM001',
+    prefix: '君',
     designer: '韩旭&淬毒',
     cv: '寂镜',
     painter: 'LiuHeng',
@@ -1576,6 +1580,7 @@ sgs.GeneralSetting('wars.lord_liubei', {
 sgs.GeneralSetting('wars.lord_zhangjiao', {
     title: '时代的先驱',
     id: 'EM002',
+    prefix: '君',
     designer: '韩旭',
     cv: '寂镜',
     painter: '青骑士',
@@ -1657,6 +1662,7 @@ sgs.GeneralSetting('wars.lord_zhangjiao', {
 sgs.GeneralSetting('wars.lord_sunquan', {
     title: '虎踞江东',
     id: 'EM003',
+    prefix: '君',
     designer: '韩旭&千幻',
     cv: '寂镜',
     painter: '瞌瞌一休',
@@ -1818,6 +1824,7 @@ sgs.GeneralSetting('wars.lord_sunquan', {
 sgs.GeneralSetting('wars.lord_caocao', {
     title: '凤舞九霄',
     id: 'EM004',
+    prefix: '君',
     designer: '韩旭',
     cv: '寂镜',
     painter: '波子',
@@ -1962,6 +1969,7 @@ sgs.GeneralSetting('wars.lord_caocao', {
 sgs.GeneralSetting('wars.lord_simayi', {
     title: '时代的归墟',
     id: 'EM005',
+    prefix: '君',
     designer: '山巅隐士',
     cv: '马洋',
     painter: '小罗没想好',
@@ -2136,7 +2144,7 @@ sgs.GeneralSetting('wars.yanghu', {
     title: '执德清劭',
     id: 'JIN022',
     designer: '山巅隐士',
-    cv: '未知',
+    cv: '宋十一（宋国庆）',
     painter: '匠人绘',
     script: '归零',
     rs: '杜预',
@@ -2174,6 +2182,7 @@ sgs.GeneralSetting('wars.wangxiang', {
     cv: '未知',
     painter: 'KY',
     script: '归零',
+    rs: '',  
     death_audio: '夫生之有死，自然之理也。',
     image_url: 'generals/wangxiang/image',
     skills: {
@@ -2204,6 +2213,7 @@ sgs.GeneralSetting('wars.wenyang', {
     cv: '张愚舟舟',
     painter: '小罗没想好',
     script: '归零',
+    rs: '',
     death_audio: '半生功业，而见疑于一家之言，岂能无怨！',
     image_url: 'generals/wenyang/image',
     skills: {
@@ -2236,7 +2246,7 @@ sgs.GeneralSetting('wars.zhanghuyuechen', {
     script: '归零',
     rs: '',
     death_audio: '儿有辱，父亲威名……',
-    image_url: 'generals/zhanghuyuechen/image.dual.self',
+    image_self_url: 'generals/yanliangwenchou/image',
     skills: {
         ['wars.zhanghuyuechen.xijue']: {
             name: '袭爵',
@@ -2418,20 +2428,21 @@ sgs.GeneralSetting('wars.sunxiu_jin', {
     },
 });
 
+
 sgs.GeneralSetting('wars.zhonghui', {
     title: '桀骜的野心家',
     id: 'WEI028',
     designer: '韩旭',
     cv: '寂镜',
     painter: '青岛磐蒲',
-    script: '归零',
+    script: '归零',   
     rs: '姜维',
     death_audio: '呃…呃…视线逐渐模糊…是伯…约么…',
     skills: {
         ['wars.zhonghui.quanji']: {
             name: '权计',
-            desc: '当你的牌被其他角色获得或你受到伤害后，你可以摸一张牌，然后你将一张手牌置于武将牌上，称为“权”；你的手牌上限+X（X为“权”的数量）。',
-            desc2: '①当你受到伤害后，或当其他角色因获得而得到你的牌后❷[3]，你可摸一张牌▶你将一张手牌置于武将牌上（称为“权”）。\n②你的手牌上限+X（X为“权”数）。',
+            desc: '当你受到伤害或你交给其他角色你的牌或你的牌被其他角色获得后，你可以摸一张牌，然后你将一张手牌置于武将牌上，称为“权”；你的手牌上限+X（X为“权”的数量）。',
+            desc2: '①当你受到伤害后，你可摸一张牌▶你将一张手牌置于武将牌上（称为“权”）。②当其他角色因获得或因你执行{交给}的操作而得到你的牌后❷，你可摸一张牌▶你将一张手牌置于武将牌上（称为“权”）。\n③你的手牌上限+X（X为“权”数）。',
             audios: [
                 {
                     url: 'generals/zhonghui/quanji1',
@@ -2443,12 +2454,12 @@ sgs.GeneralSetting('wars.zhonghui', {
                 },
                 {
                     url: 'generals/zhonghui/quanji3',
-                    lang: '肯为一州负伤，可期千载称王！。',
+                    lang: '肯为一州负伤，可期千载称王！',
                 },
                 {
                     url: 'generals/zhonghui/quanji4',
                     lang: '尽情吧，你一定记不清有多少把柄在我手上。',
-                },
+                },                
             ],
         },
         ['wars.zhonghui.paiyi']: {
@@ -2469,18 +2480,20 @@ sgs.GeneralSetting('wars.zhonghui', {
     },
 });
 
-sgs.GeneralSetting('wars.wei.yanghu', {
+
+
+sgs.GeneralSetting('wars.yanghu_wei', {
     title: '制纮同轨',
     id: 'WEI089',
     designer: '韩旭',
-    cv: '未知',
+    cv: '宋十一（宋国庆）',
     painter: '匠人绘',
-    script: '归零',
+    script: '归零',  
     image_url: 'generals/yanghu/yanghu_wei/image',
     rs: '杜预',
     death_audio: '臣死之后，杜元凯可继之。',
     skills: {
-        ['wars.wei.yanghu.deshao']: {
+        ['wars.yanghu_wei.deshao']: {
             name: '德劭',
             desc: '每回合限X次（X为你的体力值），其他角色使用黑色牌指定你为唯一目标后，若其明置的武将牌数小于等于你，你可弃置其一张牌。',
             desc2: '当黑色牌指定目标后，若使用者不为你且其处于明置状态的武将牌数不大于你且此目标对应的角色为你且此牌的目标对应的角色数为1且你于此回合内发动此技能的次数小于你的体力值，你可弃置其一张牌。',
@@ -2495,7 +2508,7 @@ sgs.GeneralSetting('wars.wei.yanghu', {
                 },
             ],
         },
-        ['wars.wei.yanghu.mingfa']: {
+        ['wars.yanghu_wei.mingfa']: {
             name: '明伐',
             desc: '出牌阶段限一次，你可以选择其他势力的一名角色；该角色的下个回合结束时，\n若其手牌数小于你，你对其造成1点伤害并获得其一张手牌。\n若其手牌数不小于你，你摸至与其手牌数相同（至多摸至五张）。',
             desc2: '出牌阶段限一次，你可选择一名其他势力角色▶其下个回合结束前，若其手牌数：小于你，你对其造成1点普通伤害，获得其一张手牌；大于你，你摸X张牌（X=min{你与其手牌数之差,5}）。',
@@ -2519,7 +2532,7 @@ sgs.GeneralSetting('wars.huaxin', {
     designer: '韩旭',
     cv: '新白张小虾',
     painter: '秋呆呆',
-    script: '归零',
+    script: '归零',  
     rs: '',
     death_audio: '大举发兵，劳民伤国。',
     image_url: 'generals/huaxin/image',
@@ -2559,11 +2572,11 @@ sgs.GeneralSetting('wars.huaxin', {
 
 sgs.GeneralSetting('wars.zongyu', {
     title: '九酝鸿胪',
-    id: 'WEI078',
+    id: 'SHU078',
     designer: '韩旭',
     cv: '未知',
     painter: '铁杵文化',
-    script: '归零',
+    script: '归零', 
     rs: '',
     death_audio: '吾年逾七十，为少一死耳……',
     skills: {
@@ -2602,11 +2615,11 @@ sgs.GeneralSetting('wars.zongyu', {
 
 sgs.GeneralSetting('wars.dengzhi', {
     title: '绝境的外交家',
-    id: 'WEI078',
+    id: 'SHU073',
     designer: '韩旭',
     cv: '翔宇_hxy',
     painter: '凝聚永恒',
-    script: '归零',
+    script: '归零', 
     rs: '',
     death_audio: '伯约啊，我帮不了你了……',
     skills: {
@@ -2654,7 +2667,7 @@ sgs.GeneralSetting('wars.fengxi', {
     designer: '韩旭',
     cv: '黄进泽Jct',
     painter: '匠人绘',
-    script: '归零',
+    script: '归零', 
     rs: '',
     death_audio: '乡音未改双鬓苍，身陷北国有义求。',
     skills: {
@@ -2675,7 +2688,7 @@ sgs.GeneralSetting('wars.fengxi', {
         },
         ['wars.fengxi.boyan']: {
             name: '驳言',
-            desc: '出牌阶段限一次，你可以令选择一名其他角色，该角色将手牌摸至体力上限，然后其本回合不能使用或打出手牌。\n纵横：删除“将手牌摸至体力上限”的效果。',
+            desc: '出牌阶段限一次，你可以选择一名其他角色，该角色将手牌摸至体力上限，然后其本回合不能使用或打出手牌。\n纵横：删除“将手牌摸至体力上限”的效果。',
             desc2: '出牌阶段限一次，你可选择一名其他角色▶其将手牌补至X张（X为其体力上限），其于此回合内不能使用或打出对应的实体牌均为其手牌区里的牌的牌。你可令其于其下个回合结束之前拥有〖驳言（纵横）〗。',
             audios: [
                 {
@@ -2702,7 +2715,7 @@ sgs.GeneralSetting('wars.luyusheng', {
     designer: '韩旭',
     cv: 'Z君不吃番茄',
     painter: '君恒文化',
-    script: '归零',
+    script: '归零', 
     rs: '',
     death_audio: '父亲，郁生甚是想念。',
     skills: {
@@ -2745,7 +2758,7 @@ sgs.GeneralSetting('wars.miheng', {
     designer: '韩旭',
     cv: '虞晓旭',
     painter: 'YanBai',
-    script: '归零',
+    script: '归零', 
     rs: '孔融',
     death_audio: '恶口……终至杀身……',
     skills: {
@@ -2788,7 +2801,7 @@ sgs.GeneralSetting('wars.xunchen', {
     designer: '韩旭',
     cv: 'REAL-Jason（曹真）',
     painter: '凝聚永恒',
-    script: '归零',
+    script: '归零', 
     rs: '',
     death_audio: '为臣当不贰，贰臣不当为。',
     skills: {
@@ -2835,7 +2848,7 @@ sgs.GeneralSetting('wars.jiananfeng', {
     designer: '山巅隐士',
     cv: '未知',
     painter: '小罗没想好',
-    script: '归零',
+    script: '归零', 
     rs: '',
     death_audio: '只恨未早下杀手，致有今日险境……',
     skills: {
@@ -2886,7 +2899,7 @@ sgs.GeneralSetting('wars.xiahouhui', {
     designer: '张浩',
     cv: '未知',
     painter: '凝聚永恒',
-    script: '归零',
+    script: '归零', 
     rs: '',
     death_audio: '夫君，你怎么对我如此狠心……',
     skills: {
@@ -2922,5 +2935,51 @@ sgs.GeneralSetting('wars.xiahouhui', {
         },
     },
 });
+
+
+sgs.GeneralSetting('wars.jianggan', {
+    title: '锋镝悬信',
+    id: 'WEI075',
+    designer: '韩旭',
+    cv: '未知',
+    painter: 'biou09',
+    script: '归零',
+    rs: '',
+    death_audio: '丞相，再给我一次机会啊！',
+
+    skills: {
+        ['wars.jianggan.weicheng']: {
+            name: '伪诚',
+            desc: '当你交给其他角色手牌，或你的手牌被其他角色获得后，若你的手牌数小于体力值，你可以摸一张牌。',
+            desc2: '当其他角色因获得或你交给其牌后，若你的手牌数小于体力值，你可摸一张牌。',
+            audios: [
+                {
+                    url: 'generals/jianggan/weicheng1',
+                    lang: '略施谋略，敌军便信以为真。',
+                },
+                {
+                    url: 'generals/jianggan/weicheng2',
+                    lang: '吾只观雅规，而非说客。',
+                },
+            ],
+        },
+        ['wars.jianggan.daoshu']: {
+            name: '盗书',
+            desc: '出牌阶段限一次，你可以选择一名其他角色并选择一种花色，然后获得其一张手牌。若此牌与你选择的花色相同，你对其造成1点伤害且此技能视为未发动过；不同，你交给其一张其他花色的手牌（若没有须展示所有手牌）。',
+            desc2: '出牌阶段限一次，你可选择一名有手牌的其他角色并选择一种花色▶你获得其一张手牌。若该牌与你选择的花色相同，你对其造成1点普通伤害，并重置〖盗书〗使用次数；若不同，若你有其他花色手牌，可交给其一张不同花色手牌；若没有，则展示所有手牌。',
+            audios: [
+                {
+                    url: 'generals/jianggan/daoshu1',
+                    lang: '得此文书，丞相定可高枕无忧。',
+                },
+                {
+                    url: 'generals/jianggan/daoshu2',
+                    lang: '让我看看，这是什么机密。',
+                },
+            ],
+        },
+    },
+});
+
 
 export {};

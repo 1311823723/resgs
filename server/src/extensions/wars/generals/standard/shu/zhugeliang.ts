@@ -95,7 +95,10 @@ kongcheng.addEffect(
         priorityType: PriorityType.GlobalRule,
         trigger: EventTriggers.MoveCardAfter1,
         can_trigger(room, player, data: PhaseEvent) {
-            return this.player.hasUpOrSideCards('$mark.qin');
+            return (
+                this.isOwner(player) &&
+                this.player.hasUpOrSideCards('$mark.qin')
+            );
         },
         async cost(room, data, context) {
             this.player.refreshMark = '$mark.qin';

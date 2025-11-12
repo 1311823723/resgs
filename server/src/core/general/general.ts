@@ -134,6 +134,16 @@ export class General {
         return this.sourceData.skills;
     }
 
+    /** 是否启用 */
+    public get enable() {
+        return this.sourceData.enable;
+    }
+
+    /** 是否为国战武将 */
+    public get isWars() {
+        return this.sourceData.isWars;
+    }
+
     /** 是否为双势力武将 */
     public isDual() {
         return this.kingdom !== this.kingdom2;
@@ -162,6 +172,10 @@ export class General {
 
     isLord() {
         return this.sourceData.lord;
+    }
+
+    isYexinjia() {
+        return this.kingdom === 'ye' || this.kingdom2 === 'ye';
     }
 
     /** 获取资源地址 */

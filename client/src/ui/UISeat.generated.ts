@@ -2,8 +2,6 @@
 
 import { UISeatGeneral } from "./UISeatGeneral";
 import { UISeatGeneralDual } from "./UISeatGeneralDual";
-import { UIEquip } from "./UIEquip";
-import { UIEquipHalf } from "./UIEquipHalf";
 import { UIPaoPao } from "./UIPaoPao";
 
 /**
@@ -32,16 +30,12 @@ export class UISeatBase extends Laya.GWidget {
     public shield!: Laya.GImage;
     public shield_label!: Laya.GTextField;
     public hplabel!: Laya.GTextField;
-    public equip31!: UIEquip;
-    public equip32!: UIEquip;
-    public equip35!: UIEquip;
-    public equip36!: UIEquip;
-    public equip33!: UIEquipHalf;
-    public equip34!: UIEquipHalf;
+    public equips!: Laya.GWidget;
     public handcard!: Laya.GImage;
     public handlabel!: Laya.GTextField;
     public seat!: Laya.GImage;
     public turnstate!: Laya.GImage;
+    public dizhu_score!: Laya.GTextField;
     public camp!: Laya.GWidget;
     public guozhan_k_mark!: Laya.GWidget;
     public kingdom!: Laya.GImage;
@@ -66,6 +60,12 @@ export class UISeatBase extends Laya.GWidget {
     public b_ye!: Laya.GImage;
     public k_mark!: Laya.GWidget;
     public figure!: Laya.GImage;
+    public rolelist!: Laya.GWidget;
+    public figure_0!: Laya.GImage;
+    public figure_1!: Laya.GImage;
+    public figure_2!: Laya.GImage;
+    public figure_3!: Laya.GImage;
+    public figure_4!: Laya.GImage;
     public canClick!: Laya.GWidget;
     public tiesuo!: Laya.Skeleton;
     public rest!: Laya.GTextField;
@@ -81,12 +81,13 @@ export class UISeatBase extends Laya.GWidget {
     public images!: Laya.GBox;
     public paopao!: UIPaoPao;
     public menu!: Laya.GWidget;
+    public menu_bg!: Laya.GWidget;
     public player_info!: Laya.GButton;
-    public menu_jubao!: Laya.GButton;
-    public menu_pingbi!: Laya.GButton;
-    public menu_close!: Laya.GButton;
     public egg!: Laya.GImage;
     public flower!: Laya.GImage;
+    public menu_pingbi!: Laya.GButton;
+    public menu_jubao!: Laya.GButton;
+    public qiehuan!: Laya.GButton;
     public aa!: Laya.Animation;
 }
 

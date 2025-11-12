@@ -168,46 +168,6 @@ game_wars_rules.addEffect(
     })
 );
 
-/** mvp */
-game_wars_rules.addEffect(
-    sgs.TriggerEffect({
-        name: 'gamerule_mvp_wars',
-        trigger: [
-            EventTriggers.Death, //记录击杀
-            EventTriggers.InflictDamage3, //记录伤害
-            EventTriggers.RecoverHpStart, //记录回复
-        ],
-        priorityType: PriorityType.GlobalRule,
-        can_trigger(room, player, data) {
-            return true;
-        },
-        async effect(room, data, context) {
-            if (data.is(sgs.DataType.DieEvent) && data.killer) {
-                if (room.sameAsKingdom(data.killer, data.player)) {
-                    return;
-                }
-                const count = room.getPlayerCountByKingdom(data.player.kingdom);
-                data.killer.mvp_score.kill += Math.min(4, count);
-                if (data.player.head.isLord()) {
-                    data.killer.mvp_score.kill += 2;
-                }
-            }
-            if (data.is(sgs.DataType.DamageEvent) && data.from) {
-                const skill = room.skills.find((v) => v.name === data.reason);
-                if (skill && skill.player) {
-                    skill.player.mvp_score.damage++;
-                }
-            }
-            if (data.is(sgs.DataType.RecoverHpEvent)) {
-                const skill = room.skills.find((v) => v.name === data.reason);
-                if (skill && skill.player) {
-                    skill.player.mvp_score.recover++;
-                }
-            }
-        },
-    })
-);
-
 /** 国战模式-游戏开始时获得合纵 */
 game_wars_rules.addEffect(
     sgs.TriggerEffect({
@@ -218,13 +178,11 @@ game_wars_rules.addEffect(
             return true;
         },
         async cost(room, data) {
-            for (const player of room.playerAlives) {
-                await room.addSkill('wars.hezong', player, {
-                    source: 'system',
-                    showui: 'other',
-                    log: false,
-                });
-            }
+            await room.addSkill('wars.hezong', undefined, {
+                source: 'system',
+                showui: 'other',
+                log: false,
+            });
             return true;
         },
     })
@@ -301,7 +259,7 @@ game_wars_rules.addEffect(
                             showMainButtons: false,
                             prompt: '',
                             thinkPrompt: '选择武将牌',
-                            ms: 45,
+                            ms: room.options.chooseGeneralTIme,
                         },
                     };
                 },
@@ -340,8 +298,12 @@ game_wars_rules.addEffect(
                 }
                 v.player.setProperty('_head', result[0].id);
                 v.player.setProperty('_deputy', result[1].id);
-                room.recordGeneral(result[0].id, ['isInitialPick']);
-                room.recordGeneral(result[1].id, ['isInitialPick']);
+                room.recordGeneral(v.player.playerId, result[0].id, [
+                    'isInitialPick',
+                ]);
+                room.recordGeneral(v.player.playerId, result[1].id, [
+                    'isInitialPick',
+                ]);
             });
             return true;
         },
@@ -494,88 +456,101 @@ game_wars_rules.addEffect(
         async cost(room, data: OpenEvent, context) {
             const { from } = context;
             // 君主变身
-            if (data.reason === 'game_wars_rules' && data.is_open_head) {
-                const lords = [
-                    'wars.lord_liubei',
-                    'wars.lord_caocao',
-                    'wars.lord_zhangjiao',
-                    'wars.lord_sunquan',
-                    'wars.lord_simayi',
-                    'xl.lord_simayan',
-                ];
-                const old = [
-                    'wars.liubei',
-                    'wars.caocao',
-                    'wars.zhangjiao',
-                    'wars.sunquan',
-                    'wars.simayi_jin',
-                    'xl.simayan',
-                ];
-                const turns = room.getHistorys(
-                    sgs.DataType.TurnEvent,
-                    (v) => v.player === from
-                );
-                if (turns.length === 1 && old.includes(from.head?.name)) {
-                    const index = old.findIndex((v) => v === from.head.name);
-                    if (index !== -1) {
-                        const general = room.getGeneral(lords[index]);
-                        if (general) {
-                            const req = await room.doRequest({
-                                player: from,
-                                get_selectors: {
-                                    selectorId: this.getSelectorName('choose'),
-                                    context: { effect: this },
-                                },
-                            });
-                            if (!req.result.cancle) {
-                                const old = from.head;
-                                lodash.remove(
-                                    data.generals,
-                                    (c) => c === from.head
-                                );
-                                data.generals.push(general);
-                                await room.change({
+            if (room.options.settings.lord) {
+                if (data.reason === 'game_wars_rules' && data.is_open_head) {
+                    const lords = [
+                        'wars.lord_liubei',
+                        'wars.lord_caocao',
+                        'wars.lord_zhangjiao',
+                        'wars.lord_sunquan',
+                        'wars.lord_simayi',
+                        'xl.lord_simayan',
+                    ];
+                    const old = [
+                        'wars.liubei',
+                        'wars.caocao',
+                        'wars.zhangjiao',
+                        'wars.sunquan',
+                        'wars.simayi_jin',
+                        'xl.simayan',
+                    ];
+                    const turns = room.getHistorys(
+                        sgs.DataType.TurnEvent,
+                        (v) => v.player === from
+                    );
+                    if (turns.length === 1 && old.includes(from.head?.name)) {
+                        const index = old.findIndex(
+                            (v) => v === from.head.name
+                        );
+                        if (index !== -1) {
+                            const general = room.getGeneral(lords[index]);
+                            if (general) {
+                                const req = await room.doRequest({
                                     player: from,
-                                    general: from.head,
-                                    to_general: general,
-                                    source: data,
-                                    reason: this.name,
+                                    get_selectors: {
+                                        selectorId:
+                                            this.getSelectorName('choose'),
+                                        context: { effect: this },
+                                    },
                                 });
-                                //将原武将牌加入到仓廪
-                                room.generalArea.remove([old]);
-                                room.granaryArea.add([old]);
-                                //重新计算体力上限
-                                let maxhp = lodash.toInteger(
-                                        (from.head?.hpmax || 0) +
-                                            (from.deputy?.hpmax || 0)
-                                    ),
-                                    hp = lodash.toInteger(
-                                        (from.head?.hp || 0) +
-                                            (from.deputy?.hp || 0)
+                                if (!req.result.cancle) {
+                                    const old = from.head;
+                                    lodash.remove(
+                                        data.generals,
+                                        (c) => c === from.head
                                     );
-                                if (hp > maxhp) hp = maxhp;
-                                const c = maxhp - from.maxhp;
-                                from.setProperty('maxhp', maxhp);
-                                from.changeHp(from.hp + c);
-                                room.setData(`lord_${general.kingdom}`, true);
-                                room.players.forEach((v) => {
-                                    if (
-                                        v.kingdom.includes('ye') &&
-                                        v.kingdom.includes(general.kingdom)
-                                    ) {
-                                        v.setProperty(
-                                            'kingdom',
-                                            general.kingdom
+                                    data.generals.push(general);
+                                    await room.change({
+                                        player: from,
+                                        general: from.head,
+                                        to_general: general,
+                                        source: data,
+                                        reason: this.name,
+                                    });
+                                    //将原武将牌加入到仓廪
+                                    room.generalArea.remove([old]);
+                                    room.granaryArea.add([old]);
+                                    //重新计算体力上限
+                                    let maxhp = lodash.toInteger(
+                                            (from.head?.hpmax || 0) +
+                                                (from.deputy?.hpmax || 0)
+                                        ),
+                                        hp = lodash.toInteger(
+                                            (from.head?.hp || 0) +
+                                                (from.deputy?.hp || 0)
                                         );
-                                    }
-                                });
+                                    if (hp > maxhp) hp = maxhp;
+                                    const c = maxhp - from.maxhp;
+                                    from.setProperty('maxhp', maxhp);
+                                    from.changeHp(from.hp + c);
+                                    room.setData(
+                                        `lord_${general.kingdom}`,
+                                        true
+                                    );
+                                    room.players.forEach((v) => {
+                                        if (
+                                            v.kingdom.includes('ye') &&
+                                            v.kingdom.includes(general.kingdom)
+                                        ) {
+                                            v.setProperty(
+                                                'kingdom',
+                                                general.kingdom
+                                            );
+                                        }
+                                    });
+                                }
                             }
                         }
                     }
                 }
             }
             //赋予势力
-            from.definWarsKindom();
+            from.definWarsKindom(
+                from.head &&
+                    from.headOpen &&
+                    from.head.kingdom === 'ye' &&
+                    !from.kingdom.includes('ye')
+            );
             return true;
         },
     })
@@ -762,7 +737,11 @@ game_wars_rules.addEffect(
             room.playerAlives.forEach((v) => {
                 v.setProperty('headOpen', true);
                 v.setProperty('deputyOpen', true);
-                v.definWarsKindom();
+                v.definWarsKindom(
+                    v.head &&
+                        v.head.kingdom === 'ye' &&
+                        !v.kingdom.includes('ye')
+                );
             });
             const base =
                 room.playerAlives.find(
@@ -831,7 +810,11 @@ game_wars_rules.addEffect(
             room.playerAlives.forEach((v) => {
                 v.setProperty('headOpen', true);
                 v.setProperty('deputyOpen', true);
-                v.definWarsKindom();
+                v.definWarsKindom(
+                    v.head &&
+                        v.head.kingdom === 'ye' &&
+                        !v.kingdom.includes('ye')
+                );
             });
             const base =
                 room.playerAlives.find(
@@ -883,7 +866,7 @@ async function handleYeXinJia(
                 if (skill || !player.getData('__yexinjia')) {
                     const reps = room.sortResponse(room.playerAlives);
                     for (const rep of reps) {
-                        if (rep !== player) {
+                        if (rep !== player && !rep.head?.isLord()) {
                             const ret = await room.chooseYesOrNo(rep, {
                                 prompt: {
                                     text: '@yexinjia_join',

@@ -29,6 +29,7 @@ export const xiaosheng = sgs.Skill({
 
 xiaosheng.addEffect(
     sgs.TriggerEffect({
+        audio: [`xl/xl.wangxiang/xiaosheng1`],
         auto_log: 1,
         trigger: EventTriggers.StateChanged,
         can_trigger(room, player, data: OpenEvent) {
@@ -112,7 +113,7 @@ xiaosheng.addEffect(
         trigger: EventTriggers.MoveCardAfter2,
         can_trigger(room, player, data: MoveCardEvent) {
             if (this.isOwner(player)) {
-                const _data = data.filter(
+                return data.has_filter(
                     (d, c) =>
                         c.name === 'shuangli' &&
                         d.toArea.type === AreaType.Equip &&
@@ -162,7 +163,7 @@ xiaosheng.addEffect(
         trigger: EventTriggers.MoveCardAfter2,
         can_trigger(room, player, data: MoveCardEvent) {
             if (this.isOwner(player)) {
-                const _data = data.filter(
+                return data.has_filter(
                     (d, c) =>
                         c.name === 'qunque' &&
                         d.toArea.type === AreaType.Equip &&
@@ -209,6 +210,12 @@ xiaosheng.addEffect(
     sgs.TriggerEffect({
         auto_log: 1,
         auto_directline: 1,
+        audio: [
+            `xl/xl.wangxiang/xiaosheng2`,
+            `xl/xl.wangxiang/xiaosheng3`,
+            `xl/xl.wangxiang/xiaosheng4`,
+            `xl/xl.wangxiang/xiaosheng5`,
+        ],
         trigger: EventTriggers.LoseHp,
         can_trigger(room, player, data: LoseHpEvent) {
             return this.isOwner(player) && data.player === player;
@@ -257,7 +264,7 @@ xiaosheng.addEffect(
                             canCancle: false,
                             showMainButtons: false,
                             prompt: ``,
-                            thinkPrompt: this.name,
+                            thinkPrompt: '孝圣',
                         },
                     };
                 },
@@ -333,7 +340,7 @@ qingda.addEffect(
                             canCancle: true,
                             showMainButtons: true,
                             prompt: `清达：请选择一名角色，该牌对他的势力无效`,
-                            thinkPrompt: this.name,
+                            thinkPrompt: '清达',
                         },
                     };
                 },

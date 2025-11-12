@@ -94,7 +94,7 @@
           "_$type": "GButton",
           "name": "Root",
           "width": 120,
-          "height": 35,
+          "height": 40,
           "controllers": {
             "_$type": "Record",
             "button": {
@@ -119,7 +119,7 @@
               "_$type": "GImage",
               "name": "img",
               "width": 120,
-              "height": 35,
+              "height": 40,
               "relations": [
                 {
                   "_$type": "Relation",
@@ -164,8 +164,7 @@
               "color": "#ffffff",
               "fitContent": 2,
               "ubb": true,
-              "valign": "middle",
-              "overflow": "ellipsis"
+              "valign": "middle"
             }
           ]
         }

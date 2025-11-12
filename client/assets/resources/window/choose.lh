@@ -1,0 +1,307 @@
+{
+  "_$ver": 1,
+  "_$id": "kaebc8le",
+  "_$runtime": "res://83ffa522-d356-4edf-809e-b2688623d78c",
+  "_$type": "GWidget",
+  "name": "window",
+  "x": -189,
+  "y": 205,
+  "width": 222,
+  "height": 342,
+  "anchorX": 0.5,
+  "anchorY": 0.5,
+  "relations": [
+    {
+      "_$type": "Relation",
+      "target": {
+        "_$ref": "urnlbyt2"
+      },
+      "data": [
+        20,
+        0,
+        24,
+        0
+      ]
+    }
+  ],
+  "_$child": [
+    {
+      "_$id": "pty57pl2",
+      "_$type": "GLabel",
+      "name": "frame",
+      "width": 222,
+      "height": 342,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "kaebc8le"
+          },
+          "data": [
+            1,
+            0,
+            2,
+            0
+          ]
+        }
+      ],
+      "_$child": [
+        {
+          "_$id": "yrziugyl",
+          "_$type": "GImage",
+          "name": "img",
+          "width": 222,
+          "height": 342,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "kaebc8le"
+              },
+              "data": [
+                1,
+                0,
+                2,
+                0
+              ]
+            }
+          ],
+          "src": "res://8d07c836-a981-4af7-8ea1-1fbad99880d2",
+          "autoSize": false
+        },
+        {
+          "_$id": "p6z1q5uv",
+          "_$type": "GWidget",
+          "name": "dragArea",
+          "y": 1,
+          "width": 222,
+          "height": 35,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "kaebc8le"
+              },
+              "data": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "_$id": "utepb1fi",
+          "_$var": true,
+          "_$type": "GTextField",
+          "name": "txt",
+          "y": 1,
+          "width": 222,
+          "height": 35,
+          "mouseThrough": true,
+          "background": {
+            "_$type": "Draw9GridTextureCmd",
+            "texture": {
+              "_$uuid": "47586c40-8b14-4f12-a49a-d54a4bbae638",
+              "_$type": "Texture"
+            }
+          },
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "kaebc8le"
+              },
+              "data": [
+                1,
+                0,
+                10,
+                0
+              ]
+            }
+          ],
+          "text": "窗口标题",
+          "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+          "fontSize": 30,
+          "color": "#FFFFFF",
+          "ubb": true,
+          "templateVars": true,
+          "align": "center",
+          "valign": "middle"
+        },
+        {
+          "_$id": "a1t20ojc",
+          "_$prefab": "0fb8c395-868d-48e6-a7ae-b55b9885f80d",
+          "_$var": true,
+          "name": "closeButton",
+          "active": true,
+          "x": 182,
+          "y": 1,
+          "visible": true,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "kaebc8le"
+              },
+              "data": [
+                9,
+                0,
+                10,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_$id": "urnlbyt2",
+      "_$var": true,
+      "_$type": "GPanel",
+      "name": "content",
+      "x": 12,
+      "y": 33,
+      "width": 200,
+      "height": 200,
+      "selection": {
+        "mode": 0
+      },
+      "scroller": {
+        "_$type": "Scroller",
+        "barDisplay": 2,
+        "vScrollBarRes": {
+          "_$uuid": "f109ab10-7012-4000-80bc-5fdff3eae172",
+          "_$type": "Prefab"
+        }
+      }
+    },
+    {
+      "_$id": "ot8hnsfc",
+      "_$var": true,
+      "_$type": "GProgressBar",
+      "name": "timebar",
+      "x": 13,
+      "y": 238,
+      "width": 195,
+      "height": 23,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "kaebc8le"
+          },
+          "data": [
+            1,
+            0,
+            16,
+            0
+          ]
+        }
+      ],
+      "value": 1,
+      "max": 1,
+      "_hBar": {
+        "_$ref": "open8dvw"
+      },
+      "_$child": [
+        {
+          "_$id": "u6m17mkh",
+          "_$type": "GImage",
+          "name": "bg",
+          "width": 195,
+          "height": 23,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "ot8hnsfc"
+              },
+              "data": [
+                1,
+                0,
+                2,
+                0
+              ]
+            }
+          ],
+          "src": "res://eca6b4a6-e3c1-4053-8875-f2579d07000b",
+          "autoSize": false
+        },
+        {
+          "_$id": "open8dvw",
+          "_$type": "GImage",
+          "name": "bar",
+          "width": 195,
+          "height": 23,
+          "src": "res://a903e8d4-a82a-4d21-9096-596c8c438154",
+          "autoSize": false
+        },
+        {
+          "_$id": "5m9xgenw",
+          "_$var": true,
+          "_$type": "GTextField",
+          "name": "prompt",
+          "x": -3,
+          "width": 204,
+          "height": 25,
+          "_mouseState": 2,
+          "mouseThrough": true,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "ot8hnsfc"
+              },
+              "data": [
+                6,
+                0
+              ]
+            }
+          ],
+          "text": "",
+          "_isDemo": true,
+          "font": "res://5afb0bf5-9315-48c4-b332-4e0bb0e2042d",
+          "fontSize": 20,
+          "color": "#FFFFFF",
+          "fitContent": 1,
+          "align": "center",
+          "valign": "bottom",
+          "stroke": 5,
+          "strokeColor": "rgba(47, 58, 133, 1)"
+        }
+      ]
+    },
+    {
+      "_$id": "vscsivha",
+      "_$var": true,
+      "_$type": "GBox",
+      "name": "buttons",
+      "x": 9,
+      "y": 264,
+      "width": 203,
+      "height": 61,
+      "_mouseState": 2,
+      "mouseThrough": true,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "kaebc8le"
+          },
+          "data": [
+            1,
+            0,
+            16,
+            0
+          ]
+        }
+      ],
+      "layout": {
+        "type": 2,
+        "align": 1,
+        "valign": 1,
+        "foldInvisibles": true
+      }
+    }
+  ]
+}

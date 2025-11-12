@@ -27,13 +27,19 @@ quanji.addEffect(
         can_trigger(room, player, data: MoveCardEvent) {
             return (
                 this.isOwner(player) &&
-                data.has_filter(
-                    (d, c) =>
-                        d.player !== player &&
-                        (d.fromArea === player.equipArea ||
-                            d.fromArea === player.handArea) &&
-                        d.reason === MoveCardReason.Obtain
-                )
+                data.has_filter((d, c) => {
+                    if (
+                        d.fromArea === player.equipArea ||
+                        d.fromArea === player.handArea
+                    ) {
+                        if (d.player !== player) {
+                            return d.reason === MoveCardReason.Obtain;
+                        }
+                        if (d.player === player) {
+                            return d.reason === MoveCardReason.Give;
+                        }
+                    }
+                })
             );
         },
         getSelectors(room, context) {
@@ -274,7 +280,7 @@ paiyi.addEffect(
                             }),
                             player: room.createChoosePlayer({
                                 step: 2,
-                                count: Math.max(1, cards.length - 1),
+                                count: [1, Math.max(1, cards.length - 1)],
                             }),
                         },
                         options: {

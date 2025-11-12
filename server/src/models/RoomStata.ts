@@ -7,6 +7,11 @@ export class PlayerState extends Schema {
     token: string;
     client: Client;
     key: string;
+
+    /** 座位 */
+    @type('string')
+    seattag: string;
+
     /** 唯一id */
     @type('string')
     playerId: string;
@@ -30,6 +35,10 @@ export class PlayerState extends Schema {
     /** 逃跑次数 */
     @type('number')
     escape: number = 0;
+
+    /** 模式积分 */
+    @type('number')
+    score: number = 0;
 
     /** 是否为房主 */
     @type('boolean')
@@ -75,6 +84,10 @@ export class SpectateState extends Schema {
     @type('number')
     escape: number = 0;
 
+    /** 模式积分 */
+    @type('number')
+    score: number = 0;
+
     /** 旁观目标 */
     @type('string')
     spectateBy: string;
@@ -91,6 +104,8 @@ export class RoomOptionState extends Schema {
     playerCountMax: number;
     @type('number')
     responseTime?: number;
+    @type('number')
+    chooseGeneralTIme?: number;
     @type('string')
     extensions: string;
     @type('string')

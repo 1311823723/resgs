@@ -22,11 +22,24 @@
       "_$var": true,
       "_$type": "GImage",
       "name": "hp_right",
-      "x": 7.499999999999986,
-      "y": 0.2963210126364296,
+      "x": 7,
       "width": 15,
       "height": 20,
       "src": "res://7190fa41-9efc-4010-8dde-a4f6457f3977",
+      "autoSize": false
+    },
+    {
+      "_$id": "2msj2o0i",
+      "_$var": true,
+      "_$type": "GImage",
+      "name": "img",
+      "x": 2,
+      "y": -1,
+      "width": 10,
+      "height": 12,
+      "scaleX": 1.9,
+      "scaleY": 1.9,
+      "src": "res://ad30ce2e-efb6-49c8-b22c-7184cc0d7bcb",
       "autoSize": false
     }
   ]

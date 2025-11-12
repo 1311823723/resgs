@@ -24,6 +24,7 @@ import {
     MsgChangeBgmAndBg,
     MsgSkillState,
     MsgBuildGameCard,
+    MsgLuckyCard,
 } from '../../core/message/message';
 import {
     MsgPlayCardAni,
@@ -44,10 +45,10 @@ import {
     EffectType,
     TriggerEffectContext,
 } from '../../core/skill/skill.types';
-import { res } from '../../enums';
+import { res, ScenesEnum } from '../../enums';
 import { S } from '../../singleton';
 import { UICard } from '../../ui/UICard';
-import { UIEquipSelf } from '../../ui/UIEquipSelf';
+import { UIEquip } from '../../ui/UIEquip';
 import { UIGameRoom } from '../../ui/UIGameRoom';
 import { UIMark } from '../../ui/UIMark';
 import { UIOptionButton } from '../../ui/UIOptionButton';
@@ -69,17 +70,20 @@ export class GameMessageComp extends Laya.Script {
 
     public _requests: GameRequest[] = [];
 
-    onStart(): void {
+    onAwake(): void {
         this.game = this.owner.getComponent(RoomGameComp);
         this.choose = this.owner.addComponent(GameChooseComp);
     }
 
     onMsgGameStart(data: MsgGameStart, msg: Message) {
-        S.ui.playBgm(`${ServerConfig.res_url}/audio/system/background.mp3`);
         const { options, players } = data;
-        this.game.startTime = Date.now();
         const room = new GameRoom(this.game.room.roomId, options);
         this.game.game = room;
+        if (msg) {
+            this.game.startTime = msg.time;
+            this.game.game.messages.push(msg);
+        }
+        room.startMessage = msg;
         room.initStart(players);
         if (this.game.selfId === 'alone') {
             room.players.forEach((v) => {
@@ -120,6 +124,9 @@ export class GameMessageComp extends Laya.Script {
         room.vcardids = 99999;
         this.owner.circle.text = room.circleCount.toString();
         this.owner.cardcount.text = room.drawArea.count.toString();
+        if (!this.game.table.owner.video_data && msg) {
+            this.game.snapshots.push(this.game.game.getReconnectData());
+        }
     }
 
     onMsgChangeBgmAndBg(data: MsgChangeBgmAndBg, msg: Message) {
@@ -229,6 +236,36 @@ export class GameMessageComp extends Laya.Script {
                         player.player[v[2]] = v[3];
                     }
                     break;
+                case 'skill':
+                    const skill = this.game.game.getSkill(
+                        v[1] as number
+                    ) as any;
+                    if (!skill) return;
+                    if (skill[v[2]] !== undefined) {
+                        if (typeof skill[v[2]] === 'function') {
+                            skill[v[2]].call(skill, v[3]);
+                        } else {
+                            skill[v[2]] = v[3];
+                        }
+                    } else {
+                        skill[v[2]] = v[3];
+                    }
+                    break;
+                case 'effect':
+                    const effect = this.game.game.getEffect(
+                        v[1] as number
+                    ) as any;
+                    if (!effect) return;
+                    if (effect[v[2]] !== undefined) {
+                        if (typeof effect[v[2]] === 'function') {
+                            effect[v[2]].call(effect, v[3]);
+                        } else {
+                            effect[v[2]] = v[3];
+                        }
+                    } else {
+                        effect[v[2]] = v[3];
+                    }
+                    break;
                 case 'card':
                     const card = this.game.game.getCard(v[1] as string) as any;
                     if (card[v[2]] !== undefined) {
@@ -307,6 +344,7 @@ export class GameMessageComp extends Laya.Script {
                                 type: options?.type as any,
                                 areaId: options?.areaId,
                                 url: options?.url,
+                                link: options?.link,
                             },
                         };
                     }
@@ -363,23 +401,20 @@ export class GameMessageComp extends Laya.Script {
     }
 
     onMsgGameOver(data: MsgGameOver, msg: Message) {
-        if (data.wins.length === 0) {
-            this.game.playGlobalAni('gameover_ping');
-        } else if (data.wins.includes(this.game.selfId)) {
-            this.game.playGlobalAni('gameover_win');
-        } else {
-            this.game.playGlobalAni('gameover_lose');
-        }
+        let step = 0;
         let mvp: GamePlayer,
             mvp_score = 0;
         data.scores.forEach((v) => {
             const player = this.game.game.getPlayer(v.player);
-            const score =
-                v.score.kill +
-                v.score.damage +
-                v.score.recover +
-                v.score.damage_count +
-                v.score.recover_count;
+            const score = Math.floor(
+                (v.score.kill +
+                    v.score.damage +
+                    v.score.recover +
+                    v.score.losehp +
+                    v.score.card +
+                    v.score.use_card) *
+                    (1 + (data.wins.includes(player.playerId) ? 0.2 : 0))
+            );
             if (score >= mvp_score) {
                 mvp = player;
                 mvp_score = score;
@@ -388,40 +423,65 @@ export class GameMessageComp extends Laya.Script {
         this.owner.mvp_txt
             .setVar('username', mvp.username)
             .setVar('score', mvp_score);
-        this.owner.timerOnce(1500, this, () => {
-            this.owner.game_over.visible = true;
-            this.owner.mvp.visible = true;
-            const general = mvp.getGenerls().at(0);
-            this.owner.avatar_mvp.loadImage(
-                `${ServerConfig.res_url}/${general.getAssetsUrl('image')}`
-            );
-            this.owner.game_over.on(Laya.Event.CLICK, () => {
-                this.game.table.backThis();
-            });
+        this.owner.mvpnode.visible = false;
+        this.owner.game_over.visible = true;
+        if (data.wins.length === 0) {
+            this.owner.jiesuan_pingju.visible = true;
+        } else if (data.wins.includes(this.game.selfId)) {
+            this.owner.jiesuan_shengli.visible = true;
+        } else {
+            this.owner.jiesuan_shibai.visible = true;
+        }
+        this.owner.game_over.on(Laya.Event.CLICK, () => {
+            if (step === 1) {
+                if (this.game.game.roomId === 'alone_server') {
+                    S.ui.openScene(ScenesEnum.Lobby);
+                    S.ui.closeScene(ScenesEnum.Room);
+                } else {
+                    this.game.table.backThis();
+                }
+            }
+            if (step === 0) {
+                const general = mvp.getGenerls().at(0);
+                if (general) {
+                    this.owner.mvpnode.visible = true;
+                    this.owner.jiesuan_pingju.visible = false;
+                    this.owner.jiesuan_shengli.visible = false;
+                    this.owner.jiesuan_shibai.visible = false;
+                    this.owner.avatar_mvp.loadImage(
+                        `${ServerConfig.res_url}/${general.getAssetsUrl(
+                            'image'
+                        )}`
+                    );
+                }
+                step++;
+            }
         });
         //自动保存录像
-        const gameReplay = {
-            name: `${this.game.self.gameName}-${new Date().toLocaleString(
-                'zh-CN',
-                {
-                    year: 'numeric',
-                    month: '2-digit',
-                    day: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit',
-                    hour12: false,
-                }
-            )}`,
-            self: this.game.selfId,
-            date: Date.now(),
-            messages: this.game._messaged,
-            chats: this.game.chats,
-            reconnect: this.game._reconnecting_data,
-        };
-        S.replay.saveReplay(gameReplay).then(() => {
-            S.ui.toast('录像已保存');
-        });
+        if (!this.game.table.owner.video_data) {
+            const gameReplay = {
+                name: `${this.game.self.gameName}-${new Date().toLocaleString(
+                    'zh-CN',
+                    {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false,
+                    }
+                )}`,
+                self: this.game.selfId,
+                date: Date.now(),
+                messages: this.game._messaged,
+                chats: this.game.chats,
+                snapshots: this.game.snapshots,
+            };
+            S.replay.saveReplay(gameReplay).then(() => {
+                S.ui.toast('录像已保存');
+            });
+        }
     }
 
     onMsgAddSkill(data: MsgAddSkill, msg: Message) {
@@ -463,17 +523,16 @@ export class GameMessageComp extends Laya.Script {
             let has = false;
             if (_skill.sourceEquip && _skill.player === this.game.self) {
                 //找到对应的装备
-                const equip = [
-                    this.game.selfComp.owner.equip31,
-                    this.game.selfComp.owner.equip32,
-                    this.game.selfComp.owner.equip33,
-                    this.game.selfComp.owner.equip34,
-                    this.game.selfComp.owner.equip35,
-                    this.game.selfComp.owner.equip36,
-                ].find((v) => v.card === _skill.sourceEquip);
+                const equip = this.game.selfComp.owner.equips.children.find(
+                    (v) =>
+                        v instanceof UIEquip &&
+                        v.card &&
+                        v.card === _skill.sourceEquip
+                ) as UIEquip;
                 if (equip) {
                     has = true;
                     equip.skill = _skill;
+                    this.game.skills.push(equip);
                 }
             }
             const btn = UISkillButton.create(_skill);
@@ -518,6 +577,11 @@ export class GameMessageComp extends Laya.Script {
         const { id, skill, player, effect_name } = data;
         const _data = sgs.getEffect(effect_name);
         if (!_data) return;
+        if (_data.assets.length) {
+            _data.assets.forEach((v) => {
+                Laya.loader.load(v.url, v.type);
+            });
+        }
         const _skill = this.game.game.getSkill(skill);
         if (_data.type === EffectType.Trigger) {
             const effect = new TriggerEffect(
@@ -566,6 +630,55 @@ export class GameMessageComp extends Laya.Script {
     onMsgDelay(data: MsgDelay, msg: Message) {
         const { ms } = data;
         this.game.players.forEach((v) => v.startCountDown(ms, ''));
+    }
+
+    onMsgLuckyCard(data: MsgLuckyCard, msg: Message) {
+        const { player, times } = data;
+        const _player = this.game.game.getPlayer(player);
+        if (!_player) return;
+        if (times === this.game.game.options.luckyCardCount) {
+            this.game.players
+                .get(player)
+                ?.startCountDown(this.game.game.responseTime, '手气卡');
+        }
+        if (times === 0) {
+            this.game.players.get(player)?.endCountDown();
+            this.owner.selfseat.buttons.visible = false;
+            this.owner.selfseat.confirm_skill.visible = false;
+            this.owner.selfseat.cancle_skill.visible = false;
+            this.owner.selfseat.confirm_skill.offAll(Laya.Event.CLICK);
+            this.owner.selfseat.cancle_skill.offAll(Laya.Event.CLICK);
+            this.owner.selfseat.prompt.text = '';
+            return;
+        }
+        if (_player.controlId === this.game.selfId) {
+            this.owner.selfseat.prompt.text = `是否使用手气卡（剩余${times}次）`;
+            this.owner.selfseat.buttons.visible = true;
+            this.owner.selfseat.confirm_skill.visible = true;
+            this.owner.selfseat.cancle_skill.visible = true;
+            this.owner.selfseat.confirm_skill.on(Laya.Event.CLICK, () => {
+                this.game.room.send('response_luckcard', {
+                    exec: true,
+                });
+                this.owner.selfseat.buttons.visible = false;
+                this.owner.selfseat.confirm_skill.visible = false;
+                this.owner.selfseat.cancle_skill.visible = false;
+                this.owner.selfseat.confirm_skill.offAll(Laya.Event.CLICK);
+                this.owner.selfseat.cancle_skill.offAll(Laya.Event.CLICK);
+                this.owner.selfseat.prompt.text = '';
+            });
+            this.owner.selfseat.cancle_skill.on(Laya.Event.CLICK, () => {
+                this.game.room.send('response_luckcard', {
+                    exec: false,
+                });
+                this.owner.selfseat.buttons.visible = false;
+                this.owner.selfseat.confirm_skill.visible = false;
+                this.owner.selfseat.cancle_skill.visible = false;
+                this.owner.selfseat.confirm_skill.offAll(Laya.Event.CLICK);
+                this.owner.selfseat.cancle_skill.offAll(Laya.Event.CLICK);
+                this.owner.selfseat.prompt.text = '';
+            });
+        }
     }
 
     onMsgRequest(data: MsgRequest, msg: Message) {
@@ -676,9 +789,25 @@ export class GameMessageComp extends Laya.Script {
                     }
                 }
                 if (
-                    req.player.controlId === this.game.selfId &&
+                    req.player.controlId === this.game.mainId &&
                     !this.choose.request
                 ) {
+                    if (
+                        req.player.controlId !== req.player.playerId &&
+                        req.player.controlId === this.game.mainId &&
+                        this.game.selfId != req.player.playerId
+                    ) {
+                        this.game.switchSelf(req.player.playerId);
+                        return;
+                    }
+                    if (
+                        req.player.controlId === req.player.playerId &&
+                        req.player.playerId === this.game.mainId &&
+                        this.game.mainId != this.game.selfId
+                    ) {
+                        this.game.switchSelf(req.player.playerId);
+                        return;
+                    }
                     (req as any).promise =
                         this.getSkillInvokeResult(can_use_skills);
                     (req as any).promise.then((result: any) => {
@@ -701,9 +830,25 @@ export class GameMessageComp extends Laya.Script {
                 }
             } else {
                 if (
-                    req.player.controlId === this.game.selfId &&
+                    req.player.controlId === this.game.mainId &&
                     !this.choose.request
                 ) {
+                    if (
+                        req.player.controlId !== req.player.playerId &&
+                        req.player.controlId === this.game.mainId &&
+                        this.game.selfId != req.player.playerId
+                    ) {
+                        this.game.switchSelf(req.player.playerId);
+                        return;
+                    }
+                    if (
+                        req.player.controlId === req.player.playerId &&
+                        req.player.playerId === this.game.mainId &&
+                        this.game.mainId != this.game.selfId
+                    ) {
+                        this.game.switchSelf(req.player.playerId);
+                        return;
+                    }
                     this.choose.start(req);
                 }
                 const {
@@ -894,16 +1039,22 @@ export class GameMessageComp extends Laya.Script {
             // const cancancle = result.selector?.options?.canCancle ?? false;
             // let notopen = result.effect.skill && !result.effect.skill.isOpen();
             // 设置选中技能按钮状态
+            const skillUI = this.game.skills.find(
+                (s) => s.skill === result.effect.skill
+            );
             if (result.effect?.skill) {
-                const skillUI = this.game.skills.find(
-                    (s) => s.skill === result.effect.skill
-                );
                 skillUI?.item?.setSelected(true);
             }
             const exec = await new Promise<boolean>((reslove) => {
                 if (result.effect.data.forced === 'cost') canCancle = true;
                 else if (
+                    result.effect.skill &&
+                    result.effect.skill.options.source === 'mark.huashen'
+                )
+                    canCancle = true;
+                else if (
                     result.selector &&
+                    result.selector.selectors &&
                     Object.keys(result.selector.selectors).length > 0
                 ) {
                     if (
@@ -951,6 +1102,9 @@ export class GameMessageComp extends Laya.Script {
             this.owner.selfseat.confirm_skill.offAll(Laya.Event.CLICK);
             this.owner.selfseat.cancle_skill.offAll(Laya.Event.CLICK);
             this.owner.selfseat.prompt.text = '';
+            if (result.effect?.skill) {
+                skillUI?.item?.setSelected(false);
+            }
 
             if (!exec) {
                 return {
@@ -961,5 +1115,9 @@ export class GameMessageComp extends Laya.Script {
             }
         }
         return Object.assign(result, { exec: true });
+    }
+
+    onDestroy(): void {
+        this.choose.end();
     }
 }

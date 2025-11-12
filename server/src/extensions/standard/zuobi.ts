@@ -1,10 +1,14 @@
 import { VirtualCardData } from '../../core/card/card.types';
 import { EventTriggers } from '../../core/event/triggers';
+import { PhaseEvent } from '../../core/event/types/event.turn';
 import { General } from '../../core/general/general';
 import { PriorityType, SkillTag } from '../../core/skill/skill.types';
 
 export const zuobi = sgs.Skill({
     name: 'debug.zuobi',
+    global(room, to) {
+        return true;
+    },
 });
 
 zuobi.addEffect(
@@ -20,6 +24,7 @@ zuobi.addEffect(
                         'zuobi_draw',
                         'zuobi_obtain',
                         'zuobi_change',
+                        'zuobi_close',
                     ];
                     return {
                         selectors: {
@@ -107,10 +112,27 @@ zuobi.addEffect(
                         },
                     };
                 },
+                close: () => {
+                    const options = ['head', 'deputy'];
+                    return {
+                        selectors: {
+                            option: room.createChooseOptions({
+                                step: 1,
+                                count: 1,
+                                selectable: options,
+                            }),
+                        },
+                        options: {
+                            canCancle: true,
+                            showMainButtons: false,
+                            prompt: 'zuobi_close',
+                        },
+                    };
+                },
             };
         },
-        can_trigger(room, player, data) {
-            return this.isOwner(player);
+        can_trigger(room, player, data: PhaseEvent) {
+            return data.isOwner(player);
         },
         context(room, player, data) {
             return {
@@ -155,6 +177,32 @@ zuobi.addEffect(
                             reason: this.name,
                         });
                     }
+                }
+            }
+            if (option.includes('zuobi_close')) {
+                const req = await room.doRequest({
+                    player: from,
+                    get_selectors: {
+                        selectorId: this.getSelectorName('close'),
+                        context,
+                    },
+                });
+                const pos = room.getResult(req, 'option').result as string[];
+                if (pos.includes('head')) {
+                    await room.close({
+                        player: target,
+                        generals: [target.head],
+                        source: data,
+                        reason: this.name,
+                    });
+                }
+                if (pos.includes('deputy')) {
+                    await room.close({
+                        player: target,
+                        generals: [target.deputy],
+                        source: data,
+                        reason: this.name,
+                    });
                 }
             }
             if (option.includes('zuobi_change')) {
@@ -209,4 +257,6 @@ sgs.loadTranslation({
     ['zuobi_change']: '变更',
     ['@zuobi_change']: '选择变更的位置',
     ['zuobi_general_chooseone']: '选择一张武将牌',
+    ['zuobi_close']: '暗置',
+    ['@zuobi_close']: '选择暗置的位置',
 });

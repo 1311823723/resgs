@@ -1,0 +1,32 @@
+{
+  "_$ver": 1,
+  "_$id": "6pv2jcz2",
+  "_$runtime": "res://f4e13b1e-4abf-41d6-a2c1-fc83b02f9fe2",
+  "_$preloads": [
+    "res://a8e7b9ac-9fc3-4d80-82cd-1556a03f5eb7"
+  ],
+  "_$preloadTypes": {
+    "0": "Spine"
+  },
+  "_$type": "Sprite",
+  "name": "SS_ShiWeiYanSkill",
+  "x": 960,
+  "y": 540,
+  "width": 420,
+  "height": 120,
+  "anchorX": 0.5,
+  "anchorY": 0.5,
+  "scaleX": 4.7,
+  "scaleY": 4.7,
+  "_$comp": [
+    {
+      "_$type": "Spine2DRenderNode",
+      "layer": 0,
+      "useFastRender": false,
+      "source": "res://a8e7b9ac-9fc3-4d80-82cd-1556a03f5eb7",
+      "animationName": "play2",
+      "preview": true,
+      "physicsUpdate": 2
+    }
+  ]
+}

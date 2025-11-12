@@ -2,6 +2,7 @@ import { CardPut } from '../../card/card.types';
 import { GameRequest } from '../../choose/choose.types';
 import { CustomString } from '../../custom/custom.type';
 import { General } from '../../general/general';
+import { GamePlayer } from '../../player/player';
 import { Effect, TriggerEffect } from '../../skill/effect';
 import { Skill } from '../../skill/skill';
 import {
@@ -62,6 +63,14 @@ export class UseSkillEvent extends EventProcess {
         if (this.use_skill.data.auto_sort) {
             this.room.sortResponse(this.context.targets);
         }
+        const choose = await this.use_skill.data.choose.call(
+            this.use_skill,
+            this.room,
+            this.source,
+            this.context
+        );
+        if (!Boolean(choose)) return;
+        this.context.choose = choose;
         //发动技能
         if (this.use_skill.skill) {
             const skill = this.use_skill.skill;
@@ -109,44 +118,54 @@ export class UseSkillEvent extends EventProcess {
         }
         let log: CustomString;
         if (this.use_skill.skill) {
-            if (this.use_skill.data.auto_log === 1) {
-                log = {
-                    text: '#UseSkill1',
-                    values: [
-                        { type: 'player', value: this.context.from?.playerId },
-                        {
-                            type: 'string',
-                            value: this.use_skill.skill?.data.attached_equip
-                                ? 'equip_skill'
-                                : 'general_skill',
-                        },
-                        {
-                            type: 'string',
-                            value: this.use_skill.skill?.name,
-                        },
-                    ],
-                };
-            } else if (this.use_skill.data.auto_log === 2) {
-                log = {
-                    text: '#UseSkill2',
-                    values: [
-                        { type: 'player', value: this.context.from?.playerId },
-                        {
-                            type: 'string',
-                            value: this.use_skill.skill?.data.attached_equip
-                                ? 'equip_skill'
-                                : 'general_skill',
-                        },
-                        {
-                            type: 'string',
-                            value: this.use_skill.skill?.name,
-                        },
-                        {
-                            type: '[player]',
-                            value: this.room.getPlayerIds(this.context.targets),
-                        },
-                    ],
-                };
+            if (this.use_skill.data.auto_log) {
+                if (this.context.targets.length) {
+                    log = {
+                        text: '#UseSkill2',
+                        values: [
+                            {
+                                type: 'player',
+                                value: this.context.from?.playerId,
+                            },
+                            {
+                                type: 'string',
+                                value: this.use_skill.skill?.data.attached_equip
+                                    ? 'equip_skill'
+                                    : 'general_skill',
+                            },
+                            {
+                                type: 'string',
+                                value: this.use_skill.skill?.name,
+                            },
+                            {
+                                type: '[player]',
+                                value: this.room.getPlayerIds(
+                                    this.context.targets
+                                ),
+                            },
+                        ],
+                    };
+                } else {
+                    log = {
+                        text: '#UseSkill1',
+                        values: [
+                            {
+                                type: 'player',
+                                value: this.context.from?.playerId,
+                            },
+                            {
+                                type: 'string',
+                                value: this.use_skill.skill?.data.attached_equip
+                                    ? 'equip_skill'
+                                    : 'general_skill',
+                            },
+                            {
+                                type: 'string',
+                                value: this.use_skill.skill?.name,
+                            },
+                        ],
+                    };
+                }
             }
         }
         this.room.broadcast({
@@ -169,7 +188,6 @@ export class UseSkillEvent extends EventProcess {
                             this.context.from.head.id,
                         skill: this.use_skill.skill.id,
                     },
-                    log,
                 });
                 await this.room.delay(3);
             } else {
@@ -190,6 +208,35 @@ export class UseSkillEvent extends EventProcess {
                 );
             }
         }
+        if (this.use_skill.hasTag(SkillTag.Awake)) {
+            this.room.broadcast({
+                type: 'MsgPlayGlobalAni',
+                ani: 'awake',
+                data: {
+                    player: this.context.from.playerId,
+                    general:
+                        this.use_skill.skill.sourceGeneral?.id ??
+                        this.context.from.head.id,
+                    skill: this.use_skill.skill.id,
+                },
+                log,
+            });
+            await this.room.delay(3);
+            if (this.use_skill.player) {
+                const visible = this.use_skill.isOpen();
+                this.use_skill.player.setMark(
+                    `@awake:${this.use_skill.id}`,
+                    '@awake-false',
+                    {
+                        type: 'img',
+                        visible: visible
+                            ? true
+                            : [this.use_skill.player.playerId],
+                        url: '@awake-false',
+                    }
+                );
+            }
+        }
         if (this.use_skill.data.auto_directline !== 0) {
             this.room.directLine(
                 this.context.from,
@@ -200,11 +247,22 @@ export class UseSkillEvent extends EventProcess {
 
         if (this.use_skill.isArray && this.use_skill.player) {
             if (this.use_skill.hasTag(SkillTag.Array_Quene)) {
+                const players = this.room.getQueue(this.use_skill.player);
                 this.room.broadcast({
                     type: 'MsgPlayFaceAni',
                     player: this.use_skill.player.playerId,
                     ani: 'array',
-                    data: { type: 'quene' },
+                    data: { type: 'queue' },
+                });
+                players.forEach((v) => {
+                    if (v !== this.use_skill.player) {
+                        this.room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: v.playerId,
+                            ani: 'array',
+                            data: { type: 'queue' },
+                        });
+                    }
                 });
             }
             if (this.use_skill.hasTag(SkillTag.Array_Siege)) {
@@ -213,6 +271,23 @@ export class UseSkillEvent extends EventProcess {
                     player: this.use_skill.player.playerId,
                     ani: 'array',
                     data: { type: 'siege' },
+                });
+                const sieges = this.room.getSiege(this.use_skill.player);
+                const players: GamePlayer[] = [this.use_skill.player];
+                sieges.forEach((v) => {
+                    if (v.from.includes(this.use_skill.player)) {
+                        players.push(...v.from);
+                    }
+                });
+                new Set(players).forEach((v) => {
+                    if (v !== this.use_skill.player) {
+                        this.room.broadcast({
+                            type: 'MsgPlayFaceAni',
+                            player: v.playerId,
+                            ani: 'array',
+                            data: { type: 'siege' },
+                        });
+                    }
                 });
             }
         }
@@ -267,13 +342,14 @@ export class UseSkillEvent extends EventProcess {
             //国战化身耦合-将化身牌置入弃牌堆
             if (huashen) {
                 //移除化身
-                await this.room.removeWarsHuashen(
+                await this.room.removeHuashen(
                     this.use_skill.skill.player,
                     general,
                     this.use_skill.skill.options.source
                 );
                 this.room.removeData(`huashen_cost_${general.id}`);
             }
+            await this.room.trigger(EventTriggers.BeEffect, this);
         }
     }
 }

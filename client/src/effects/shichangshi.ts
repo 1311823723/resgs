@@ -2,16 +2,16 @@ const { regClass } = Laya;
 import { shichangshiBase } from './shichangshi.generated';
 
 const characters: { [key: string]: string } = {
-    'mobile.cs_sunzhang': 'scs_effect_0',
-    'mobile.cs_duangui': 'scs_effect_1',
-    'mobile.cs_hankui': 'scs_effect_2',
-    'mobile.cs_xiayun': 'scs_effect_3',
-    'mobile.cs_bilan': 'scs_effect_4',
-    'mobile.cs_gaowang': 'scs_effect_5',
-    'mobile.cs_lisong': 'scs_effect_6',
-    'mobile.cs_guosheng': 'scs_effect_7',
-    'mobile.cs_zhaozhong': 'scs_effect_8',
-    'mobile.cs_zhangrang': 'scs_effect_9',
+    cs_sunzhang: 'scs_effect_0',
+    cs_duangui: 'scs_effect_1',
+    cs_hankui: 'scs_effect_2',
+    cs_xiayun: 'scs_effect_3',
+    cs_bilan: 'scs_effect_4',
+    cs_gaowang: 'scs_effect_5',
+    cs_lisong: 'scs_effect_6',
+    cs_guosheng: 'scs_effect_7',
+    cs_zhaozhong: 'scs_effect_8',
+    cs_zhangrang: 'scs_effect_9',
 };
 
 @regClass()
@@ -37,6 +37,7 @@ export class shichangshi extends shichangshiBase {
                 ani.play('play2', true, true);
             });
             news.forEach((v) => {
+                // console.log(v);
                 const node = (this as any)[characters[v]] as Laya.Sprite;
                 node.visible = true;
                 const ani = node.getComponent(Laya.Spine2DRenderNode);

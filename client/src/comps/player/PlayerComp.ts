@@ -1,6 +1,8 @@
 import { playerPos, ServerConfig } from '../../config';
 import { FaceAni } from '../../core/ani.config';
+import { GameCard } from '../../core/card/card';
 import {
+    CardPut,
     CardSubType,
     CardSuit,
     CardType,
@@ -16,14 +18,13 @@ import { SkillTag } from '../../core/skill/skill.types';
 import { S } from '../../singleton';
 import { UICard } from '../../ui/UICard';
 import { UIEquip } from '../../ui/UIEquip';
-import { UIEquipHalf } from '../../ui/UIEquipHalf';
-import { UIEquipSelf } from '../../ui/UIEquipSelf';
 import { UIIcon } from '../../ui/UIIcon';
 import { UIMark } from '../../ui/UIMark';
 import { UISeat } from '../../ui/UISeat';
 import { UISelfSeat } from '../../ui/UISelfSeat';
 import { UITextMark } from '../../ui/UITextMark';
 import { RoomGameComp } from '../room/RoomGameComp';
+import { SelfSeatComp } from './SelfSeatComp';
 
 const { regClass, property } = Laya;
 
@@ -42,6 +43,8 @@ export abstract class PlayerComp extends Laya.Script {
         role: false,
         mark: false,
     };
+
+    public equips: UIEquip[][] = [];
 
     public isSelf: boolean = false;
 
@@ -66,7 +69,13 @@ export abstract class PlayerComp extends Laya.Script {
             );
             const index = players.indexOf(player);
             if (index > 0) {
-                const pos = playerPos.default[count][index - 1];
+                let pos = playerPos.default[count][index - 1];
+                if (this.game.mode.name === '3v3') {
+                    pos =
+                        playerPos['3v3'][
+                            Math.max(1, room.selfComp.player.seat)
+                        ][index - 1];
+                }
                 Laya.Tween.create(this.owner)
                     .duration(500)
                     .ease(Laya.Ease.expoOut)
@@ -201,6 +210,9 @@ export abstract class PlayerComp extends Laya.Script {
 
     /** 主将武将牌 */
     public set _head(value: string) {
+        if (this.isSelf) {
+            this.room.handleGeneralFast(this.player._head, value);
+        }
         this.player._head = value;
         this._dirtyFlags.head = true;
         this._dirtyFlags.general = true;
@@ -211,10 +223,14 @@ export abstract class PlayerComp extends Laya.Script {
     public get head() {
         return this.player.head;
     }
+
     public abstract renderHead(): void;
 
     /** 副将武将牌 */
     public set _deputy(value: string) {
+        if (this.isSelf) {
+            this.room.handleGeneralFast(this.player._deputy, value);
+        }
         this.player._deputy = value;
         this._dirtyFlags.deputy = true;
         this._dirtyFlags.general = true;
@@ -225,6 +241,7 @@ export abstract class PlayerComp extends Laya.Script {
     public get deputy() {
         return this.player.deputy;
     }
+
     public abstract renderDeputy(): void;
 
     public set general_mode(value: 'single' | 'dual') {
@@ -318,9 +335,17 @@ export abstract class PlayerComp extends Laya.Script {
             const icon = new Laya.GImage();
             icon.autoSize = false;
             if (this.isSelf) {
-                icon.size(27, 26);
+                if (this.camp_mode === 'kingdom') {
+                    icon.size(27, 26);
+                } else {
+                    icon.size(28, 31);
+                }
             } else {
-                icon.size(15, 13);
+                if (this.camp_mode === 'kingdom') {
+                    icon.size(15, 13);
+                } else {
+                    icon.size(12, 14);
+                }
             }
             icon.loadImage(
                 `resources/room/texture/game/${
@@ -467,6 +492,13 @@ export abstract class PlayerComp extends Laya.Script {
             );
         }
         this.player.phase = value;
+        if (this.phase === Phase.ConfirmScore) {
+            const score = this.player.getMark<number>('doudizhu_score') ?? 100;
+            this.owner.dizhu_score.visible = true;
+            this.owner.dizhu_score.text = score.toString();
+        } else {
+            this.owner.dizhu_score.visible = false;
+        }
     }
     public get phase() {
         return this.player.phase;
@@ -490,11 +522,25 @@ export abstract class PlayerComp extends Laya.Script {
     public get role() {
         return this.player.role;
     }
+    /** 身份牌放置 */
+    public set rolePut(value: CardPut) {
+        this.player.rolePut = value;
+        this._dirtyFlags.role = true;
+    }
+    public get rolePut() {
+        return this.player.rolePut;
+    }
     /** 刷新身份 */
     public renderRole(): void {
-        this.owner.figure.loadImage(
-            `resources/room/texture/game/figure/${this.player.role}.png`
-        );
+        if (this.isSelf || this.rolePut === CardPut.Up) {
+            this.owner.figure.loadImage(
+                `resources/room/texture/game/figure/${this.player.role}.png`
+            );
+        } else {
+            this.owner.figure.loadImage(
+                `resources/room/texture/game/figure/none.png`
+            );
+        }
     }
 
     /** 设置frame */
@@ -502,6 +548,9 @@ export abstract class PlayerComp extends Laya.Script {
 
     /** 翻面状态 */
     public set skip(value: boolean) {
+        if (this.player.skip !== value) {
+            this.playFaceAni('fanmian');
+        }
         this.player.skip = value;
         if (this.room.game.options.mode === 'wars') {
             this.setFrame('diezhi', value);
@@ -516,9 +565,17 @@ export abstract class PlayerComp extends Laya.Script {
     /** 是否死亡 */
     public set death(value: boolean) {
         this.player.death = value;
-        //TODO 显示死亡图片
+        if (this.camp_mode === 'role') {
+            this.owner.death.loadImage(
+                `resources/room/texture/game/die/${this.role}.png`
+            );
+        } else {
+            const kingdom = this.kingdom.includes('ye') ? 'ye' : this.kingdom;
+            this.owner.death.loadImage(
+                `resources/room/texture/game/die/${kingdom}.png`
+            );
+        }
         this.owner.death.visible = value;
-        // this.owner.death.loadImage(``)
         this.owner.main.grayed = value;
     }
     public get death() {
@@ -596,7 +653,9 @@ export abstract class PlayerComp extends Laya.Script {
 
     /** 是否处于濒死状态 */
     public set indying(value: number) {
-        this.player.indying = value;
+        if (value !== 0) {
+            this.player.indying = value;
+        }
         this.setFrame('indying', value > 0);
     }
     public get indying() {
@@ -638,17 +697,18 @@ export abstract class PlayerComp extends Laya.Script {
     public async setEquip(data: GameCardId) {
         const card = this.player.room.getCard(data);
         if (card.type !== CardType.Equip) return;
-        const type: 31 | 32 | 33 | 34 | 35 | 36 = card.subtype as any;
-        const equip: UIEquip | UIEquipSelf | UIEquipHalf =
-            this.owner[`equip${type}`];
         if (!this.player.equipCards.includes(card)) {
             this.player.equipCards.push(card);
         }
-        equip.set(card);
-        Laya.Tween.create(equip)
-            .from('x', equip.x + 50)
-            .duration(500);
-        // .ease(Laya.Ease.expoInOut)
+        this.renderEquip();
+        // const type: 31 | 32 | 33 | 34 | 35 | 36 = card.subtype as any;
+        // const equip: UIEquip | UIEquipSelf | UIEquipHalf =
+        //     this.owner[`equip${type}`];
+        // equip.set(card);
+        // Laya.Tween.create(equip)
+        //     .from('x', equip.x + 50)
+        //     .duration(500);
+        // // .ease(Laya.Ease.expoInOut)
     }
 
     /** 移除装备牌
@@ -656,14 +716,35 @@ export abstract class PlayerComp extends Laya.Script {
     public async removeEquip(data: GameCardId) {
         const card = this.player.room.getCard(data);
         if (card.type !== CardType.Equip) return;
-        const type: 31 | 32 | 33 | 34 | 35 | 36 = card.subtype as any;
-        const equip: UIEquip | UIEquipSelf | UIEquipHalf =
-            this.owner[`equip${type}`];
         lodash.remove(this.player.equipCards, (v) => v === card);
-        equip?.set(undefined);
+        this.renderEquip();
+        const type: 31 | 32 | 33 | 34 | 35 | 36 = card.subtype as any;
+        // const equip: UIEquip | UIEquipSelf | UIEquipHalf =
+        //     this.owner[`equip${type}`];
+        // equip?.set(undefined);
     }
 
+    public abstract renderEquip(): void;
+
     public playFaceAni(ani: string, data: any = {}, addTo: any = this.owner) {
+        if (ani === 'fanmian') {
+            if (this.isSelf) {
+                const node = (this.owner as UISelfSeat).generlas;
+                Laya.Tween.create(node)
+                    .duration(600)
+                    .go('skewY', 0, 180)
+                    .then(() => {
+                        node.skewY = 0;
+                    });
+            } else {
+                Laya.Tween.create(this.owner)
+                    .duration(600)
+                    .go('skewY', 0, 180)
+                    .then(() => {
+                        this.owner.skewY = 0;
+                    });
+            }
+        }
         if (ani === 'chain') {
             this.owner.tiesuo.visible = true;
             const { to_state, damage_type = DamageType.None } = data;
@@ -685,74 +766,38 @@ export abstract class PlayerComp extends Laya.Script {
             }
             return;
         }
-        // if (ani === 'array') {
-        //     if (this.game.aliveCount < 4) return;
-        //     if (!data) return;
-        //     if (data.type === 'quene') {
-        //         const quene = this.game.getQueue(this.player);
-        //         const skill = this.game.skills.find(
-        //             (v) =>
-        //                 v.player === this.player &&
-        //                 v.effects.find((e) => e.hasTag(SkillTag.Array_Quene)) &&
-        //                 v.isOpen()
-        //         );
-        //         if (skill) {
-        //             const kingdom =
-        //                 this.kingdom === 'none' || this.kingdom.includes('ye')
-        //                     ? 'qun'
-        //                     : this.kingdom;
-        //             quene.forEach((v) => {
-        //                 const comp = this.room.players.get(v.playerId);
-        //                 if (comp) {
-        //                     comp.owner.zhenfa_icon.loadAtlas(
-        //                         `animation/zhenfa/icon/zhenfa_icon_${kingdom}.atlas`
-        //                     );
-        //                     comp.owner.zhenfa_icon.loadAtlas(
-        //                         `animation/zhenfa/zi/zhenfa_zi_${kingdom}.atlas`
-        //                     );
-        //                     comp.owner.zhenfa_icon.visible = true;
-        //                     comp.owner.zhenfa_zi.visible = true;
-        //                     comp.owner.clearTimer(comp, comp.endZhenfa);
-        //                     comp.owner.timerOnce(5000, comp, comp.endZhenfa);
-        //                 }
-        //             });
-        //         }
-        //     }
-        //     if (data.type === 'siege') {
-        //         const sieges = this.game.getSiege(this.player);
-        //         const self = sieges.find((v) => v.from.includes(this.player));
-        //         const skill = this.game.skills.find(
-        //             (v) =>
-        //                 v.player === this.player &&
-        //                 v.effects.find((e) => e.hasTag(SkillTag.Array_Quene)) &&
-        //                 v.isOpen()
-        //         );
-        //         if (sieges.length > 1 && skill && self) {
-        //             const kingdom =
-        //                 this.kingdom === 'none' || this.kingdom.includes('ye')
-        //                     ? 'qun'
-        //                     : this.kingdom;
-        //             sieges.forEach((s) => {
-        //                 s.from.forEach((v) => {
-        //                     const comp = this.room.players.get(v.playerId);
-        //                     if (comp) {
-        //                         comp.owner.zhenfa_jiaji.loadAtlas(
-        //                             `animation/zhenfa/jiaji/zhenfa_jiaji_${kingdom}.atlas`
-        //                         );
-        //                         comp.owner.zhenfa_jiaji.visible = true;
-        //                         comp.owner.clearTimer(comp, comp.endZhenfa);
-        //                         comp.owner.timerOnce(
-        //                             5000,
-        //                             comp,
-        //                             comp.endZhenfa
-        //                         );
-        //                     }
-        //                 });
-        //             });
-        //         }
-        //     }
-        //     return;
-        // }
+        if (ani === 'array') {
+            if (!data) return;
+            if (data.type === 'queue') {
+                const kingdom =
+                    this.kingdom === 'none' || this.kingdom.includes('ye')
+                        ? 'qun'
+                        : this.kingdom;
+                this.owner.zhenfa_icon.visible = true;
+                this.owner.zhenfa_zi.visible = true;
+                this.owner.zhenfa_icon.loadAtlas(
+                    `animation/zhenfa/icon/zhenfa_icon_${kingdom}.atlas`
+                );
+                this.owner.zhenfa_zi.loadAtlas(
+                    `animation/zhenfa/zi/zhenfa_zi_${kingdom}.atlas`
+                );
+                this.owner.clearTimer(this, this.endZhenfa);
+                this.owner.timerOnce(3000, this, this.endZhenfa);
+            }
+            if (data.type === 'siege') {
+                const kingdom =
+                    this.kingdom === 'none' || this.kingdom.includes('ye')
+                        ? 'qun'
+                        : this.kingdom;
+                this.owner.zhenfa_jiaji.visible = true;
+                this.owner.zhenfa_jiaji.loadAtlas(
+                    `animation/zhenfa/jiaji/zhenfa_jiaji_${kingdom}.atlas`
+                );
+                this.owner.clearTimer(this, this.endZhenfa);
+                this.owner.timerOnce(3000, this, this.endZhenfa);
+            }
+            return;
+        }
         if (ani === 'skilltext') {
             this.owner.skill_name.text = this.room.getTranslation(data.name);
             const x = this.isSelf ? 1788 : 80;
@@ -848,7 +893,7 @@ export abstract class PlayerComp extends Laya.Script {
     public endZhenfa() {
         this.owner.zhenfa_jiaji.visible = false;
         this.owner.zhenfa_icon.visible = false;
-        this.owner.zhenfa_icon.visible = false;
+        this.owner.zhenfa_zi.visible = false;
     }
 
     public set refreshMark(value: boolean | string) {
@@ -1000,18 +1045,19 @@ export abstract class PlayerComp extends Laya.Script {
                         node.set(`${key_text}[${text}]`);
                     } else if (Array.isArray(mark.value)) {
                         let text = '';
+                        const link = mark.options.link ?? '-';
                         mark.value.forEach((value) => {
                             if (typeof value === 'string') {
-                                text += sgs.getTranslation(value) + '-';
+                                text += sgs.getTranslation(value) + link;
                             } else if (typeof value === 'number') {
-                                text += value.toString() + '-';
+                                text += value.toString() + link;
                             } else if (typeof value === 'boolean') {
-                                text += value ? '是' : '否' + '-';
+                                text += value ? '是' : '否' + link;
                             } else if (
                                 Reflect.has(value, 'text') &&
                                 Reflect.has(value, 'values')
                             ) {
-                                text += this.room.getTranslation(value) + '-';
+                                text += this.room.getTranslation(value) + link;
                             }
                         });
                         node.set(
@@ -1019,7 +1065,9 @@ export abstract class PlayerComp extends Laya.Script {
                         );
                     } else if (typeof mark.value === 'string') {
                         node.set(
-                            `${key_text}[${sgs.getTranslation(mark.value)}]`
+                            `${key_text}[${this.room.getTranslation(
+                                mark.value
+                            )}]`
                         );
                     } else if (typeof mark.value === 'number') {
                         node.set(`${key_text}[${mark.value.toString()}]`);
@@ -1051,5 +1099,25 @@ export abstract class PlayerComp extends Laya.Script {
 
     onChatTimerEnd() {
         this.owner.paopao.visible = false;
+    }
+
+    //清空所有装备栏
+    clearEquipSlots() {
+        this.equips.forEach((slot) => slot.forEach((v) => v.set(undefined)));
+    }
+
+    //清空所有装备栏
+    clearEquipTypeSlots(slotIndex: number) {
+        this.equips[slotIndex].forEach((v) => v.set(undefined));
+    }
+
+    //设置单个装备栏
+    setEquipSlot(
+        slotIndex: number,
+        equipIndex: number,
+        equip: GameCard,
+        type: 0 | 1 = 0
+    ) {
+        this.equips[slotIndex][equipIndex].set(equip, type);
     }
 }

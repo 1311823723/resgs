@@ -190,7 +190,7 @@ export class ReduceHpEvent extends EventProcess {
     /** 扣减体力的角色 */
     player: GamePlayer;
     /** 扣减体力的数值 */
-    number: number;
+    number: number = 1;
 
     protected async init(): Promise<void> {
         await super.init();
@@ -304,6 +304,7 @@ export class ReduceHpEvent extends EventProcess {
     }
 
     protected async [`${EventTriggers.ReduceHpAfter}_After`]() {
+        if (this.data.buqu) return;
         if (this.player.inthp <= 0) {
             await this.room.dying({
                 player: this.player,

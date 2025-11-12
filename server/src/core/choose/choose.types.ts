@@ -3,6 +3,8 @@ import { VirtualCardData } from '../card/card.types';
 import { CardUseSkillData } from '../card/card.use';
 import { VirtualCard } from '../card/vcard';
 import { CustomString } from '../custom/custom.type';
+import { General } from '../general/general';
+import { GeneralId } from '../general/general.type';
 import { GamePlayer } from '../player/player';
 import { GameRoom } from '../room/room';
 import { WindowOptions } from '../room/room.types';
@@ -108,8 +110,22 @@ export interface ChooseDataBase<Item extends Object = any> {
         }[];
     }[];
 
+    data_1v1?: {
+        selectable: GeneralId[];
+        xianshou: GeneralId[];
+        houshou: GeneralId[];
+    };
+
+    data_3v3?: {
+        selectable: GeneralId[];
+        xianshou: GeneralId[];
+        houshou: GeneralId[];
+    };
+
     /** 客户端定义用于自动选择的方法 */
     auto_func?: () => void;
+    /** 刷新窗口中的按钮 */
+    render_buttons?: (buttons: string[]) => void;
 }
 
 export interface RequestOptionData {

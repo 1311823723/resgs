@@ -31,7 +31,8 @@ export class RoomJsonMixin {
                 key !== 'cost' &&
                 key !== 'req_result' &&
                 key !== 'req' &&
-                key !== 'effect'
+                key !== 'effect' &&
+                key !== 'choose'
             ) {
                 json[key] = data[key];
             }
@@ -60,7 +61,8 @@ export class RoomJsonMixin {
                 key !== 'cost' &&
                 key !== 'req_result' &&
                 key !== 'req' &&
-                key !== 'effect'
+                key !== 'effect' &&
+                key !== 'choose'
             ) {
                 data[key] = json[key];
             }

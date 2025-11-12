@@ -6,9 +6,16 @@ import {
 } from '../../../../core/card/card.types';
 import { VirtualCard } from '../../../../core/card/vcard';
 import { EventTriggers } from '../../../../core/event/triggers';
-import { NeedPlayCardData } from '../../../../core/event/types/event.play';
+import {
+    NeedPlayCardData,
+    PlayCardEvent,
+} from '../../../../core/event/types/event.play';
 import { PhaseEvent } from '../../../../core/event/types/event.turn';
-import { NeedUseCardData } from '../../../../core/event/types/event.use';
+import {
+    NeedUseCardData,
+    UseCardEvent,
+    UseEvent,
+} from '../../../../core/event/types/event.use';
 import { Phase } from '../../../../core/player/player.types';
 import { MoveCardReason } from '../../../../core/room/room.types';
 import { PriorityType, SkillTag } from '../../../../core/skill/skill.types';
@@ -137,11 +144,12 @@ chibaoshanhu_skill.addEffect(
         auto_log: 1,
         priorityType: PriorityType.Equip,
         trigger: EventTriggers.NeedUseCard3,
+        not_viewas: false,
         can_trigger(room, player, data: NeedUseCardData) {
             if (this.isOwner(player)) {
                 const canuses = room
                     .getReserveUpCards()
-                    .filter((v) => data.has(v.name, 0));
+                    .filter((v) => data.has(v.name));
                 if (canuses.length === 0) return false;
                 const uses = room.getHistorys(
                     sgs.DataType.UseSkillEvent,
@@ -171,17 +179,20 @@ chibaoshanhu_skill.addEffect(
                                 count: 1,
                                 selectable: room.getReserveUpCards(),
                                 filter(item, selected) {
-                                    return (
-                                        canuses.find(
-                                            (v) => v.name === item.name
-                                        ) &&
-                                        from.canUseCard(
+                                    const method = canuses.find(
+                                        (v) => v.name === item.name
+                                    );
+                                    if (method) {
+                                        const vcard =
                                             room.createVirtualCardByOne(
                                                 item,
                                                 false
-                                            )
-                                        )
-                                    );
+                                            );
+                                        vcard.custom.method =
+                                            method.method ?? 1;
+                                        return from.canUseCard(vcard);
+                                    }
+                                    return false;
                                 },
                                 onChange(type, item) {
                                     if (type === 'add') {
@@ -190,6 +201,10 @@ chibaoshanhu_skill.addEffect(
                                                 item,
                                                 false
                                             );
+                                        this._use_or_play_vcard.custom.method =
+                                            canuses.find(
+                                                (v) => v.name === item.name
+                                            )?.method ?? 1;
                                     }
                                 },
                             }),
@@ -202,53 +217,16 @@ chibaoshanhu_skill.addEffect(
                         },
                     };
                 },
-                choose: () => {
-                    const from = context.from;
-                    return {
-                        selectors: {
-                            card: room.createChooseCard({
-                                step: 1,
-                                count: 1,
-                                selectable: from.getSelfCards(),
-                            }),
-                        },
-                        options: {
-                            canCancle: false,
-                            showMainButtons: false,
-                            prompt: '赤宝珊瑚：请选择一张牌置入后备区',
-                            thinkPrompt: `赤宝珊瑚`,
-                        },
-                    };
-                },
             };
         },
-        async cost(room, data, context) {
+        async cost(room, data: UseCardEvent, context) {
             const { from } = context;
-            if (from.hasCardsInArea()) {
-                const req = await room.doRequest({
-                    player: from,
-                    get_selectors: {
-                        selectorId: this.getSelectorName('choose'),
-                        context,
-                    },
-                });
-                const cards = room.getResultCards(req);
-                return await room.removeCard({
-                    player: from,
-                    cards,
-                    puttype: CardPut.Up,
-                    source: data,
-                    reason: this.name,
-                    skill: this,
-                });
-            } else {
-                return await room.losehp({
-                    player: from,
-
-                    source: data,
-                    reason: this.name,
-                });
+            const effect = await room.addEffect('chibaoshanhu.delay', from);
+            if (effect) {
+                effect.setData('data', data);
+                effect.setData('equip', this.skill?.sourceEquip);
             }
+            return true;
         },
     })
 );
@@ -258,6 +236,7 @@ chibaoshanhu_skill.addEffect(
         auto_log: 1,
         priorityType: PriorityType.Equip,
         trigger: EventTriggers.NeedPlayCard3,
+        not_viewas: false,
         can_trigger(room, player, data: NeedPlayCardData) {
             if (this.isOwner(player)) {
                 const canuses = room
@@ -318,56 +297,107 @@ chibaoshanhu_skill.addEffect(
                         },
                     };
                 },
-                choose: () => {
-                    const from = context.from;
-                    return {
-                        selectors: {
-                            card: room.createChooseCard({
-                                step: 1,
-                                count: 1,
-                                selectable: from.getSelfCards(),
-                            }),
-                        },
-                        options: {
-                            canCancle: false,
-                            showMainButtons: false,
-                            prompt: '赤宝珊瑚：请选择一张牌置入后备区',
-                            thinkPrompt: `赤宝珊瑚`,
-                        },
-                    };
-                },
             };
         },
         async cost(room, data, context) {
             const { from } = context;
-            if (from.hasCardsInArea()) {
-                const req = await room.doRequest({
-                    player: from,
-                    get_selectors: {
-                        selectorId: this.getSelectorName('choose'),
-                        context,
-                    },
-                });
-                const cards = room.getResultCards(req);
-                return await room.removeCard({
-                    player: from,
-                    cards,
-                    puttype: CardPut.Up,
-                    source: data,
-                    reason: this.name,
-                    skill: this,
-                });
-            } else {
-                return await room.losehp({
-                    player: from,
-
-                    source: data,
-                    reason: this.name,
-                });
+            const effect = await room.addEffect('chibaoshanhu.delay', from);
+            if (effect) {
+                effect.setData('data', data);
+                effect.setData('equip', this.skill?.sourceEquip);
             }
+            return true;
         },
     })
 );
+
+export const chibaoshanhu_delay = sgs.TriggerEffect({
+    name: 'chibaoshanhu.delay',
+    trigger: [EventTriggers.CardBeUse, EventTriggers.CardBePlay],
+    can_trigger(room, player, data: UseEvent | PlayCardEvent) {
+        return this.isOwner(player) && data === this.getData('data');
+    },
+    context(room, player, data) {
+        return {
+            cards: [this.getData('equip')],
+        };
+    },
+    getSelectors(room, context) {
+        return {
+            choose: () => {
+                const card = context.cards.at(0);
+                const from = context.from;
+                return {
+                    selectors: {
+                        card: room.createChooseCard({
+                            step: 1,
+                            count: 1,
+                            selectable: from.getSelfCards(),
+                            filter(item, selected) {
+                                return item !== card;
+                            },
+                        }),
+                    },
+                    options: {
+                        canCancle: false,
+                        showMainButtons: true,
+                        prompt: '赤宝珊瑚：请选择一张牌置入后备区',
+                        thinkPrompt: `赤宝珊瑚`,
+                    },
+                };
+            },
+        };
+    },
+    async cost(room, data, context) {
+        const { from } = context;
+        if (
+            from.getSelfCards().filter((v) => v !== this.getData('equip'))
+                .length
+        ) {
+            const req = await room.doRequest({
+                player: from,
+                get_selectors: {
+                    selectorId: this.getSelectorName('choose'),
+                    context,
+                },
+            });
+            const cards = room.getResultCards(req);
+            return await room.removeCard({
+                player: from,
+                cards,
+                puttype: CardPut.Up,
+                source: data,
+                reason: this.name,
+                skill: this,
+            });
+        } else {
+            return await room.losehp({
+                player: from,
+
+                source: data,
+                reason: this.name,
+            });
+        }
+    },
+    lifecycle: [
+        {
+            trigger: EventTriggers.UseCardEnd3,
+            async on_exec(room, data) {
+                if (this.getData('data') === data) {
+                    await this.removeSelf();
+                }
+            },
+        },
+        {
+            trigger: EventTriggers.NeedPlayCard3,
+            async on_exec(room, data) {
+                if (this.getData('data') === data) {
+                    await this.removeSelf();
+                }
+            },
+        },
+    ],
+});
 
 chibaoshanhu_skill.addEffect(
     sgs.TriggerEffect({

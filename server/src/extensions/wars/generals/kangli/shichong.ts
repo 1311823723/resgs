@@ -111,9 +111,6 @@ haoshe.addEffect(
                                     selectable: room.reserveArea.cards,
                                     data_rows: room.getReserveRowDatas(),
                                     filter(item, selected) {
-                                        console.log(
-                                            item.subtype === context.subtype
-                                        );
                                         return (
                                             cards.includes(item) &&
                                             item.subtype === context.subtype

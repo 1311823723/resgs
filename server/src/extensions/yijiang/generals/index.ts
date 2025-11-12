@@ -1,4 +1,21 @@
 import { Gender } from '../../../core/general/general.type';
+import { chengong } from './yj1/chengong';
+import { lingtong } from './yj1/lingtong';
+import { zhangchunhua } from './yj1/zhangchunhua';
+import { bulianshi } from './yj2/bulianshi';
+import { xunyou } from './yj2/xunyou';
+import { liufeng } from './yj3/liufeng';
+import { manchong } from './yj3/manchong';
+import { guanping } from './yj3/guanping';
+import { zhangsong } from './yj4/zhangsong';
+import { jushou } from './yj4/jushou';
+import { caorui } from './yj5/caorui';
+import { qinmi } from './yj7/qinmi';
+import { rezhuhuan } from './yjre/zhuhuan';
+import { handang } from './yj2/handang';
+import { yufan } from './yj3/yufan';
+import { guyong } from './yj4/guyong';
+import { sundeng } from './yj6/sundeng';
 
 export const YiJIang1 = sgs.Package('YJ.2011');
 
@@ -15,12 +32,7 @@ YiJIang1.addGenerals([
         hp: 4,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'zhangchunhua',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Female,
-    }),
+    zhangchunhua,
     sgs.General({
         name: 'zhonghui',
         kingdom: 'wei',
@@ -45,12 +57,7 @@ YiJIang1.addGenerals([
         hp: 3,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'lingtong',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
+    lingtong,
     sgs.General({
         name: 'wuguotai',
         kingdom: 'wu',
@@ -69,23 +76,13 @@ YiJIang1.addGenerals([
         hp: 4,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'chengong',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    chengong,
 ]);
 
 export const YiJIang2 = sgs.Package('YJ.2012');
 
 YiJIang2.addGenerals([
-    sgs.General({
-        name: 'xunyou',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    xunyou,
     sgs.General({
         name: 'caozhang',
         kingdom: 'wei',
@@ -122,18 +119,8 @@ YiJIang2.addGenerals([
         hp: 4,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'bulianshi',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Female,
-    }),
-    sgs.General({
-        name: 'handang',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
+    bulianshi,
+    handang,
     sgs.General({
         name: 'liubiao',
         kingdom: 'qun',
@@ -163,42 +150,22 @@ YiJIang3.addGenerals([
         hp: 4,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'manchong',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'guanping',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
+    manchong,
+    guanping,
     sgs.General({
         name: 'jianyong',
         kingdom: 'shu',
         hp: 3,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'liufeng',
-        kingdom: 'shu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
+    liufeng,
     sgs.General({
         name: 'panzhangmazhong',
         kingdom: 'wu',
         hp: 4,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'yufan',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    yufan,
     sgs.General({
         name: 'zhuran',
         kingdom: 'wu',
@@ -252,18 +219,8 @@ YiJIang4.addGenerals([
         hp: 4,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'zhangsong',
-        kingdom: 'shu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
-    sgs.General({
-        name: 'guyong',
-        kingdom: 'wu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    zhangsong,
+    guyong,
     sgs.General({
         name: 'sunluban',
         kingdom: 'wu',
@@ -282,24 +239,13 @@ YiJIang4.addGenerals([
         hp: 3,
         gender: Gender.Female,
     }),
-    sgs.General({
-        name: 'jushou',
-        kingdom: 'qun',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    jushou,
 ]);
 
 export const YiJIang5 = sgs.Package('YJ.2015');
 
 YiJIang5.addGenerals([
-    sgs.General({
-        name: 'caorui',
-        kingdom: 'wei',
-        hp: 3,
-        gender: Gender.Male,
-        lord: true,
-    }),
+    caorui,
     sgs.General({
         name: 'caoxiu',
         kingdom: 'wei',
@@ -326,7 +272,7 @@ YiJIang5.addGenerals([
         gender: Gender.Female,
     }),
     sgs.General({
-        name: 'zhangyi',
+        name: 'zhangyi2',
         kingdom: 'shu',
         hp: 4,
         gender: Gender.Male,
@@ -391,12 +337,7 @@ YiJIang6.addGenerals([
         hp: 3,
         gender: Gender.Male,
     }),
-    sgs.General({
-        name: 'sundeng',
-        kingdom: 'wu',
-        hp: 4,
-        gender: Gender.Male,
-    }),
+    sundeng,
     sgs.General({
         name: 'cenhun',
         kingdom: 'wu',
@@ -438,12 +379,7 @@ YiJIang7.addGenerals([
         hp: 3,
         gender: Gender.Female,
     }),
-    sgs.General({
-        name: 'qinmi',
-        kingdom: 'shu',
-        hp: 3,
-        gender: Gender.Male,
-    }),
+    qinmi,
     sgs.General({
         name: 'xushi',
         kingdom: 'wu',
@@ -469,3 +405,6 @@ YiJIang7.addGenerals([
         gender: Gender.Male,
     }),
 ]);
+
+export const YiJiangRe = sgs.Package('YJ.RE');
+YiJiangRe.addGenerals([rezhuhuan]);

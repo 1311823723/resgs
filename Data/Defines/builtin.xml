@@ -1,0 +1,16 @@
+<module name="">
+  <constalias name="none" value="0"/>
+  <constalias name="spade" value="1"/>
+  <constalias name="heart" value="2"/>
+  <constalias name="club" value="3"/>
+  <constalias name="diamond" value="4"/>
+  <constalias name="red" value="1"/>
+  <constalias name="black" value="2"/>
+  <constalias name="fire" value="1"/>
+  <constalias name="thunder" value="2"/>
+  <constalias name="country" value="3"/>
+  <constalias name="recast" value="4"/>
+  <constalias name="transfer" value="5"/>
+  <constalias name="male" value="1"/>
+  <constalias name="female" value="2"/>
+</module>

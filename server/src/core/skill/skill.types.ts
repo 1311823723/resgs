@@ -47,7 +47,7 @@ export const enum PriorityType {
     Rule,
     /** 全局规则技能 */
     GlobalRule,
-    /** 用于刷新处理的技能 */
+    /** 用于刷新处理的技能(实际没用，改实现了。防止报错未删除) */
     Refresh,
 }
 
@@ -74,6 +74,10 @@ export const enum SkillTag {
     Secret,
     /** 持恒技 */
     Eternal,
+    /** 使命技 */
+    Mission,
+    ZhuShuai,
+    QianFeng,
 }
 
 export interface SkillData {
@@ -95,14 +99,14 @@ export interface SkillData {
     global: (this: Skill, room: GameRoom, to: GamePlayer) => boolean;
     /** 是否显示技能按钮 */
     visible: (this: Skill, room: GameRoom) => boolean;
+    /** 是否为规则技能 */
+    is_rule: boolean;
     /** 哪个装备的技能 */
     attached_equip: string;
     /** 哪些势力可以获得该技能，仅用于势力技 */
     attached_kingdom: string[];
     /** 包含的所有效果 */
     effects: string[];
-    /** 视为拥有的技能 */
-    regard_skills: string[];
 }
 
 export type CreateSkill = Partial<SkillData> & {
@@ -179,6 +183,8 @@ export interface TriggerEffectData {
     auto_directline: number;
     /** 屏蔽限定技特效 默认为false */
     exclues_limitAni: boolean;
+    /** 时机为需要使用牌时或需要打出牌时的技能是否视为转化技，默认为true */
+    not_viewas: boolean;
     /** 默认为mute，在未定义skill_cost选择方法时自动发动（国战模式下未明置的武将牌也会询问等同于设置为cost的效果）。
      * 设置为cost可以让该技能套一层询问是否发动。出牌阶段技能被设置为cost之后表示该技能必须要在出牌阶段发动一次 */
     forced: 'mute' | 'cost';
@@ -200,6 +206,13 @@ export interface TriggerEffectData {
         player: GamePlayer,
         data: EventData
     ) => any;
+    /** 可被忽略的觉醒条件 */
+    awakeCondition: (
+        this: TriggerEffect,
+        room: GameRoom,
+        player: GamePlayer,
+        data: EventData
+    ) => any;
     /** 在执行消耗和选择之前执行。可以在这里定义Context的内容 */
     context: (
         this: TriggerEffect,
@@ -207,6 +220,13 @@ export interface TriggerEffectData {
         player: GamePlayer,
         data: EventData
     ) => TriggerEffectContext;
+    /** 技能选择 */
+    choose: (
+        this: TriggerEffect,
+        room: GameRoom,
+        data: EventData,
+        context: TriggerEffectContext
+    ) => Promise<any>;
     /** 技能消耗 */
     cost: (
         this: TriggerEffect,
@@ -223,6 +243,7 @@ export interface TriggerEffectData {
     ) => Promise<void>;
 
     lifecycle: EffectLifecycle[];
+    assets: { url: string; type?: 'SPINE' | 'HIERARCHY' }[];
 }
 
 export type CreateTriggerEffect = Partial<
@@ -258,6 +279,8 @@ export enum StateEffectType {
     Regard_CardData,
     /** 视为唯一大势力 */
     Regard_OnlyBig,
+    /** 视为唯一大势力_最终结果 */
+    Regard_OnlyBig_Fixed,
     /** 无次数限制 */
     TargetMod_PassTimeCheck,
     /** 不计入次数的限制 */
@@ -266,8 +289,10 @@ export enum StateEffectType {
     TargetMod_CorrectTime,
     /** 无距离限制 */
     TargetMod_PassDistanceCheck,
-    /** 修改卡牌选择限制 */
-    TargetMod_CardLimit,
+    /** 修改卡牌选择数量限制 */
+    TargetMod_CardLimit_ChooseCount,
+    /** 修改卡牌选择距离限制 */
+    TargetMod_CardLimit_Distance,
     /** 技能失效 */
     Skill_Invalidity,
     /** 如手牌般使用 */
@@ -536,6 +561,11 @@ export interface StateEffectData extends StateEffectKey {
         this: StateEffect,
         player: GamePlayer
     ) => boolean;
+    [StateEffectType.Regard_OnlyBig_Fixed]: (
+        this: StateEffect,
+        player: GamePlayer,
+        result: string[]
+    ) => boolean;
     /** 视为某势力 */
     [StateEffectType.Regard_Kingdom]: (
         this: StateEffect,
@@ -569,11 +599,17 @@ export interface StateEffectData extends StateEffectKey {
         card: VirtualCard,
         target: GamePlayer
     ) => boolean;
-    [StateEffectType.TargetMod_CardLimit]: (
+    /** 修改卡牌的选择数量限制 */
+    [StateEffectType.TargetMod_CardLimit_ChooseCount]: (
         this: StateEffect,
         from: GamePlayer,
         card: VirtualCard
     ) => ChooseResultCount;
+    [StateEffectType.TargetMod_CardLimit_Distance]: (
+        this: StateEffect,
+        from: GamePlayer,
+        card: VirtualCard
+    ) => number;
     /** 技能失效 */
     [StateEffectType.Skill_Invalidity]: (
         this: StateEffect,
@@ -619,6 +655,7 @@ export interface StateEffectData extends StateEffectKey {
     ) => GamePlayer | GamePlayer[];
 
     lifecycle: EffectLifecycle[];
+    assets: { url: string; type?: 'SPINE' | 'HIERARCHY' }[];
 }
 
 export type CreateStateEffect = Partial<

@@ -9,6 +9,7 @@ import { DamageEvent } from '../../../../core/event/types/event.damage';
 import { DieEvent } from '../../../../core/event/types/event.die';
 import { UseCardEvent } from '../../../../core/event/types/event.use';
 import { General } from '../../../../core/general/general';
+import { GamePlayer } from '../../../../core/player/player';
 import { MoveCardReason } from '../../../../core/room/room.types';
 import {
     PriorityType,
@@ -167,7 +168,6 @@ feilong_skill.addEffect(
                 if (
                     damage &&
                     damage.channel?.name === 'sha' &&
-                    damage.reason === 'sha' &&
                     damage.source.is(sgs.DataType.UseCardEvent) &&
                     damage.source.from === player
                 ) {
@@ -221,35 +221,60 @@ feilong_skill.addEffect(
                     .getResult(req, 'general')
                     .result.at(0) as General;
                 if (general) {
-                    target.setProperty('death', false);
-                    room.broadcast({
-                        type: 'MsgPlayFaceAni',
-                        player: target.playerId,
-                        ani: 'fuhuo',
-                    });
-                    await room.delay(1);
-                    target.setProperty('kingdom', from.kingdom);
-                    await room.change({
-                        player: target,
-                        general: 'head',
-                        to_general: general,
-                        source: data,
-                        reason: this.name,
-                    });
-                    await room.remove({
-                        player: target,
-                        general: target.deputy,
-                        source: data,
-                        reason: this.name,
-                    });
-                    target.changeHp(2);
-                    await room.drawCards({
-                        player: target,
-                        source: data,
-                        reason: this.name,
-                    });
+                    const effect = await room.addEffect('feilong.delay');
+                    effect.setData('from', from);
+                    effect.setData('target', target);
+                    effect.setData('general', general);
                 }
             }
         },
     })
 );
+
+export const feilong_delay = sgs.TriggerEffect({
+    name: 'feilong.delay',
+    trigger: EventTriggers.AllEventEnd,
+    priorityType: PriorityType.GlobalRule,
+    can_trigger(room, player, data) {
+        return (
+            this.getData<GamePlayer>('target') &&
+            this.getData<General>('general') &&
+            this.getData<GamePlayer>('from')
+        );
+    },
+    async effect(room, data, context) {
+        const from = this.getData<GamePlayer>('from');
+        const target = this.getData<GamePlayer>('target');
+        const general = this.getData<General>('general');
+        if (from && target && general) {
+            target.setProperty('death', false);
+            room.broadcast({
+                type: 'MsgPlayFaceAni',
+                player: target.playerId,
+                ani: 'fuhuo',
+            });
+            await room.delay(1);
+            target.setProperty('kingdom', from.kingdom);
+            await room.change({
+                player: target,
+                general: 'head',
+                to_general: general,
+                source: data,
+                reason: this.name,
+            });
+            await room.remove({
+                player: target,
+                general: target.deputy,
+                source: data,
+                reason: this.name,
+            });
+            target.changeHp(2);
+            await room.drawCards({
+                player: target,
+                source: data,
+                reason: this.name,
+            });
+        }
+        await this.removeSelf();
+    },
+});

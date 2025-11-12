@@ -27,14 +27,19 @@ zhiheng.addEffect(
             return {
                 skill_cost: () => {
                     const from = context.from;
+                    const mark = from.getMark('#yemingzhu_level');
                     return {
                         selectors: {
                             card: room.createDropCards(from, {
                                 step: 1,
-                                count: from.getMark('#yemingzhu_level')
-                                    ? [1, -1]
-                                    : [1, from.maxhp],
+                                count: mark ? [1, -1] : [1, from.maxhp],
                                 selectable: from.getSelfCards(),
+                                filter(item, selected) {
+                                    if (mark) {
+                                        return item.name !== 'dinglanyemingzhu';
+                                    }
+                                    return true;
+                                },
                             }),
                         },
                         options: {

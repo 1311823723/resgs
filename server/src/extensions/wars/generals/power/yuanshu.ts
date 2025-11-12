@@ -5,7 +5,11 @@ import { PhaseEvent } from '../../../../core/event/types/event.turn';
 import { UseCardEvent } from '../../../../core/event/types/event.use';
 import { Gender } from '../../../../core/general/general.type';
 import { GamePlayer } from '../../../../core/player/player';
-import { PriorityType, SkillTag } from '../../../../core/skill/skill.types';
+import {
+    PriorityType,
+    SkillTag,
+    StateEffectType,
+} from '../../../../core/skill/skill.types';
 
 export const yuanshu = sgs.General({
     name: 'wars.yuanshu',

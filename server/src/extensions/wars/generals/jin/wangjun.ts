@@ -24,7 +24,6 @@ chengliu.addEffect(
         getSelectors(room, context) {
             return {
                 skill_cost: () => {
-                    const effect = context.effect;
                     const from = context.from;
                     return {
                         selectors: {
@@ -43,17 +42,16 @@ chengliu.addEffect(
                             canCancle: true,
                             showMainButtons: true,
                             prompt: '乘流：你可以选择一名装备区牌数少于你的角色，对他造成1点伤害',
-                            thinkPrompt: effect.name,
+                            thinkPrompt: this.name,
                         },
                     };
                 },
                 cac: () => {
-                    const effect = context.effect;
                     return room.createCac({
                         canCancle: true,
                         showMainButtons: true,
                         prompt: `乘流：你可以交换装备区里的牌，然后可以再对装备区牌数小于你的角色造成1点伤害`,
-                        thinkPrompt: effect.name,
+                        thinkPrompt: this.name,
                     });
                 },
             };

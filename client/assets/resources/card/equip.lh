@@ -4,19 +4,62 @@
   "_$runtime": "res://d898dbbc-89d7-42fa-bf31-8db313e61bc6",
   "_$type": "GWidget",
   "name": "equip",
-  "width": 140,
-  "height": 19,
+  "width": 224,
+  "height": 30,
   "anchorX": 0.5,
   "anchorY": 0.5,
+  "controllers": {
+    "_$type": "Record",
+    "mode": {
+      "_$type": "Controller",
+      "pages": [
+        "comp",
+        "half"
+      ]
+    }
+  },
+  "_$comp": [
+    {
+      "_$type": "9865351d-f61b-4be8-88df-c727c305fc27",
+      "scriptPath": "../src/comps/ChooseItemComp.ts",
+      "clickNode": {
+        "_$ref": "kao9ls4v"
+      },
+      "selectedImage": [
+        {
+          "_$ref": "2339avug"
+        }
+      ],
+      "canClickMask": {
+        "_$ref": "fq2h3iqk"
+      },
+      "isButton": null
+    }
+  ],
   "_$child": [
     {
       "_$id": "lrp736bh",
       "_$var": true,
       "_$type": "GImage",
       "name": "img",
-      "width": 140,
-      "height": 19,
-      "src": "res://2792fde6-2bbb-4a19-9b61-931d572af68c",
+      "width": 224,
+      "height": 30,
+      "gears": [
+        {
+          "_$type": "GearNumber",
+          "controller": {
+            "_$ref": "kao9ls4v",
+            "_$ctrl": "mode"
+          },
+          "propPath": "width",
+          "values": {
+            "0": 224,
+            "1": 112,
+            "_$type": "Record"
+          }
+        }
+      ],
+      "src": "res://35de72aa-6aea-4646-928c-0ddc1cdcae3c",
       "autoSize": false
     },
     {
@@ -24,10 +67,24 @@
       "_$var": true,
       "_$type": "GImage",
       "name": "number",
-      "x": 105,
-      "y": -4,
+      "x": 172,
+      "y": -6,
       "width": 27,
       "height": 28,
+      "scaleX": 1.5,
+      "scaleY": 1.5,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "lrp736bh"
+          },
+          "data": [
+            9,
+            0
+          ]
+        }
+      ],
       "src": "res://84af6c7d-d5a9-400d-89c6-fda93ce2a2bc",
       "autoSize": false
     },
@@ -36,11 +93,156 @@
       "_$var": true,
       "_$type": "GImage",
       "name": "suit",
-      "x": 121,
-      "y": 1,
+      "x": 193,
+      "y": 2,
       "width": 21,
       "height": 17,
+      "scaleX": 1.5,
+      "scaleY": 1.5,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "lrp736bh"
+          },
+          "data": [
+            9,
+            0
+          ]
+        }
+      ],
       "src": "res://5d59695e-dd0f-4d6c-93e6-5b21456b5640",
+      "autoSize": false
+    },
+    {
+      "_$id": "q9wmcyqj",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "txt",
+      "x": 32,
+      "y": 1,
+      "width": 29,
+      "height": 30,
+      "text": "",
+      "font": "res://8ae4865e-6dbb-4f4d-b468-472f51a672ba",
+      "fontSize": 25,
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "_$id": "9emxiw6h",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "cardname",
+      "x": 55,
+      "y": 2,
+      "width": 130,
+      "height": 30,
+      "gears": [
+        {
+          "_$type": "GearNumber",
+          "controller": {
+            "_$ref": "kao9ls4v",
+            "_$ctrl": "mode"
+          },
+          "propPath": "x",
+          "values": {
+            "0": 55,
+            "1": 32,
+            "_$type": "Record"
+          }
+        },
+        {
+          "_$type": "GearNumber",
+          "controller": {
+            "_$ref": "kao9ls4v",
+            "_$ctrl": "mode"
+          },
+          "propPath": "width",
+          "values": {
+            "0": 130,
+            "1": 40,
+            "_$type": "Record"
+          }
+        },
+        {
+          "_$type": "GearNumber",
+          "controller": {
+            "_$ref": "kao9ls4v",
+            "_$ctrl": "mode"
+          },
+          "propPath": "fontSize",
+          "values": {
+            "0": 25,
+            "1": 20,
+            "_$type": "Record"
+          }
+        }
+      ],
+      "text": "",
+      "font": "res://8ae4865e-6dbb-4f4d-b468-472f51a672ba",
+      "fontSize": 25,
+      "align": "center",
+      "valign": "middle",
+      "overflow": "hidden",
+      "leading": 0,
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "strokeColor": "#ffffff"
+    },
+    {
+      "_$id": "fq2h3iqk",
+      "_$var": true,
+      "_$type": "GWidget",
+      "name": "canClick",
+      "width": 224,
+      "height": 30,
+      "visible": false,
+      "background": {
+        "_$type": "DrawRectCmd",
+        "fillColor": "rgba(0,0,0,0.49019607843137253)"
+      },
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "lrp736bh"
+          },
+          "data": [
+            1,
+            0,
+            2,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "_$id": "2339avug",
+      "_$type": "GMovieClip",
+      "name": "isSelected",
+      "width": 224,
+      "height": 30,
+      "visible": false,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "lrp736bh"
+          },
+          "data": [
+            1,
+            0,
+            2,
+            0
+          ]
+        }
+      ],
+      "src": "res://b224e225-d2c3-4da9-8e80-f273610c9622",
       "autoSize": false
     }
   ]

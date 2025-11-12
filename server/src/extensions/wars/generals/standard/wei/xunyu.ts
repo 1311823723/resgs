@@ -138,7 +138,7 @@ quhu.addEffect(
                 source: data,
                 reason: this.name,
                 reqOptions: {
-                    prompt: `quhu_pindian`,
+                    prompt: `@quhu`,
                     thinkPrompt: this.name,
                 },
             });
@@ -184,5 +184,5 @@ xunyu.addSkill(jieming);
 xunyu.addSkill(quhu);
 
 sgs.loadTranslation({
-    ['quhu_pindian']: '驱虎，请选择一张牌拼点',
+    ['@quhu']: '驱虎，请选择一张牌拼点',
 });

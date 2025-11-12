@@ -112,6 +112,7 @@ dangpan.addEffect(
     sgs.TriggerEffect({
         tag: [SkillTag.Lock],
         auto_log: 1,
+        audio: [],
         priorityType: PriorityType.General,
         trigger: EventTriggers.CauseDamaged,
         can_trigger(room, player, data: DamageEvent) {
@@ -121,8 +122,19 @@ dangpan.addEffect(
                 (data.to.isYexinjia() || data.to.hasNoneOpen())
             );
         },
-        async cost(room, data, context) {
+        async cost(room, data: DamageEvent, context) {
             const { from } = context;
+            if (data.to.isYexinjia()) {
+                room.broadcast({
+                    type: 'None',
+                    audio: 'generals/xl/xl.huliehuyuan/dangpan2.mp3',
+                });
+            } else {
+                room.broadcast({
+                    type: 'None',
+                    audio: 'generals/xl/xl.huliehuyuan/dangpan1.mp3',
+                });
+            }
             return await room.drawCards({
                 player: from,
                 source: data,

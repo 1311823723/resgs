@@ -13,6 +13,9 @@ client/bin/js/bundles
 client/src/core
 client/src/extensions
 
+# Tools
+Tools
+
 # Node modules
 node_modules/
 **/node_modules/

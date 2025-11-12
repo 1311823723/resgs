@@ -31,7 +31,7 @@ const wugufengdeng_action1 = sgs.TriggerEffect({
                     options: {
                         canCancle: false,
                         showMainButtons: false,
-                        prompt: 'wugufengdeng_choose',
+                        thinkPrompt: '五谷丰登',
                     },
                 };
             },
@@ -46,7 +46,7 @@ const wugufengdeng_action1 = sgs.TriggerEffect({
     },
     async cost(room, data: UseCardEvent, context) {
         const { from } = data;
-        const cards = await room.getNCards(room.aliveCount);
+        const cards = await room.getNCards(data.targetCount);
         await room.puto({
             player: from,
             cards,

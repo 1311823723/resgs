@@ -61,6 +61,16 @@
       "name": "table",
       "width": 1920,
       "height": 1080,
+      "controllers": {
+        "_$type": "Record",
+        "page": {
+          "_$type": "Controller",
+          "pages": [
+            "",
+            ""
+          ]
+        }
+      },
       "gears": [
         {
           "_$type": "GearDisplay",
@@ -92,65 +102,159 @@
               "_$var": true,
               "_$type": "GTextField",
               "name": "roomname",
-              "x": 91,
+              "x": 35,
               "y": 16,
-              "width": 214,
+              "width": 335,
               "height": 35,
               "text": "房间名字七个字",
               "fontSize": 30,
-              "color": "#ffffff"
+              "color": "#ffffff",
+              "align": "center"
             },
             {
-              "_$id": "94l3myck",
-              "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+              "_$id": "9bq0t860",
               "_$var": true,
-              "name": "btn_look",
-              "active": true,
-              "x": 4,
-              "y": 52,
-              "visible": true,
-              "width": 108,
-              "height": 50,
-              "title": "进入旁观"
+              "_$type": "GButton",
+              "name": "btn_roominfo",
+              "x": 2,
+              "y": 67,
+              "width": 100,
+              "height": 38,
+              "controllers": {
+                "_$type": "Record",
+                "button": {
+                  "_$type": "Controller",
+                  "pages": [
+                    "up",
+                    "down",
+                    "over",
+                    "selectedOver"
+                  ]
+                }
+              },
+              "title": "房间信息",
+              "titleColor": "#ffffff",
+              "titleFontSize": 20,
+              "titleWidget": {
+                "_$ref": "m311kb1f"
+              },
+              "selectedController": {
+                "_$ref": "yeli3fly",
+                "_$ctrl": "page"
+              },
+              "_$child": [
+                {
+                  "_$id": "m311kb1f",
+                  "_$type": "GTextField",
+                  "name": "title",
+                  "width": 100,
+                  "height": 38,
+                  "text": "房间信息",
+                  "fontSize": 20,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "valign": "middle"
+                },
+                {
+                  "_$id": "pi345j7s",
+                  "_$type": "GWidget",
+                  "name": "btn_bg",
+                  "width": 100,
+                  "height": 38,
+                  "background": {
+                    "_$type": "DrawRoundRectCmd",
+                    "lb": 0,
+                    "rb": 0,
+                    "lineWidth": 2,
+                    "lineColor": "#ffffff"
+                  },
+                  "gears": [
+                    {
+                      "_$type": "GearDisplay",
+                      "controller": {
+                        "_$ref": "yeli3fly",
+                        "_$ctrl": "page"
+                      },
+                      "pages": [
+                        0
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
-              "_$id": "w3bkm01m",
-              "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+              "_$id": "chkm9l1l",
               "_$var": true,
-              "name": "btn_exit",
-              "active": true,
-              "x": 298,
-              "y": 51,
-              "visible": true,
-              "width": 108,
-              "height": 50,
-              "title": "退出房间"
-            },
-            {
-              "_$id": "zqoncojk",
-              "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
-              "_$var": true,
-              "name": "btn_option",
-              "active": true,
-              "x": 104,
-              "y": 52,
-              "visible": true,
-              "width": 108,
-              "height": 50,
-              "title": "房间设置"
-            },
-            {
-              "_$id": "2si5zf93",
-              "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
-              "_$var": true,
-              "name": "btn_setting",
-              "active": true,
-              "x": 201,
-              "y": 52,
-              "visible": true,
-              "width": 108,
-              "height": 50,
-              "title": "游戏设置"
+              "_$type": "GButton",
+              "name": "btn_players",
+              "x": 101,
+              "y": 67,
+              "width": 100,
+              "height": 38,
+              "controllers": {
+                "_$type": "Record",
+                "button": {
+                  "_$type": "Controller",
+                  "pages": [
+                    "up",
+                    "down",
+                    "over",
+                    "selectedOver"
+                  ]
+                }
+              },
+              "title": "玩家列表",
+              "titleColor": "#ffffff",
+              "titleFontSize": 20,
+              "titleWidget": {
+                "_$ref": "07ynnrdo"
+              },
+              "selectedController": {
+                "_$ref": "yeli3fly",
+                "_$ctrl": "page"
+              },
+              "selectedPage": 1,
+              "_$child": [
+                {
+                  "_$id": "07ynnrdo",
+                  "_$type": "GTextField",
+                  "name": "title",
+                  "width": 100,
+                  "height": 38,
+                  "text": "玩家列表",
+                  "fontSize": 20,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "valign": "middle"
+                },
+                {
+                  "_$id": "cfhpb0vh",
+                  "_$type": "GWidget",
+                  "name": "btn_bg",
+                  "width": 100,
+                  "height": 38,
+                  "background": {
+                    "_$type": "DrawRoundRectCmd",
+                    "lb": 0,
+                    "rb": 0,
+                    "lineWidth": 2,
+                    "lineColor": "#ffffff"
+                  },
+                  "gears": [
+                    {
+                      "_$type": "GearDisplay",
+                      "controller": {
+                        "_$ref": "yeli3fly",
+                        "_$ctrl": "page"
+                      },
+                      "pages": [
+                        1
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_$id": "fio9xv3m",
@@ -161,6 +265,18 @@
               "y": 109,
               "width": 392,
               "height": 549,
+              "gears": [
+                {
+                  "_$type": "GearDisplay",
+                  "controller": {
+                    "_$ref": "yeli3fly",
+                    "_$ctrl": "page"
+                  },
+                  "pages": [
+                    1
+                  ]
+                }
+              ],
               "layout": {
                 "type": 1
               },
@@ -190,6 +306,193 @@
                   "color": "#ffffff"
                 }
               ]
+            },
+            {
+              "_$id": "qtsoes4e",
+              "_$type": "GWidget",
+              "name": "roominfo",
+              "x": 8,
+              "y": 109,
+              "width": 392,
+              "height": 549,
+              "gears": [
+                {
+                  "_$type": "GearDisplay",
+                  "controller": {
+                    "_$ref": "yeli3fly",
+                    "_$ctrl": "page"
+                  },
+                  "pages": [
+                    0
+                  ]
+                }
+              ],
+              "_$child": [
+                {
+                  "_$id": "b5ofuw65",
+                  "_$var": true,
+                  "_$type": "GTextField",
+                  "name": "roominfo_txt",
+                  "width": 392,
+                  "height": 549,
+                  "text": "房间ID：{roomId=1000}\n游戏模式：{mode=国战}\n双将模式：{deputy=否}\n启用聊天：{chat=开启}\n最大人数：{playerCount=10}\n响应时间：{responsetime=10}\n选将时间：{choosetime=10}\n选将数量：{choosecount=10}\n手气卡：{choosetime=10}\n\n将池：{generals=1000}将\n\n牌堆：{cards=1000}张",
+                  "fontSize": 30,
+                  "color": "#ffffff",
+                  "templateVars": true
+                },
+                {
+                  "_$id": "lo4z1tkj",
+                  "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+                  "_$var": true,
+                  "name": "btn_generals_pool",
+                  "active": true,
+                  "x": 187,
+                  "y": 325,
+                  "visible": true,
+                  "width": 108,
+                  "height": 50,
+                  "title": "点击查看"
+                },
+                {
+                  "_$id": "iqfppdz1",
+                  "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+                  "_$var": true,
+                  "name": "btn_cards_pool",
+                  "active": true,
+                  "x": 187,
+                  "y": 392,
+                  "visible": true,
+                  "width": 108,
+                  "height": 50,
+                  "title": "点击查看"
+                },
+                {
+                  "_$id": "b78vrmrr",
+                  "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+                  "_$var": true,
+                  "name": "btn_update_settings",
+                  "active": true,
+                  "x": 0,
+                  "y": 464,
+                  "visible": true,
+                  "width": 148,
+                  "height": 50,
+                  "title": "修改房间设置"
+                },
+                {
+                  "_$id": "l9mvywrf",
+                  "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+                  "_$var": true,
+                  "name": "btn_update_settings_1",
+                  "active": true,
+                  "x": 149,
+                  "y": 464,
+                  "visible": true,
+                  "width": 108,
+                  "height": 50,
+                  "title": "一键喊话"
+                }
+              ]
+            },
+            {
+              "_$id": "kq2w1vet",
+              "_$var": true,
+              "_$type": "GButton",
+              "name": "btn_look",
+              "x": 269,
+              "y": 553,
+              "width": 126,
+              "height": 108,
+              "_mouseState": 2,
+              "controllers": {
+                "_$type": "Record",
+                "button": {
+                  "_$type": "Controller",
+                  "pages": [
+                    "up",
+                    "down",
+                    "over",
+                    "selectedOver"
+                  ]
+                }
+              },
+              "title": "进入旁观",
+              "_$child": [
+                {
+                  "_$id": "pbtbg23m",
+                  "_$type": "GImage",
+                  "name": "img_2",
+                  "width": 126,
+                  "height": 108,
+                  "gears": [
+                    {
+                      "_$type": "GearDisplay",
+                      "controller": {
+                        "_$ref": "kq2w1vet",
+                        "_$ctrl": "button"
+                      },
+                      "pages": [
+                        2
+                      ]
+                    }
+                  ],
+                  "src": "res://e576a910-0435-4660-a18a-68a43e2b9f68"
+                },
+                {
+                  "_$id": "guqft4oz",
+                  "_$type": "GImage",
+                  "name": "img_1",
+                  "width": 126,
+                  "height": 108,
+                  "gears": [
+                    {
+                      "_$type": "GearDisplay",
+                      "controller": {
+                        "_$ref": "kq2w1vet",
+                        "_$ctrl": "button"
+                      },
+                      "pages": [
+                        0
+                      ]
+                    }
+                  ],
+                  "src": "res://bafeb897-f2cc-4856-b258-0d4ac071e99e"
+                },
+                {
+                  "_$id": "jm0fnrti",
+                  "_$type": "GImage",
+                  "name": "img",
+                  "width": 126,
+                  "height": 108,
+                  "gears": [
+                    {
+                      "_$type": "GearDisplay",
+                      "controller": {
+                        "_$ref": "kq2w1vet",
+                        "_$ctrl": "button"
+                      },
+                      "pages": [
+                        1
+                      ]
+                    }
+                  ],
+                  "src": "res://25011aa5-8f59-402d-aba8-2217f18f743d"
+                }
+              ]
+            },
+            {
+              "_$id": "w3bkm01m",
+              "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+              "_$var": true,
+              "name": "btn_exit",
+              "active": true,
+              "x": 235,
+              "y": 111,
+              "visible": true,
+              "width": 168,
+              "height": 65,
+              "title": "退出房间",
+              "titleFontSize": 35
             }
           ]
         },
@@ -472,7 +775,9 @@
           "width": 1497,
           "height": 840,
           "layout": {
-            "type": 3
+            "type": 3,
+            "align": 1,
+            "valign": 1
           },
           "_$child": [
             {
@@ -481,8 +786,8 @@
               "_$var": true,
               "name": "table_player_0",
               "active": true,
-              "x": 0,
-              "y": 0,
+              "x": 4,
+              "y": 4,
               "visible": true
             },
             {
@@ -491,8 +796,8 @@
               "_$var": true,
               "name": "table_player_1",
               "active": true,
-              "x": 298,
-              "y": 0,
+              "x": 302,
+              "y": 4,
               "visible": true
             },
             {
@@ -501,8 +806,8 @@
               "_$var": true,
               "name": "table_player_2",
               "active": true,
-              "x": 596,
-              "y": 0,
+              "x": 600,
+              "y": 4,
               "visible": true
             },
             {
@@ -511,8 +816,8 @@
               "_$var": true,
               "name": "table_player_3",
               "active": true,
-              "x": 894,
-              "y": 0,
+              "x": 898,
+              "y": 4,
               "visible": true
             },
             {
@@ -521,8 +826,8 @@
               "_$var": true,
               "name": "table_player_4",
               "active": true,
-              "x": 1192,
-              "y": 0,
+              "x": 1196,
+              "y": 4,
               "visible": true
             },
             {
@@ -531,8 +836,8 @@
               "_$var": true,
               "name": "table_player_5",
               "active": true,
-              "x": 0,
-              "y": 416,
+              "x": 4,
+              "y": 420,
               "visible": true
             },
             {
@@ -541,8 +846,8 @@
               "_$var": true,
               "name": "table_player_6",
               "active": true,
-              "x": 298,
-              "y": 416,
+              "x": 302,
+              "y": 420,
               "visible": true
             },
             {
@@ -551,8 +856,8 @@
               "_$var": true,
               "name": "table_player_7",
               "active": true,
-              "x": 596,
-              "y": 416,
+              "x": 600,
+              "y": 420,
               "visible": true
             },
             {
@@ -561,8 +866,8 @@
               "_$var": true,
               "name": "table_player_8",
               "active": true,
-              "x": 894,
-              "y": 416,
+              "x": 898,
+              "y": 420,
               "visible": true
             },
             {
@@ -571,9 +876,156 @@
               "_$var": true,
               "name": "table_player_9",
               "active": true,
-              "x": 1192,
-              "y": 416,
+              "x": 1196,
+              "y": 420,
               "visible": true
+            }
+          ]
+        },
+        {
+          "_$id": "eov5ojg7",
+          "_$var": true,
+          "_$type": "GBox",
+          "name": "players_3v3",
+          "x": 8,
+          "y": 7,
+          "width": 1497,
+          "height": 840,
+          "visible": false,
+          "layout": {
+            "type": 3,
+            "rows": 3,
+            "columns": 3,
+            "columnGap": 100,
+            "align": 1
+          },
+          "_$child": [
+            {
+              "_$id": "rlv1z2pg",
+              "_$prefab": "474a553f-3ac9-445c-9018-d3caa3030365",
+              "_$var": true,
+              "name": "table_player_3v3_0",
+              "active": true,
+              "x": 202,
+              "y": 0,
+              "visible": true,
+              "_$child": [
+                {
+                  "_$override": "bwdqzire",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "_$id": "opm1tr6j",
+              "_$prefab": "474a553f-3ac9-445c-9018-d3caa3030365",
+              "_$var": true,
+              "name": "table_player_3v3_1",
+              "active": true,
+              "x": 600,
+              "y": 0,
+              "visible": true,
+              "_$child": [
+                {
+                  "_$override": "bwdqzire",
+                  "src": "res://758adf4d-2dd3-42ae-9fd2-9890db40068a",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "_$id": "79fheun7",
+              "_$prefab": "474a553f-3ac9-445c-9018-d3caa3030365",
+              "_$var": true,
+              "name": "table_player_3v3_2",
+              "active": true,
+              "x": 998,
+              "y": 0,
+              "visible": true,
+              "_$child": [
+                {
+                  "_$override": "bwdqzire",
+                  "src": "res://758adf4d-2dd3-42ae-9fd2-9890db40068a",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "_$id": "jld0u39n",
+              "_$prefab": "474a553f-3ac9-445c-9018-d3caa3030365",
+              "_$var": true,
+              "name": "table_player_3v3_3",
+              "active": true,
+              "x": 202,
+              "y": 416,
+              "visible": true,
+              "_$child": [
+                {
+                  "_$override": "bwdqzire",
+                  "src": "res://d4310389-f5ac-4024-9e19-599f9b860138",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "_$id": "ojvmex28",
+              "_$prefab": "474a553f-3ac9-445c-9018-d3caa3030365",
+              "_$var": true,
+              "name": "table_player_3v3_4",
+              "active": true,
+              "x": 600,
+              "y": 416,
+              "visible": true,
+              "_$child": [
+                {
+                  "_$override": "bwdqzire",
+                  "src": "res://f8f68bdd-6a42-41e6-b728-6362d7050b8d",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "_$id": "r7kmi89a",
+              "_$prefab": "474a553f-3ac9-445c-9018-d3caa3030365",
+              "_$var": true,
+              "name": "table_player_3v3_5",
+              "active": true,
+              "x": 998,
+              "y": 416,
+              "visible": true,
+              "_$child": [
+                {
+                  "_$override": "bwdqzire",
+                  "src": "res://f8f68bdd-6a42-41e6-b728-6362d7050b8d",
+                  "visible": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_$id": "miht503e",
+          "_$prefab": "8fc0b8ca-8137-4596-8426-44a52ce624a1",
+          "_$var": true,
+          "name": "chat",
+          "active": true,
+          "x": 13,
+          "y": 848,
+          "width": 1102,
+          "height": 217,
+          "visible": true,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "yje2n0gv"
+              },
+              "data": [
+                3,
+                0,
+                16,
+                0
+              ]
             }
           ]
         }
@@ -595,32 +1047,6 @@
           },
           "pages": [
             1
-          ]
-        }
-      ]
-    },
-    {
-      "_$id": "miht503e",
-      "_$prefab": "8fc0b8ca-8137-4596-8426-44a52ce624a1",
-      "_$var": true,
-      "name": "chat",
-      "active": true,
-      "x": 13,
-      "y": 931,
-      "width": 1102,
-      "height": 134,
-      "visible": true,
-      "relations": [
-        {
-          "_$type": "Relation",
-          "target": {
-            "_$ref": "yje2n0gv"
-          },
-          "data": [
-            3,
-            0,
-            16,
-            0
           ]
         }
       ]
@@ -758,12 +1184,26 @@
           "_$var": true,
           "name": "leave",
           "active": true,
-          "x": 239,
+          "x": 360,
           "y": 223,
           "visible": true,
           "width": 151,
           "height": 54,
           "title": "退出房间",
+          "titleFontSize": 30
+        },
+        {
+          "_$id": "r5v1hoyt",
+          "_$prefab": "1dd1b68b-7014-4f25-b642-e20a3cbb4713",
+          "_$var": true,
+          "name": "kadun",
+          "active": true,
+          "x": 138,
+          "y": 223,
+          "visible": true,
+          "width": 151,
+          "height": 54,
+          "title": "解决卡顿",
           "titleFontSize": 30
         },
         {

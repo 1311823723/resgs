@@ -5,6 +5,7 @@
  * resources/room/cc_ani/shichangshi_skill.lh
  */
 export class shichangshiBase extends Laya.Sprite {
+    public shichangshi_body!: Laya.Sprite;
     public shichangshi_bagua!: Laya.Sprite;
     public scs_effect_0!: Laya.Sprite;
     public scs_effect_1!: Laya.Sprite;
@@ -16,6 +17,5 @@ export class shichangshiBase extends Laya.Sprite {
     public scs_effect_7!: Laya.Sprite;
     public scs_effect_8!: Laya.Sprite;
     public scs_effect_9!: Laya.Sprite;
-    public shichangshi_body!: Laya.Sprite;
 }
 

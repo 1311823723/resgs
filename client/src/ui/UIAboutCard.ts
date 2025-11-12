@@ -140,13 +140,9 @@ export class UIAboutCard extends UIAboutCardBase {
         if (card.attr.includes(CardAttr.Transferable)) {
             this.skill_t.text += `\n※此牌可用于合纵`;
         }
-        const reg = new RegExp(
-            `${Object.keys(sgs.concept[sgs.lang]).join('|')}`,
-            'g'
+        this.skill_t.text = sgs.utils.replaceKeywordsWithLinksRegex(
+            this.skill_t.text
         );
-        this.skill_t.text = this.skill_t.text.replaceAll(reg, (match) => {
-            return `<a href="${match}"><b>${match}</b></a>`;
-        });
         this.skill_t.on(Laya.Event.LINK, (e: any) => {
             this.concept.visible = true;
             this.concept.text = sgs.getConcept(e) + '\n(点击关闭)';

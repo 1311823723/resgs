@@ -35,7 +35,10 @@ export class UISkillButton extends UISkillButtonBase {
         if (skill.effects.every((v) => v.hasTag(SkillTag.Lock))) {
             image = 'resources/buttons/texture/lock2.png';
         }
-        if (skill.effects.find((v) => v.hasTag(SkillTag.Awake))) {
+        if (
+            skill.effects.find((v) => v.hasTag(SkillTag.Awake)) ||
+            skill.effects.find((v) => v.hasTag(SkillTag.Mission))
+        ) {
             image = 'resources/buttons/texture/awake.png';
         }
         if (skill.effects.find((v) => v.hasTag(SkillTag.Limit))) {

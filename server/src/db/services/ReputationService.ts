@@ -10,7 +10,7 @@ export class ReputationService {
     //初始化信誉分
     private async ensureReputationInitialized(username: string): Promise<void> {
         const user = await this.collection.findOne({ username });
-        if (!user) throw new Error('User not found');
+        if (!user) return;
         if (user.profile.reputationScore === undefined) {
             await this.collection.updateOne(
                 { username },
@@ -37,7 +37,7 @@ export class ReputationService {
     ): Promise<number> {
         await this.ensureReputationInitialized(username);
         const user = await this.collection.findOne({ username });
-        if (!user) throw new Error('User not found');
+        if (!user) return;
         const currentScore = user.profile?.reputationScore ?? 100;
         let newScore = Math.max(0, currentScore - score);
 
@@ -61,7 +61,7 @@ export class ReputationService {
     ): Promise<number> {
         await this.ensureReputationInitialized(username);
         const user = await this.collection.findOne({ username });
-        if (!user) throw new Error('User not found');
+        if (!user) return;
         const currentScore = user.profile?.reputationScore ?? 100;
         let newScore = Math.max(110, currentScore - score);
         await this.collection.updateOne(

@@ -6,12 +6,14 @@ import {
     GameRequest,
     PlayPhaseResule,
 } from '../../core/choose/choose.types';
+import { ChooseCardData } from '../../core/choose/types/choose.card';
+import { ChoosePlayerData } from '../../core/choose/types/choose.player';
 import { CustomString } from '../../core/custom/custom.type';
 import { EventTriggers } from '../../core/event/triggers';
 import { GamePlayer } from '../../core/player/player';
 import { TriggerEffect } from '../../core/skill/effect';
 import { UICard } from '../../ui/UICard';
-import { UIEquipSelf } from '../../ui/UIEquipSelf';
+import { UIEquip } from '../../ui/UIEquip';
 import { UIGameRoom } from '../../ui/UIGameRoom';
 import { UIOptionButton } from '../../ui/UIOptionButton';
 import { UISkillButton } from '../../ui/UISkillButton';
@@ -151,7 +153,7 @@ export class GameChooseComp extends Laya.Script {
                 if (!v.skill) return;
                 v.item.onClick(undefined);
                 if (
-                    v instanceof UIEquipSelf &&
+                    v instanceof UIEquip &&
                     this.skill_ui &&
                     this.skill_ui !== v
                 ) {
@@ -256,7 +258,7 @@ export class GameChooseComp extends Laya.Script {
         //刷新一次技能按钮
         this.game.skills.forEach((v) => {
             if (
-                v instanceof UIEquipSelf &&
+                v instanceof UIEquip &&
                 // this.skill &&
                 this.skill_ui === v
             ) {
@@ -503,10 +505,10 @@ export class GameChooseComp extends Laya.Script {
     }
 
     //当前选中的技能对应的按钮
-    skill_ui: UISkillButton | UIEquipSelf | UICard;
+    skill_ui: UISkillButton | UIEquip | UICard;
 
     onSkillButtonClick(
-        ui: UISkillButton | UIEquipSelf | UICard,
+        ui: UISkillButton | UIEquip | UICard,
         handles: string[],
         reqs: GameRequest[]
     ) {
@@ -635,8 +637,32 @@ export class GameChooseComp extends Laya.Script {
                                     )
                                 ),
                             };
+                            const newSelectors = this.game.game.getSelectors(
+                                v.get_selectors.selectorId,
+                                v.get_selectors.context
+                            );
+                            if (newSelectors) {
+                                const _target_key =
+                                    newSelectors?.selectors &&
+                                    Object.keys(newSelectors.selectors).find(
+                                        (v) =>
+                                            newSelectors.selectors[v].type ===
+                                            'player'
+                                    );
+                                const targetSelector =
+                                    _target_key &&
+                                    (newSelectors.selectors[
+                                        _target_key
+                                    ] as ChoosePlayerData);
+                                if (!targetSelector) {
+                                    selectors.context.target_selector =
+                                        v.get_selectors;
+                                }
+                            } else {
+                                selectors.context.target_selector =
+                                    v.get_selectors;
+                            }
                             selectors.context.card_selector = v.get_selectors;
-                            selectors.context.target_selector = v.get_selectors;
                             selectors.context.options = v.options;
                             v.get_selectors = selectors;
                             this.game.game.fillRequest(v);

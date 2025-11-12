@@ -1,3 +1,4 @@
+import { GamePlayer } from '../player/player';
 import { GameRoom } from '../room/room';
 import { TriggerEffect } from '../skill/effect';
 import { GameCard } from './card';
@@ -50,6 +51,7 @@ export class VirtualCard {
 
     /** 通过转化使用或打出的 */
     public transform: TriggerEffect;
+    public useFrom: GamePlayer;
 
     public sourceData: SourceData;
 

@@ -11,6 +11,7 @@ export class CustomLobbyRoom extends LobbyRoom {
         this.state = new LobbyState();
         this.setMetadata({ name: 'Main Lobby' });
         this.autoDispose = false;
+        this.setSeatReservationTime(60);
     }
 
     onAuth(client: Client<any, any>, options: any, context: AuthContext) {
@@ -35,7 +36,7 @@ export class CustomLobbyRoom extends LobbyRoom {
         //检测重连
         const player = UserManager.inst.onlinePlayers[username];
         if (player) {
-            const room = Object.values(player.rooms).find(
+            const room = Object.values(player.rooms).findLast(
                 (v) => !!v.reconnectToken
             );
             if (room) {

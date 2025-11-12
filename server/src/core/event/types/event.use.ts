@@ -65,6 +65,8 @@ export class NeedUseCardData extends EventData {
     noPlayDirectLine?: boolean = false;
     /** 结算次数 */
     effectTimes?: number = 1;
+    /** 是否立即使用 */
+    useNow: boolean = true;
 
     /** 检测是否是否包含指定的牌 */
     has(name: string, method?: number) {
@@ -115,12 +117,14 @@ export class PreUseCardData extends EventData {
     reqOptions?: RequestOptionData;
     /** 是否已经使用过牌 */
     used?: UseCardEvent | UseCardToCardEvent;
+    cancel: boolean = false;
 
     /** 不播放指向线 */
     noPlayDirectLine?: boolean = false;
     /** 结算次数 */
     effectTimes?: number = 1;
-    transform: TriggerEffect;
+    /** 是否立即使用 */
+    useNow: boolean = true;
 
     /** 获取特殊的prompt定义 */
     public get_prompt(): { prompt?: CustomString; thinkPrompt?: CustomString } {
@@ -221,6 +225,16 @@ export class PreUseCardData extends EventData {
             if (!method) return v.name === name;
             else return v.name === name && v.method === method;
         });
+    }
+
+    async handleUse() {
+        if (this.cancel) {
+            return false;
+        }
+        if (this.used && !this.used.isComplete) {
+            await this.used.exec();
+        }
+        return this.used;
     }
 }
 
@@ -352,7 +366,7 @@ export class UseCardEvent extends EventProcess {
     /** 目标列表的对应关系 */
     public targetList: TargetListItem[] = [];
     /** 使用牌的技能 */
-    protected card_skill: CardUseSkillData;
+    public card_skill: CardUseSkillData;
     /** 目标自增ID */
     protected targetIndex = 1;
     /** 目标角色数 */
@@ -361,6 +375,11 @@ export class UseCardEvent extends EventProcess {
     }
     /** 不能响应的角色 */
     public cantResponse: GamePlayer[] = [];
+
+    /** 是否可以对所有目标排序 */
+    public canSort: boolean = true;
+    /** 采用顺时针结算 */
+    public clockwise: boolean = false;
 
     /** 修改该牌的效果 */
     public effect: (
@@ -395,12 +414,39 @@ export class UseCardEvent extends EventProcess {
             EventTriggers.UseCardEnd2,
             EventTriggers.UseCardEnd3,
         ];
-        await this.card_skill.onuse.call(this.card_skill, this.room, this);
         let viewas: VirtualCardData;
         if (this.card.transform || this.skill) {
             viewas = this.card.vdata;
         }
         this.data.subcards = this.card.subcards.slice();
+        if (this.canSort && this.card.name !== 'jiedaosharen') {
+            this.room.sortResponse(this.targets);
+        }
+        //客户端播放相关动画
+        //指向线
+        if (!this.noPlayDirectLine) {
+            this.room.directLine(this.from, this.targets);
+        }
+        //语音和动画
+        const a = this.from.getCardUseAniAndAudio(this.card.sourceData);
+        this.room.broadcast({
+            type: 'MsgPlayFaceAni',
+            player: this.from.playerId,
+            ani: a.ani_name,
+            audio: this.card.transform || this.skill ? undefined : a.audio_url,
+            log: {
+                text: '#UseCard',
+                values: [
+                    { type: 'player', value: this.from.playerId },
+                    { type: 'vcard', value: this.card.vdata },
+                    {
+                        type: '[player]',
+                        value: this.room.getPlayerIds(this.targets),
+                    },
+                ],
+            },
+        });
+        await this.card_skill.onuse.call(this.card_skill, this.room, this);
         //将所有实体牌置入处理区
         await this.room.moveCards({
             move_datas: [
@@ -419,12 +465,6 @@ export class UseCardEvent extends EventProcess {
             source: this,
             reason: 'use',
         });
-        this.room.sortResponse(this.targets);
-        //客户端播放相关动画
-        //指向线
-        if (!this.noPlayDirectLine) {
-            this.room.directLine(this.from, this.targets);
-        }
         //使用牌移动到处理区动画
         if (this.card.subcards.length === 0) {
             this.room.broadcast({
@@ -450,25 +490,6 @@ export class UseCardEvent extends EventProcess {
                 ],
             });
         }
-        //语音和动画
-        const a = this.from.getCardUseAniAndAudio(this.card.sourceData);
-        this.room.broadcast({
-            type: 'MsgPlayFaceAni',
-            player: this.from.playerId,
-            ani: a.ani_name,
-            audio: this.card.transform || this.skill ? undefined : a.audio_url,
-            log: {
-                text: '#UseCard',
-                values: [
-                    { type: 'player', value: this.from.playerId },
-                    { type: 'vcard', value: this.card.vdata },
-                    {
-                        type: '[player]',
-                        value: this.room.getPlayerIds(this.targets),
-                    },
-                ],
-            },
-        });
         //生成目标对应关系
         if (!this.targetList.length) {
             const targets = this.targets.slice();
@@ -574,6 +595,7 @@ export class UseCardEvent extends EventProcess {
                         },
                     ],
                 });
+                this.card.useFrom = this.from;
             } else {
                 this.room.deleteVirtualCard(this.card);
             }
@@ -689,6 +711,10 @@ export class UseCardEvent extends EventProcess {
     }
 
     protected async [`${EventTriggers.BeOffset}_After`]() {
+        this.from.mvp_score.use_card +=
+            sgs.card_score[
+                `${this.card.name}${this.card.custom.method ?? 1}`
+            ]?.[2] ?? 0;
         if (this.eventTriggers.length === 0) {
             this.current.target.setProperty('inresponse', false);
             this.current = undefined;
@@ -713,6 +739,14 @@ export class UseCardEvent extends EventProcess {
                 this
             );
         }
+        this.from.mvp_score.use_card +=
+            ((sgs.card_score[
+                `${this.card.name}${this.card.custom.method ?? 1}`
+            ]?.[0] ?? 0) +
+                (sgs.card_score[
+                    `${this.card.name}${this.card.custom.method ?? 1}`
+                ]?.[1] ?? 0)) /
+            2;
         this.current.target.setProperty('inresponse', false);
         this.current = undefined;
         this.isFirstTarget = false;
@@ -791,9 +825,13 @@ export class UseCardEvent extends EventProcess {
 
     /** 将对应关系的目标列表排序 */
     public sort() {
-        const targets = this.room.sortResponse([
+        if (!this.canSort) return;
+        const players = [
             ...new Set(this.targetList.map((v) => v.target).filter((v) => v)),
-        ]);
+        ];
+        const targets = this.clockwise
+            ? this.room.sortClockwise(players)
+            : this.room.sortResponse(players);
         const array: typeof this.targetList = [];
         targets.forEach((v) => {
             array.push(
@@ -814,6 +852,15 @@ export class UseCardEvent extends EventProcess {
     /** 令当前目标无效 */
     public async invalidCurrent() {
         this.current.invalid = true;
+        return this;
+    }
+
+    /** 令目标无效 */
+    public async invalidTargets(targets: GamePlayer[]) {
+        targets.forEach((v) => {
+            const t = this.targetList.find((target) => target.target === v);
+            if (t) t.invalid = true;
+        });
         return this;
     }
 
@@ -898,7 +945,7 @@ export class UseCardToCardEvent extends EventProcess {
     /** 目标卡牌 */
     public current: TargetCardListItem;
     /** 使用牌的技能 */
-    protected card_skill: CardUseSkillData;
+    public card_skill: CardUseSkillData;
     /** 不能响应的角色 */
     public cantResponse: GamePlayer[] = [];
 
@@ -944,6 +991,23 @@ export class UseCardToCardEvent extends EventProcess {
         if (this.card.transform || this.skill) {
             viewas = this.card.vdata;
         }
+        this.data.subcards = this.card.subcards.slice();
+        //语音和动画
+        const a = this.from.getCardUseAniAndAudio(this.card.sourceData);
+        this.room.broadcast({
+            type: 'MsgPlayFaceAni',
+            player: this.from.playerId,
+            ani: a.ani_name,
+            audio: this.card.transform || this.skill ? undefined : a.audio_url,
+            log: {
+                text: '#UseCard',
+                values: [
+                    { type: 'player', value: this.from.playerId },
+                    { type: 'vcard', value: this.card.vdata },
+                    { type: 'vcard', value: this.current.target.vdata },
+                ],
+            },
+        });
         //将所有实体牌置入处理区
         await this.room.moveCards({
             move_datas: [
@@ -962,7 +1026,6 @@ export class UseCardToCardEvent extends EventProcess {
             source: this,
             reason: 'use',
         });
-        this.data.subcards = this.card.subcards.slice();
         //使用牌移动到处理区动画
         if (this.card.subcards.length === 0) {
             this.room.broadcast({
@@ -988,22 +1051,6 @@ export class UseCardToCardEvent extends EventProcess {
                 ],
             });
         }
-        //语音和动画
-        const a = this.from.getCardUseAniAndAudio(this.card.sourceData);
-        this.room.broadcast({
-            type: 'MsgPlayFaceAni',
-            player: this.from.playerId,
-            ani: a.ani_name,
-            audio: this.card.transform || this.skill ? undefined : a.audio_url,
-            log: {
-                text: '#UseCard',
-                values: [
-                    { type: 'player', value: this.from.playerId },
-                    { type: 'vcard', value: this.card.vdata },
-                    { type: 'vcard', value: this.current.target.vdata },
-                ],
-            },
-        });
     }
 
     protected async [`${EventTriggers.UseCardReady}_After`]() {
@@ -1035,6 +1082,10 @@ export class UseCardToCardEvent extends EventProcess {
     }
 
     protected async [`${EventTriggers.BeOffset}_After`]() {
+        this.from.mvp_score.use_card +=
+            sgs.card_score[
+                `${this.card.name}${this.card.custom.method ?? 1}`
+            ]?.[2] ?? 0;
         this.isEnd = true;
     }
 
@@ -1054,6 +1105,14 @@ export class UseCardToCardEvent extends EventProcess {
                 this
             );
         }
+        this.from.mvp_score.use_card +=
+            ((sgs.card_score[
+                `${this.card.name}${this.card.custom.method ?? 1}`
+            ]?.[0] ?? 0) +
+                (sgs.card_score[
+                    `${this.card.name}${this.card.custom.method ?? 1}`
+                ]?.[1] ?? 0)) /
+            2;
         this.current = undefined;
     }
 
@@ -1086,7 +1145,7 @@ export class UseCardSpecialEvent extends EventProcess {
     /** 目标 */
     public target: TargetListItem;
     /** 使用牌的技能 */
-    protected card_skill: CardUseSkillData;
+    public card_skill: CardUseSkillData;
 
     /** 不能响应的角色 */
     public cantResponse: GamePlayer[] = [];
@@ -1126,6 +1185,7 @@ export class UseCardSpecialEvent extends EventProcess {
         if (this.card.transform || this.skill) {
             viewas = this.card.vdata;
         }
+        this.data.subcards = this.card.subcards.slice();
         //将所有实体牌置入处理区
         await this.room.moveCards({
             move_datas: [
@@ -1146,7 +1206,6 @@ export class UseCardSpecialEvent extends EventProcess {
             source: this,
             reason: 'use',
         });
-        this.data.subcards = this.card.subcards.slice();
         //使用牌移动到处理区动画
         if (this.card.subcards.length === 0) {
             this.room.broadcast({
@@ -1202,6 +1261,12 @@ export class UseCardSpecialEvent extends EventProcess {
     }
 
     protected async [`${EventTriggers.BeOffset}_After`]() {
+        if (this.card.useFrom) {
+            this.card.useFrom.mvp_score.use_card +=
+                sgs.card_score[
+                    `${this.card.name}${this.card.custom.method ?? 1}`
+                ]?.[2] ?? 0;
+        }
         this.isEnd = true;
         this.target.target.setProperty('inresponse', false);
     }
@@ -1213,6 +1278,16 @@ export class UseCardSpecialEvent extends EventProcess {
             this.target,
             this
         );
+        if (this.card.useFrom) {
+            this.card.useFrom.mvp_score.use_card +=
+                ((sgs.card_score[
+                    `${this.card.name}${this.card.custom.method ?? 1}`
+                ]?.[0] ?? 0) +
+                    (sgs.card_score[
+                        `${this.card.name}${this.card.custom.method ?? 1}`
+                    ]?.[1] ?? 0)) /
+                2;
+        }
         this.target.target.setProperty('inresponse', false);
     }
 

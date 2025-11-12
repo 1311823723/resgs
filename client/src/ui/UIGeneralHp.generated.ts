@@ -7,5 +7,6 @@
 export class UIGeneralHpBase extends Laya.GWidget {
     public hp_left!: Laya.GImage;
     public hp_right!: Laya.GImage;
+    public img!: Laya.GImage;
 }
 

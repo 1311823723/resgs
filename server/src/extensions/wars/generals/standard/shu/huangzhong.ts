@@ -1,4 +1,5 @@
 import { EventTriggers } from '../../../../../core/event/triggers';
+import { DamageEvent } from '../../../../../core/event/types/event.damage';
 import { UseCardEvent } from '../../../../../core/event/types/event.use';
 import { Gender } from '../../../../../core/general/general.type';
 import { Phase } from '../../../../../core/player/player.types';
@@ -97,8 +98,8 @@ liegong_v2025.addEffect(
                 data.from === player
             ) {
                 const phase = room.getCurrentPhase();
-                if (phase.isOwner(player, Phase.Play)) {
-                    const target = data.current.target;
+                const target = data.current.target;
+                if (phase.isOwner(player, Phase.Play) && target) {
                     const count = target.getHandCards().length;
                     return count >= player.hp || count <= player.range;
                 }
@@ -114,10 +115,16 @@ liegong_v2025.addEffect(
             return await data.targetCantResponse(targets);
         },
         async effect(room, data: UseCardEvent, context) {
-            const { from } = context;
-            const count = from.getHandCards().length;
+            const {
+                from,
+                targets: [target],
+            } = context;
+            const count = target.getHandCards().length;
             if (count >= from.hp && count <= from.range) {
-                data.baseDamage += 1;
+                const effect = await room.addEffect('liegong.delay', from);
+                effect.setData('data', data);
+                effect.setData('target', target);
+                effect.setData('channel', data.card);
             }
         },
     })
@@ -133,5 +140,32 @@ liegong_v2025.addEffect(
         },
     })
 );
+
+export const liegong_delay = sgs.TriggerEffect({
+    name: 'liegong.delay',
+    trigger: EventTriggers.CauseDamage1,
+    can_trigger(room, player, data: DamageEvent) {
+        return (
+            this.isOwner(player) &&
+            this.getData('target') === data.to &&
+            this.getData('channel') === data.channel
+        );
+    },
+    async cost(room, data: DamageEvent, context) {
+        data.number++;
+        await this.removeSelf();
+        return true;
+    },
+    lifecycle: [
+        {
+            trigger: EventTriggers.UseCardEnd3,
+            async on_exec(room, data) {
+                if (this.getData('data') === data) {
+                    await this.removeSelf();
+                }
+            },
+        },
+    ],
+});
 
 huangzhong_v2025.addSkill(liegong_v2025);

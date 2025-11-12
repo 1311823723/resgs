@@ -43,34 +43,47 @@ yinghun.addEffect(
                             text: 'yinghun.drop',
                             values: [{ type: 'number', value: from.losshp }],
                         });
+                        return {
+                            selectors: {
+                                player: room.createChoosePlayer({
+                                    step: 2,
+                                    count: 1,
+                                    filter(item, selected) {
+                                        return item !== from;
+                                    },
+                                }),
+                                option: room.createChooseOptions({
+                                    step: 1,
+                                    count: 1,
+                                    selectable: options,
+                                }),
+                            },
+                            options: {
+                                canCancle: true,
+                                showMainButtons: false,
+                                prompt: `英魂，请选择一个选项并选择一名其他角色令其执行`,
+                                thinkPrompt: `英魂`,
+                            },
+                        };
                     } else {
-                        options.push('confirm');
+                        return {
+                            selectors: {
+                                player: room.createChoosePlayer({
+                                    step: 1,
+                                    count: 1,
+                                    filter(item, selected) {
+                                        return item !== from;
+                                    },
+                                }),
+                            },
+                            options: {
+                                canCancle: true,
+                                showMainButtons: true,
+                                prompt: `英魂，请选择一名其他角色让他摸一张牌，再弃置一张牌`,
+                                thinkPrompt: this.name,
+                            },
+                        };
                     }
-                    return {
-                        selectors: {
-                            player: room.createChoosePlayer({
-                                step: 1,
-                                count: 1,
-                                filter(item, selected) {
-                                    return item !== from;
-                                },
-                            }),
-                            option: room.createChooseOptions({
-                                step: 2,
-                                count: 1,
-                                selectable: options,
-                            }),
-                        },
-                        options: {
-                            canCancle: true,
-                            showMainButtons: false,
-                            prompt:
-                                from.losshp > 1
-                                    ? `英魂，请选择一名其他角色并选择一个选项令其执行`
-                                    : '英魂，请选择一名其他角色让他摸一张牌，再弃置一张牌',
-                            thinkPrompt: this.name,
-                        },
-                    };
                 },
                 choose: () => {
                     const target = context.targets.at(0);
@@ -100,8 +113,8 @@ yinghun.addEffect(
                 req_result,
             } = context;
             let result = req_result.results.option?.result as string[];
-            const drawnum = result.includes('yinghun.draw') ? from.losshp : 1;
-            const dropnum = result.includes('yinghun.drop') ? from.losshp : 1;
+            const drawnum = result?.includes('yinghun.draw') ? from.losshp : 1;
+            const dropnum = result?.includes('yinghun.drop') ? from.losshp : 1;
             context.count = dropnum;
             return await room.drawCards({
                 player: target,

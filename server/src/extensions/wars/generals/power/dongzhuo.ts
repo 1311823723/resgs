@@ -151,6 +151,7 @@ export const benghuai = sgs.Skill({
 
 benghuai.addEffect(
     sgs.TriggerEffect({
+        tag: [SkillTag.Lock],
         auto_log: 1,
         trigger: EventTriggers.EndPhaseStarted,
         can_trigger(room, player, data: PhaseEvent) {

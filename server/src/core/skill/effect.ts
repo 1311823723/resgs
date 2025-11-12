@@ -51,7 +51,7 @@ export abstract class Effect {
     public readonly room: GameRoom;
     /** 所属玩家 */
     public readonly player: GamePlayer | undefined;
-    /** 所属玩家 */
+    /** 所属技能 */
     public readonly skill: Skill | undefined;
     /** 每名玩家因此技能而视为拥有的技能 */
     public regardSkills: Map<GamePlayer, Skill[]> = new Map();
@@ -67,13 +67,32 @@ export abstract class Effect {
         if (state) {
             if (!this._invalids.includes(reason)) {
                 this._invalids.push(reason);
+                this.room.propertyChanges.push([
+                    'effect',
+                    this.id,
+                    'isInvalid',
+                    reason,
+                ]);
             }
         } else {
             lodash.remove(this._invalids, (v) => v === reason);
+            this.room.propertyChanges.push([
+                'effect',
+                this.id,
+                'isInvalid',
+                `!${reason}`,
+            ]);
+        }
+    }
+    public set isInvalid(reason: string) {
+        if (reason.at(0) === '!') {
+            this.setInvalids(reason.slice(1), false);
+        } else {
+            this.setInvalids(reason);
         }
     }
     /** 技能是否失效 */
-    public get isInvalid() {
+    public get isInvalid(): boolean {
         if (this.hasTag(SkillTag.Eternal)) return false;
         return (
             this._invalids.length > 0 ||
@@ -110,11 +129,26 @@ export abstract class Effect {
                 )
                     return false;
             }
+            //主帅技
+            if (this.hasTag(SkillTag.ZhuShuai)) {
+                if (this.player && !this.player.role?.includes('zhushuai'))
+                    return false;
+            }
+            //前锋
+            if (this.hasTag(SkillTag.QianFeng)) {
+                if (this.player && !this.player.role?.includes('qianfeng'))
+                    return false;
+            }
         }
         //限定技
         if (this.isLimit) {
             const limit = this.player?.getMark<string>(`@limit:${this.id}`);
             if (!limit || limit === '@limit-false') return false;
+        }
+        //觉醒技
+        if (this.isAwake) {
+            const awake = this.player?.getMark<string>(`@awake:${this.id}`);
+            if (!awake || awake === '@awake-false') return false;
         }
         //阵法技
         if (this.isArray) {
@@ -151,11 +185,13 @@ export abstract class Effect {
     }
 
     public async onLose() {
-        if ((this.isLimit && this, this.player)) {
-            this.player.removeMark(`@limit:${this.id}`);
-        }
-
         if (this.player) {
+            if (this.isLimit) {
+                this.player.removeMark(`@limit:${this.id}`);
+            }
+            if (this.isAwake) {
+                this.player.removeMark(`@awake:${this.id}`);
+            }
             this.data.mark.forEach((v) => {
                 this.player.removeMark(v);
             });
@@ -163,7 +199,7 @@ export abstract class Effect {
 
         const cards: GameCard[] = [];
         this.room.playerAlives.forEach((v) => {
-            //将所有因此技能移动至角色武将牌上和武将牌旁的牌置入弃牌堆
+            //将所有因此技能移动至角色武将牌上和自己武将牌旁的牌置入弃牌堆
             v.upArea.cards.forEach((c) => {
                 const move = this.room.getLastOneHistory(
                     sgs.DataType.MoveCardEvent,
@@ -173,15 +209,17 @@ export abstract class Effect {
                     cards.push(c);
                 }
             });
-            v.sideArea.cards.forEach((c) => {
-                const move = this.room.getLastOneHistory(
-                    sgs.DataType.MoveCardEvent,
-                    (d) => d.has(c)
-                );
-                if (move && this.name === move.reason) {
-                    cards.push(c);
-                }
-            });
+            if (v === this.player) {
+                v.sideArea.cards.forEach((c) => {
+                    const move = this.room.getLastOneHistory(
+                        sgs.DataType.MoveCardEvent,
+                        (d) => d.has(c)
+                    );
+                    if (move && this.name === move.reason) {
+                        cards.push(c);
+                    }
+                });
+            }
             //所有因此技能添加的标记失去
             const marks = Object.keys(v._mark).filter((key) => {
                 const mark = v._mark[key];
@@ -205,22 +243,35 @@ export abstract class Effect {
     }
 
     public async handle() {
-        if (this.isLimit && this.player) {
-            const visible = this.isOpen();
-            const limit =
-                this.player.getMark<string>(`@limit:${this.id}`) ??
-                '@limit-true';
-            this.player.setMark(`@limit:${this.id}`, limit, {
-                type: 'img',
-                visible: visible ? true : [this.player.playerId],
-                url: limit,
-            });
+        if (this.player) {
+            if (this.isLimit) {
+                const visible = this.isOpen();
+                const limit =
+                    this.player.getMark<string>(`@limit:${this.id}`) ??
+                    '@limit-true';
+                this.player.setMark(`@limit:${this.id}`, limit, {
+                    type: 'img',
+                    visible: visible ? true : [this.player.playerId],
+                    url: limit,
+                });
+            }
+            if (this.isAwake) {
+                const visible = this.isOpen();
+                const awake =
+                    this.player.getMark<string>(`@awake:${this.id}`) ??
+                    '@awake-true';
+                this.player.setMark(`@awake:${this.id}`, awake, {
+                    type: 'img',
+                    visible: visible ? true : [this.player.playerId],
+                    url: awake,
+                });
+            }
         }
 
         if (!this.isOpen()) {
             const cards: GameCard[] = [];
             this.room.playerAlives.forEach((v) => {
-                //将所有因此技能移动至角色武将牌上和武将牌旁的牌置入弃牌堆
+                //将所有因此技能移动至角色武将牌上和自己武将牌旁的牌置入弃牌堆
                 v.upArea.cards.forEach((c) => {
                     const move = this.room.getLastOneHistory(
                         sgs.DataType.MoveCardEvent,
@@ -230,15 +281,17 @@ export abstract class Effect {
                         cards.push(c);
                     }
                 });
-                v.sideArea.cards.forEach((c) => {
-                    const move = this.room.getLastOneHistory(
-                        sgs.DataType.MoveCardEvent,
-                        (d) => d.has(c)
-                    );
-                    if (move && this.name === move.reason) {
-                        cards.push(c);
-                    }
-                });
+                if (v === this.player) {
+                    v.sideArea.cards.forEach((c) => {
+                        const move = this.room.getLastOneHistory(
+                            sgs.DataType.MoveCardEvent,
+                            (d) => d.has(c)
+                        );
+                        if (move && this.name === move.reason) {
+                            cards.push(c);
+                        }
+                    });
+                }
                 //所有因此技能添加的标记失去
                 const marks = Object.keys(v._mark).filter((key) => {
                     const mark = v._mark[key];
@@ -275,7 +328,7 @@ export abstract class Effect {
 
     /** 是否为限定技 */
     public get isLimit() {
-        return this.data.tag?.includes(SkillTag.Limit) || this.isAwake;
+        return this.data.tag?.includes(SkillTag.Limit);
     }
 
     /** 是否为觉醒技 */
@@ -391,6 +444,17 @@ export class TriggerEffect extends Effect {
                 )
             );
             if (!can_trigger) return false;
+            if (!this.hasMark('ignore.awake')) {
+                const awake = Boolean(
+                    this.data.awakeCondition.call(
+                        this,
+                        this.room,
+                        data.triggerCurrent,
+                        data
+                    )
+                );
+                if (!awake) return false;
+            }
         }
         return true;
     }

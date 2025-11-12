@@ -63,7 +63,7 @@ qinggang.addEffect(
             } = context;
             const pindian = context.cost as PindianEvent;
             if (pindian.win === from) {
-                await data.invalidCurrent();
+                await data.cancleCurrent();
             }
             if (pindian.lose.includes(from)) {
                 await data.targetCantResponse([from]);

@@ -1,5 +1,10 @@
 sgs.GeneralSetting('xl.caozhi', {
     title: '白马落泞',
+    id: 'WEI026',
+    designer: '梦魇狂朝',
+    cv: '秦且歌',
+    painter: '苏摩',
+    script: '归零',
     rs: '崔妃 杨修',
     death_audio: '枯桑知天风，海水知天寒。',
     image_url: 'generals/xl/xl.caozhi/image',
@@ -41,6 +46,11 @@ sgs.GeneralSetting('xl.caozhi', {
 
 sgs.GeneralSetting('xl.cuifei', {
     title: '锦雀据棘',
+    id: 'WEI902',
+    designer: 'ゑゐ&梦魇狂朝',
+    cv: '乐乐常乐',
+    painter: '阿汉吉',
+    script: '归零',
     rs: '曹植',
     death_audio: '侯门似海，罗衣委尘……',
     image_url: 'generals/xl/xl.cuifei/image',
@@ -82,6 +92,11 @@ sgs.GeneralSetting('xl.cuifei', {
 
 sgs.GeneralSetting('xl.guansuo', {
     title: '拢营簪花',
+    id: 'SHU045',
+    designer: '续约&伯约&对勾对勾w',
+    cv: '苏子墨',
+    painter: 'deep',
+    script: '归零',
     rs: '王桃王悦',
     death_audio: '大义当前，岂可做儿女之态。',
     image_url: 'generals/xl/xl.guansuo/image',
@@ -138,6 +153,11 @@ sgs.GeneralSetting('xl.guansuo', {
 
 sgs.GeneralSetting('xl.wangtaowangyue', {
     title: '刀钗并舞',
+    id: 'SHU093',
+    designer: '对勾对勾w&续约',
+    cv: '乐乐常乐',
+    painter: '红花血月',
+    script: '归零',
     rs: '关索',
     death_audio: '恨不能与夫君再守此关。',
     image_url: 'generals/xl/xl.wangtaowangyue/image',
@@ -179,6 +199,11 @@ sgs.GeneralSetting('xl.wangtaowangyue', {
 
 sgs.GeneralSetting('xl.zhuju', {
     title: '舌嚼喉鲠',
+    id: 'WU902',
+    designer: '续约&ゑゐ',
+    cv: '凉辰',
+    painter: '率土之滨',
+    script: '归零',
     rs: '孙鲁育',
     death_audio: '望我一腔碧血，可转陛下之意。',
     image_url: 'generals/xl/xl.zhuju/image',
@@ -220,6 +245,11 @@ sgs.GeneralSetting('xl.zhuju', {
 
 sgs.GeneralSetting('xl.sunluyu', {
     title: '二宫堂燕',
+    id: 'WU043',
+    designer: '郑处龙',
+    cv: '乐乐常乐',
+    painter: '石蝉',
+    script: '归零',
     rs: '朱据',
     death_audio: '天理昭昭，姐姐终会自食其果……',
     image_url: 'generals/xl/xl.sunluyu/image',
@@ -261,6 +291,11 @@ sgs.GeneralSetting('xl.sunluyu', {
 
 sgs.GeneralSetting('xl.zhangze', {
     title: '卧虎',
+    id: 'QUN902',
+    designer: '这里是nya桑',
+    cv: '凉辰',
+    painter: '夜电皮卡丘',
+    script: '归零',
     rs: '陈慧谦',
     death_audio: '而今可卫土一方，吾已无所憾矣。',
     image_url: 'generals/xl/xl.zhangze/image',
@@ -302,6 +337,11 @@ sgs.GeneralSetting('xl.zhangze', {
 
 sgs.GeneralSetting('xl.chenhuiqian', {
     title: '哲鴷',
+    id: 'QUN903',
+    designer: '梦魇狂朝',
+    cv: '诸葛小叶',
+    painter: '千树',
+    script: '归零',
     rs: '张则',
     death_audio: '夫君若可去疴除弊，则百姓可安矣。',
     image_url: 'generals/xl/xl.chenhuiqian/image',
@@ -343,6 +383,11 @@ sgs.GeneralSetting('xl.chenhuiqian', {
 
 sgs.GeneralSetting('xl.shichong', {
     title: '金谷含悲',
+    id: 'JIN060',
+    designer: '梦魇狂朝',
+    cv: '苏子墨',
+    painter: '鱼俞木',
+    script: '归零',
     rs: '绿珠',
     death_audio: '今死东市，乃奴辈利吾家财耳!',
     image_url: 'generals/xl/xl.shichong/image',
@@ -384,6 +429,11 @@ sgs.GeneralSetting('xl.shichong', {
 
 sgs.GeneralSetting('xl.lvzhu', {
     title: '吹楼将坠',
+    id: 'JIN061',
+    designer: '梦魇狂朝',
+    cv: '诸葛小叶',
+    painter: '鱼俞木',
+    script: '归零',
     rs: '石崇',
     death_audio: '此祸皆由妾起，自当效死君前。',
     image_url: 'generals/xl/xl.lvzhu/image',
@@ -425,6 +475,11 @@ sgs.GeneralSetting('xl.lvzhu', {
 
 sgs.GeneralSetting('wars.zhongyan', {
     title: '紫闼飞莺',
+    id: 'JIN028',
+    designer: '梦魇狂朝',
+    cv: '楼倾司',
+    painter: '凡果',
+    script: '归零',
     rs: '王浑',
     death_audio: '此间天下人，皆分一斗之才。',
 
@@ -464,6 +519,11 @@ sgs.GeneralSetting('wars.zhongyan', {
 
 sgs.GeneralSetting('wars.wanghun', {
     title: '虚怀绥纳',
+    id: 'JIN035',
+    designer: '梦魇狂朝',
+    cv: '未知',
+    painter: '匠人绘',
+    script: '归零',
     rs: '钟琰',
     death_audio: '灭国之功本属我，奈何罔做他人衣。',
 

@@ -103,7 +103,7 @@ export const tianyi_states = sgs.StateEffect({
     [StateEffectType.TargetMod_PassDistanceCheck](from, card, target) {
         return this.isOwner(from) && card.name === 'sha';
     },
-    [StateEffectType.TargetMod_CardLimit](from, card) {
+    [StateEffectType.TargetMod_CardLimit_ChooseCount](from, card) {
         if (this.isOwner(from) && card.name === 'sha') {
             return [1, 2];
         }

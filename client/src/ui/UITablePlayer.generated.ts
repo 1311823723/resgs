@@ -15,5 +15,7 @@ export class UITablePlayerBase extends Laya.GWidget {
     public state!: Laya.GImage;
     public paopao!: UIPaoPao;
     public btn_tick!: UIOptionButton;
+    public btn_change!: UIOptionButton;
+    public role!: Laya.GImage;
 }
 

@@ -47,7 +47,7 @@ export const enum CardSuit {
     Diamond,
 }
 
-/** 卡牌点数 其中0为无点数 11/12/13/14/15分别为J/Q/K/小王/大王 */
+/** 卡牌点数 */
 export const enum CardNumber {
     None = -1,
     JOKER_BLACK = 0,

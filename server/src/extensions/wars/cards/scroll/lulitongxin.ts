@@ -41,8 +41,10 @@ export const lulitongxin = sgs.CardUse({
             reason: this.name,
         });
         if (!chain) {
+            const count = data.data.draw_count ?? 1;
             await room.drawCards({
                 player: current.target,
+                count,
                 source: data,
                 reason: this.name,
             });

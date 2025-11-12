@@ -30,6 +30,7 @@ zhimie.addEffect(
                 data.from &&
                 data.from === player &&
                 data.targetCount === 1 &&
+                data.targets.at(0) !== player &&
                 data.card &&
                 data.card.subtype === CardSubType.InstantScroll
             ) {

@@ -2,6 +2,7 @@
   "_$ver": 1,
   "_$id": "xn0zjsb9",
   "_$var": true,
+  "_$runtime": "res://14e71c45-753a-4443-9352-bd8fc9193455",
   "_$type": "GWidget",
   "name": "skin_animation",
   "x": 79,
@@ -19,6 +20,9 @@
       "y": 1,
       "width": 157,
       "height": 181,
+      "selection": {
+        "mode": 0
+      },
       "_$child": [
         {
           "_$id": "3h27nxvv",

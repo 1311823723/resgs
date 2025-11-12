@@ -10,7 +10,7 @@ import { ChoosePlayerData } from '../../core/choose/types/choose.player';
 import { UICard } from '../../ui/UICard';
 import { UIChooseCards } from '../../ui/UIChooseCards';
 import { UIChooseGeneralDual } from '../../ui/UIChooseGeneralDual';
-import { UIEquipSelf } from '../../ui/UIEquipSelf';
+import { UIEquip } from '../../ui/UIEquip';
 import { UIOptionButton } from '../../ui/UIOptionButton';
 import { UIRows } from '../../ui/UIRows';
 import { UISeat } from '../../ui/UISeat';
@@ -23,12 +23,12 @@ const { regClass, property } = Laya;
 @regClass()
 export class ChooseCardComp extends ScriptChooseComp<
     ChooseCardData,
-    UICard | UIEquipSelf
+    UICard | UIEquip
 > {
     /** 额外创建的卡牌 */
     public cards: UICard[] = [];
     /** 用到的装备 */
-    public equips: UIEquipSelf[] = [];
+    public equips: UIEquip[] = [];
 
     private toggleSelection(): void {
         if (!this.data || !this.data.selectable || !this.items) return;
@@ -74,9 +74,9 @@ export class ChooseCardComp extends ScriptChooseComp<
                     this.items.set(v, ui_card);
                     return;
                 }
-                const ui_equip = this.game.selfComp.equips.find(
-                    (e) => e.card === v
-                );
+                const ui_equip = this.game.selfComp.owner.equips.children.find(
+                    (e) => e instanceof UIEquip && e.card === v
+                ) as UIEquip;
                 if (ui_equip) {
                     this.items.set(v, ui_equip);
                     this.equips.push(ui_equip);
@@ -116,7 +116,9 @@ export class ChooseCardComp extends ScriptChooseComp<
             // this.owner.fanxuan.visible = true;
             // this.owner.fanxuan.on(Laya.Event.CLICK, this, this.toggleSelection);
         } else {
-            let window = this.game.window.getWindow(data.windowOptions?.id);
+            let window = this.game.window.getWindow(
+                data.windowOptions?.id
+            )?.content;
             if (!window) {
                 if (this.request.options.canCancle) {
                     data.windowOptions.buttons.push('cancle');
@@ -252,7 +254,9 @@ export class ChooseGeneralComp extends ScriptChooseComp<
             //TODO 折叠手牌
             //TODO 武将牌加入手牌
         } else {
-            let window = this.game.window.getWindow(data.windowOptions?.id);
+            let window = this.game.window.getWindow(
+                data.windowOptions?.id
+            )?.content;
             if (!window) {
                 if (this.request.options.canCancle) {
                     data.windowOptions.buttons.push('cancle');
@@ -272,6 +276,12 @@ export class ChooseGeneralComp extends ScriptChooseComp<
                 }
                 if (data.selecte_type === 'items') {
                     window.setItems(data.data_items);
+                }
+                if (data.selecte_type === '1v1') {
+                    window.set1v1Datas(data.data_1v1);
+                }
+                if (data.selecte_type === '3v3') {
+                    window.set3v3Datas(data.data_3v3);
                 }
             }
             const content = window.contentNode;
@@ -308,8 +318,10 @@ export class ChooseGeneralComp extends ScriptChooseComp<
     }
 
     des(): void {
+        if (!this.window) {
+            this.items.forEach((v) => v.destroy());
+        }
         super.des();
-        this.items.forEach((v) => v.destroy());
     }
 }
 
@@ -432,7 +444,9 @@ export class ChooseVCardComp extends ScriptChooseComp<ChooseVCardData, UICard> {
             // this.owner.fanxuan.visible = true;
             // this.owner.fanxuan.on(Laya.Event.CLICK, this, this.toggleSelection);
         } else {
-            let window = this.game.window.getWindow(data.windowOptions?.id);
+            let window = this.game.window.getWindow(
+                data.windowOptions?.id
+            )?.content;
             if (!window) {
                 if (this.request.options.canCancle) {
                     data.windowOptions.buttons.push('cancle');
@@ -519,7 +533,9 @@ export class ChooseCommandComp extends ScriptChooseComp<
                 this.game.card.addHandCards(this.cards);
             }
         } else {
-            let window = this.game.window.getWindow(data.windowOptions?.id);
+            let window = this.game.window.getWindow(
+                data.windowOptions?.id
+            )?.content;
             if (!window) {
                 if (this.request.options.canCancle) {
                     data.windowOptions.buttons.push('cancle');

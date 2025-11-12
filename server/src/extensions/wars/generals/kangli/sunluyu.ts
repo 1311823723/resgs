@@ -242,7 +242,6 @@ biebao.addEffect(
                 targets: [target],
             } = context;
             const min = Math.min(...room.playerAlives.map((v) => v.hp));
-            const players = room.playerAlives.filter((v) => v.hp === min);
             const req = await room.doRequest({
                 player: from,
                 get_selectors: {
@@ -258,22 +257,12 @@ biebao.addEffect(
             });
             const from_deputy = from.deputy;
             const target_deputy = target.deputy;
-            await room.change({
-                player: target,
-                general: 'deputy',
-                to_general: from_deputy,
-                source: data,
-                reason: this.name,
-                triggerNot: true,
-            });
-            await room.change({
-                player: from,
-                general: 'deputy',
-                to_general: target_deputy,
-                source: data,
-                reason: this.name,
-                triggerNot: true,
-            });
+            await room.swapGeneral(
+                [from, target],
+                [from_deputy, target_deputy],
+                data,
+                this.name
+            );
         },
     })
 );

@@ -36,13 +36,28 @@ export class RoomPlayerMixin {
         this: GameRoom,
         players: GamePlayer[] = this.players,
         start?: GamePlayer,
-        includeDead: boolean = false
+        includeDead: boolean = false,
+        clockwise: boolean = false
     ): GamePlayer[] {
         if (players.length === 0) return players;
         if (start && players.indexOf(start) === -1) {
-            return this.sortPlayers(players, start.right, includeDead);
+            if (clockwise) {
+                return this.sortPlayers(
+                    players,
+                    start.left,
+                    includeDead,
+                    clockwise
+                );
+            } else {
+                return this.sortPlayers(
+                    players,
+                    start.right,
+                    includeDead,
+                    clockwise
+                );
+            }
         }
-        players.sort((a, b) => a.seat - b.seat);
+        players.sort((a, b) => (clockwise ? b.seat - a.seat : a.seat - b.seat));
         if (start) {
             players.push(...players.splice(0, players.indexOf(start)));
         }
@@ -50,11 +65,26 @@ export class RoomPlayerMixin {
     }
     /** 将玩家按照响应顺序排序 */
     public sortResponse(this: GameRoom, players: GamePlayer[] = this.players) {
-        return this.sortPlayers(players, this.currentTurn.player);
+        return this.sortPlayers(
+            players,
+            this.currentTurn?.player ??
+                this.playerAlives.find((v) => v.seat === 1)
+        );
+    }
+    /** 将玩家按照顺时针顺序排序 */
+    public sortClockwise(this: GameRoom, players: GamePlayer[] = this.players) {
+        return this.sortPlayers(
+            players,
+            this.currentTurn?.player ??
+                this.playerAlives.find((v) => v.seat === 1),
+            false,
+            true
+        );
     }
 
     /** 获取场上的大势力 */
     public getBigKingdom(this: GameRoom): string[] {
+        let result: string[];
         const player = this.playerAlives.find((v) => {
             if (
                 v.kingdom !== 'none' &&
@@ -66,32 +96,56 @@ export class RoomPlayerMixin {
             }
         });
         if (player) {
-            return [player.kingdom];
+            result = [player.kingdom];
         }
-        const kingdoms = this.getKingdoms();
-        const counts = kingdoms.map((v) => {
-            let count = this.getPlayerCountByKingdom(v);
-            const state = this.getMark<number>('#dangwan');
-            const dangwan = this.effects.find((v) => v.id === state);
-            if (
-                dangwan &&
-                dangwan.check() &&
-                dangwan.player &&
-                dangwan.player.kingdom === v
-            ) {
-                count += dangwan.player.getEquipCards().length;
+        if (!result) {
+            const kingdoms = this.getKingdoms();
+            const counts = kingdoms.map((v) => {
+                let count = this.getPlayerCountByKingdom(v);
+                const state = this.getMark<number>('#dangwan');
+                const dangwan = this.effects.find((v) => v.id === state);
+                if (
+                    dangwan &&
+                    dangwan.check() &&
+                    dangwan.player &&
+                    dangwan.player.kingdom === v
+                ) {
+                    count += dangwan.player.getEquipCards().length;
+                }
+                return {
+                    kingdom: v,
+                    count,
+                };
+            });
+            const max = Math.max(...counts.map((v) => v.count));
+            result =
+                max > 1
+                    ? counts
+                          .filter((v) => v.count === max)
+                          .map((v) => v.kingdom)
+                    : [];
+        }
+        if (result && result.length) {
+            const players = this.playerAlives;
+            const player = this.sortPlayers(
+                players,
+                players.find((v) => v.inturn) ?? players[0]
+            ).find((v) => {
+                if (
+                    v.kingdom !== 'none' &&
+                    this.getStates(StateEffectType.Regard_OnlyBig_Fixed, [
+                        v,
+                        result,
+                    ]).some((v) => v)
+                ) {
+                    return true;
+                }
+            });
+            if (player) {
+                result = [player.kingdom];
             }
-            return {
-                kingdom: v,
-                count,
-            };
-        });
-        const max = Math.max(...counts.map((v) => v.count));
-        if (max > 1) {
-            return counts.filter((v) => v.count === max).map((v) => v.kingdom);
-        } else {
-            return [];
         }
+        return result ?? [];
     }
 
     /** 检测指定势力是否超过游戏人数的一半 */

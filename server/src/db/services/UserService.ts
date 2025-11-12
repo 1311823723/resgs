@@ -266,8 +266,23 @@ export class UserService {
     async recordGameResult(matchResult: MatchUserResult) {
         const { mode } = matchResult;
 
-        if (mode === 'wars_temp_jin' || mode === 'wars_temp_xl') {
-            await this.recordWarsGame(matchResult);
+        if (
+            mode === 'wars_temp_jin' ||
+            mode === 'wars_temp_xl' ||
+            mode === 'wars_temp'
+        ) {
+            if (matchResult.players.length > 3) {
+                await this.recordWarsGame(matchResult);
+            }
+        }
+
+        if (mode === 'role_rank') {
+            if (
+                matchResult.players.length == 6 ||
+                matchResult.players.length === 8
+            ) {
+                await this.recordRoleRankGame(matchResult);
+            }
         }
     }
 
@@ -354,6 +369,88 @@ export class UserService {
         }
     }
 
+    /** 记录身份模式的数据 */
+    async recordRoleRankGame(matchResult: MatchUserResult) {
+        const mode_templete = matchResult.mode;
+        const results = matchResult.players;
+        if (results.length === 0) return;
+        const usernames = results.map((v) => v.username);
+        const now = new Date();
+
+        await this.collection.updateMany(
+            {
+                username: { $in: usernames },
+                [`statsByMode.${mode_templete}`]: { $exists: false },
+            },
+            {
+                $set: {
+                    [`statsByMode.${mode_templete}`]:
+                        this.getDefaultRoleRankStates(),
+                },
+                $setOnInsert: { updatedAt: now },
+            },
+            { upsert: false }
+        );
+
+        const bulkOps = results.map((player) => {
+            const update: any = {
+                $inc: {
+                    [`statsByMode.${mode_templete}.matches`]: 1,
+                    ...(player.isWinner && {
+                        [`statsByMode.${mode_templete}.wins`]: 1,
+                    }),
+                    ...(player.escaped && {
+                        [`statsByMode.${mode_templete}.escapes`]: 1,
+                    }),
+                },
+                $set: { updatedAt: now },
+            };
+
+            if (player.role) {
+                let kingdom: string;
+                if (player.role === 'zhugong') {
+                    kingdom = 'asZhu';
+                }
+                if (player.kingdom === 'zhongchen') {
+                    kingdom = 'asZhong';
+                }
+                if (player.kingdom === 'fanzei') {
+                    kingdom = 'asFan';
+                }
+                if (player.kingdom === 'neijian') {
+                    kingdom = 'asNei';
+                }
+                if (kingdom) {
+                    const factionField = `statsByMode.${mode_templete}.${kingdom}`;
+                    update.$inc[`${factionField}.matches`] = 1;
+                    if (player.isWinner) {
+                        update.$inc[`${factionField}.wins`] = 1;
+                    }
+                    if (player.escaped) {
+                        update.$inc[`${factionField}.escapes`] = 1;
+                    }
+                }
+            }
+
+            if (player.score) {
+                update.$inc[`statsByMode.${mode_templete}.score`] =
+                    player.score;
+            }
+
+            return {
+                updateOne: {
+                    filter: { username: player.username },
+                    update: update,
+                },
+            };
+        });
+
+        // 3. 执行批量更新
+        if (bulkOps.length > 0) {
+            await this.collection.bulkWrite(bulkOps);
+        }
+    }
+
     private getDefaultWarsStates(): UserWarsState {
         return {
             matches: 0,
@@ -367,12 +464,27 @@ export class UserService {
             asYe: { matches: 0, wins: 0, escapes: 0 },
         };
     }
+
+    private getDefaultRoleRankStates(): any {
+        return {
+            matches: 0,
+            wins: 0,
+            escapes: 0,
+            score: 0,
+            asZhu: { matches: 0, wins: 0, escapes: 0 },
+            asZhong: { matches: 0, wins: 0, escapes: 0 },
+            asFan: { matches: 0, wins: 0, escapes: 0 },
+            asNei: { matches: 0, wins: 0, escapes: 0 },
+        };
+    }
 }
 
 export interface MatchUserResult {
     mode: string;
     players: {
         username: string;
+        score?: number;
+        role?: string;
         kingdom: string;
         isWinner: boolean;
         escaped: boolean;

@@ -110,7 +110,7 @@ cunsi.addEffect(
                     return room.createCac({
                         canCancle: true,
                         showMainButtons: true,
-                        prompt: `存嗣：是否明置武将牌`,
+                        prompt: `存嗣：你可以明置武将牌`,
                     });
                 },
             };

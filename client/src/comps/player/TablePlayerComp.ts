@@ -17,9 +17,11 @@ export class TablePlayerComp extends Laya.Script {
 
         this.owner.on(Laya.Event.CLICK, () => {
             this.owner.btn_tick.visible = !this.owner.btn_tick.visible;
+            this.owner.btn_change.visible = !this.owner.btn_change.visible;
         });
         this.owner.btn_tick.on(Laya.Event.CLICK, () => {
             this.owner.btn_tick.visible = false;
+            this.owner.btn_change.visible = false;
             if (this.state) {
                 const self = this.room.owner.selfId;
                 const selfui = this.room.players.find(
@@ -33,6 +35,22 @@ export class TablePlayerComp extends Laya.Script {
                 }
                 this.room.owner.room.send('tick', {
                     player: this.state.playerId,
+                });
+            }
+        });
+        this.owner.btn_change.on(Laya.Event.CLICK, () => {
+            this.owner.btn_tick.visible = false;
+            this.owner.btn_change.visible = false;
+            if (this.state) {
+                S.ui.toast('这个位置已经有人了');
+                return;
+            } else {
+                console.log(this.owner.seattag);
+                this.room.owner.room.send('change_seat', {
+                    username: S.client.username,
+                    token: S.client.token,
+                    playerId: this.room.owner.selfId,
+                    seat: this.owner.seattag,
                 });
             }
         });
@@ -78,6 +96,10 @@ export class TablePlayerComp extends Laya.Script {
         if (url !== this.owner.avatar.url) this.owner.avatar.loadImage(url);
     }
 
+    render_score() {
+        this._renderInfo();
+    }
+
     render_total() {
         this._renderInfo();
     }
@@ -101,13 +123,15 @@ export class TablePlayerComp extends Laya.Script {
     _renderInfo() {
         const total = this.state?.total ?? 0,
             win = this.state?.win ?? 0,
-            escape = this.state?.escape ?? 0;
+            escape = this.state?.escape ?? 0,
+            score = this.state?.score ?? 0;
         this.owner.infotxt.setVar('total', total);
         this.owner.infotxt.setVar(
             'win',
             win === 0 ? 0 : ((win / total) * 100).toFixed(2)
         );
         this.owner.infotxt.setVar('escape', escape);
+        this.owner.infotxt.setVar('score', score);
     }
 
     _renderState() {

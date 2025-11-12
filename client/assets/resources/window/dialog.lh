@@ -1,0 +1,146 @@
+{
+  "_$ver": 1,
+  "_$id": "kaebc8le",
+  "_$runtime": "res://cfd0518b-3178-42aa-8b99-dd8c2606d369",
+  "_$preloads": [
+    "res://b130fb4e-7392-4afe-91d0-21a902d58eec",
+    "res://fbc7c04c-db40-43c4-a03e-c41faa8287f9",
+    "res://8d07c836-a981-4af7-8ea1-1fbad99880d2"
+  ],
+  "_$type": "GWidget",
+  "name": "window",
+  "width": 500,
+  "height": 500,
+  "anchorX": 0.5,
+  "anchorY": 0.5,
+  "_$child": [
+    {
+      "_$id": "pty57pl2",
+      "_$type": "GLabel",
+      "name": "frame",
+      "width": 500,
+      "height": 500,
+      "relations": [
+        {
+          "_$type": "Relation",
+          "target": {
+            "_$ref": "kaebc8le"
+          },
+          "data": [
+            1,
+            0,
+            2,
+            0
+          ]
+        }
+      ],
+      "_$child": [
+        {
+          "_$id": "yrziugyl",
+          "_$type": "GImage",
+          "name": "img",
+          "width": 500,
+          "height": 500,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "kaebc8le"
+              },
+              "data": [
+                1,
+                0,
+                2,
+                0
+              ]
+            }
+          ],
+          "src": "res://8d07c836-a981-4af7-8ea1-1fbad99880d2",
+          "autoSize": false
+        },
+        {
+          "_$id": "p6z1q5uv",
+          "_$type": "GWidget",
+          "name": "dragArea",
+          "width": 500,
+          "height": 500,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "kaebc8le"
+              },
+              "data": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "_$id": "utepb1fi",
+          "_$var": true,
+          "_$type": "GTextField",
+          "name": "txt",
+          "y": 1,
+          "width": 500,
+          "height": 35,
+          "mouseThrough": true,
+          "background": {
+            "_$type": "Draw9GridTextureCmd",
+            "texture": {
+              "_$uuid": "47586c40-8b14-4f12-a49a-d54a4bbae638",
+              "_$type": "Texture"
+            }
+          },
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "kaebc8le"
+              },
+              "data": [
+                1,
+                0,
+                10,
+                0
+              ]
+            }
+          ],
+          "text": "窗口标题",
+          "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+          "fontSize": 30,
+          "color": "#FFFFFF",
+          "ubb": true,
+          "templateVars": true,
+          "align": "center",
+          "valign": "middle"
+        },
+        {
+          "_$id": "a1t20ojc",
+          "_$prefab": "0fb8c395-868d-48e6-a7ae-b55b9885f80d",
+          "_$var": true,
+          "name": "closeButton",
+          "active": true,
+          "x": 460,
+          "y": 1,
+          "visible": true,
+          "relations": [
+            {
+              "_$type": "Relation",
+              "target": {
+                "_$ref": "kaebc8le"
+              },
+              "data": [
+                9,
+                0,
+                10,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

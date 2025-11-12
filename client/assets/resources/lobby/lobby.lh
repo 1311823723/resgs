@@ -143,6 +143,20 @@
       "width": 1482,
       "height": 924,
       "visible": false,
+      "controllers": {
+        "_$type": "Record",
+        "mode": {
+          "_$type": "Controller",
+          "pages": [
+            "wars",
+            "role",
+            "doudizhu",
+            "1v1",
+            "3v3"
+          ],
+          "_editingIndex": 4
+        }
+      },
       "_$child": [
         {
           "_$id": "khg45l15",
@@ -176,8 +190,8 @@
           "_$type": "GTextInput",
           "name": "Input_Password",
           "x": 22,
-          "y": 64,
-          "width": 294,
+          "y": 67,
+          "width": 293,
           "height": 44,
           "text": "",
           "fontSize": 25,
@@ -197,248 +211,374 @@
           ]
         },
         {
+          "_$id": "wlpvegxq",
+          "_$var": true,
+          "_$type": "GTextInput",
+          "name": "Input_DataMode",
+          "x": 274,
+          "y": -67,
+          "width": 293,
+          "height": 44,
+          "text": "",
+          "fontSize": 25,
+          "color": "#ffffff",
+          "valign": "middle",
+          "_$child": [
+            {
+              "_$id": "erjq98j5",
+              "_$type": "GImage",
+              "name": "img",
+              "width": 293,
+              "height": 44,
+              "src": "res://efd88f85-6c10-4da2-976c-7cec59c23187",
+              "autoSize": false
+            }
+          ]
+        },
+        {
+          "_$id": "pcnnicxq",
+          "_$prefab": "0ba69d40-ac95-4706-bea8-cc25f9f0d051",
+          "_$var": true,
+          "name": "btn_generals",
+          "active": true,
+          "x": 335,
+          "y": 66,
+          "visible": true,
+          "width": 119,
+          "height": 46,
+          "title": "配置将池",
+          "titleFontSize": 22
+        },
+        {
+          "_$id": "psz797ji",
+          "_$prefab": "0ba69d40-ac95-4706-bea8-cc25f9f0d051",
+          "_$var": true,
+          "name": "btn_cards",
+          "active": true,
+          "x": 465,
+          "y": 66,
+          "visible": true,
+          "width": 119,
+          "height": 46,
+          "title": "配置卡牌",
+          "titleFontSize": 22
+        },
+        {
           "_$id": "bai8o62d",
           "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
           "_$var": true,
           "name": "mode",
           "active": true,
-          "x": 330,
-          "y": 15,
+          "x": 335,
+          "y": 13,
           "width": 247,
           "height": 38,
           "visible": true,
-          "title": "国战[官晋]",
+          "title": "3v3",
           "titleColor": "#ffffff",
           "titleFontSize": 25,
           "items": [
-            "国战[官晋]",
-            "国战[西凉晋]",
-            "国战[自定义]",
-            "斗地主[测试]",
-            "国战[测试]"
+            "国战",
+            "身份",
+            "斗地主",
+            "1v1",
+            "3v3"
           ],
           "values": [
             "wars",
-            "wars_xl",
-            "wars_custom",
-            "doudizhu_test",
-            "wars_test"
-          ]
-        },
-        {
-          "_$id": "fhh5u3yc",
-          "_$type": "GTextField",
-          "name": "txt_choosecount",
-          "x": 22,
-          "y": 117,
-          "width": 133,
-          "height": 29,
-          "visible": false,
-          "text": "选将框数量",
-          "fontSize": 25,
-          "color": "#ffffff"
-        },
-        {
-          "_$id": "r1frxbpb",
-          "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
-          "_$var": true,
-          "name": "choosecount",
-          "active": true,
-          "x": 158,
-          "y": 112,
-          "width": 55,
-          "height": 34,
-          "visible": false,
-          "title": "5",
-          "titleColor": "#ffffff",
-          "titleFontSize": 25,
-          "items": [
-            "5",
-            "6",
-            "7"
-          ]
-        },
-        {
-          "_$id": "mxwrcqu8",
-          "_$type": "GTextField",
-          "name": "txt_luckcount",
-          "x": 228,
-          "y": 114,
-          "width": 133,
-          "height": 30,
-          "visible": false,
-          "text": "手气卡次数",
-          "fontSize": 25,
-          "color": "#ffffff"
-        },
-        {
-          "_$id": "ma6u8y3s",
-          "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
-          "_$var": true,
-          "name": "luckcount",
-          "active": true,
-          "x": 359,
-          "y": 110,
-          "width": 55,
-          "height": 34,
-          "visible": false,
-          "title": "5",
-          "titleColor": "#ffffff",
-          "titleFontSize": 25,
-          "items": [
-            "5",
-            "6",
-            "7"
-          ]
-        },
-        {
-          "_$id": "o1utgwkp",
-          "_$type": "GTextField",
-          "name": "txt_zuobi",
-          "x": 427,
-          "y": 114,
-          "width": 133,
-          "height": 30,
-          "visible": false,
-          "text": "启用作弊",
-          "fontSize": 25,
-          "color": "#ffffff"
-        },
-        {
-          "_$id": "u5pjlh9w",
-          "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
-          "_$var": true,
-          "name": "zuobi",
-          "active": true,
-          "x": 539,
-          "y": 110,
-          "width": 55,
-          "height": 34,
-          "visible": false,
-          "title": "否",
-          "titleColor": "#ffffff",
-          "titleFontSize": 25,
-          "items": [
-            "是",
-            "否"
+            "role",
+            "doudizhu",
+            "1v1",
+            "3v3"
           ],
-          "visibleItemCount": 0
+          "selectedController": {
+            "_$ref": "bhx329bj",
+            "_$ctrl": "mode"
+          }
         },
         {
-          "_$id": "slfmpeti",
-          "_$type": "GTextField",
-          "name": "txt_generals",
-          "x": 22,
-          "y": 161,
-          "width": 133,
-          "height": 30,
-          "visible": false,
-          "text": "武将扩展",
-          "fontSize": 25,
-          "color": "#ffffff"
-        },
-        {
-          "_$id": "469rb7eu",
-          "_$var": true,
-          "_$type": "GList",
-          "name": "generals",
-          "x": 30,
-          "y": 197,
-          "width": 867,
-          "height": 284,
-          "visible": false,
-          "layout": {
-            "type": 3,
-            "columns": 5,
-            "rowGap": 20,
-            "columnGap": 20,
-            "padding": [
-              10,
-              0,
-              0,
-              0
-            ]
-          },
-          "scroller": {
-            "_$type": "Scroller"
-          },
-          "_templateNode": {
-            "_$ref": "0hjab52b",
-            "_$tmpl": "itemTemplate"
-          },
-          "_initItemNum": 20,
-          "_isDemo": true,
-          "_itemData": [],
+          "_$id": "8ihyuw3b",
+          "_$type": "GWidget",
+          "name": "common",
+          "y": 122,
+          "width": 778,
+          "height": 195,
           "_$child": [
             {
-              "_$id": "0hjab52b",
-              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
-              "name": "checkbox",
-              "active": true,
-              "x": 0,
-              "y": 0,
-              "width": 141,
-              "visible": true,
-              "title": "武将扩展包"
-            }
-          ]
-        },
-        {
-          "_$id": "hu2qvc8t",
-          "_$type": "GTextField",
-          "name": "txt_cards",
-          "x": 22,
-          "y": 494,
-          "width": 133,
-          "height": 30,
-          "visible": false,
-          "text": "卡牌扩展",
-          "fontSize": 25,
-          "color": "#ffffff"
-        },
-        {
-          "_$id": "90hdfyof",
-          "_$var": true,
-          "_$type": "GList",
-          "name": "cards",
-          "x": 30,
-          "y": 530,
-          "width": 867,
-          "height": 284,
-          "visible": false,
-          "layout": {
-            "type": 3,
-            "columns": 5,
-            "rowGap": 20,
-            "columnGap": 20,
-            "padding": [
-              10,
-              0,
-              0,
-              0
-            ]
-          },
-          "scroller": {
-            "_$type": "Scroller"
-          },
-          "_templateNode": {
-            "_$ref": "zyroxwie",
-            "_$tmpl": "itemTemplate"
-          },
-          "_initItemNum": 20,
-          "_isDemo": true,
-          "_itemData": [],
-          "_$child": [
+              "_$id": "3wzahh21",
+              "_$type": "GTextField",
+              "name": "txt_maxplayer",
+              "x": 23,
+              "y": 9,
+              "width": 154,
+              "height": 30,
+              "text": "最大游戏人数",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
             {
-              "_$id": "zyroxwie",
-              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
-              "name": "checkbox",
+              "_$id": "fbvlsp3l",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "maxplayer",
               "active": true,
-              "x": 0,
-              "y": 0,
-              "width": 141,
+              "x": 183,
+              "y": 5,
+              "width": 100,
+              "height": 34,
               "visible": true,
-              "title": "卡牌扩展包"
+              "title": "10",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25
+            },
+            {
+              "_$id": "fhh5u3yc",
+              "_$type": "GTextField",
+              "name": "txt_choosecount",
+              "x": 295,
+              "y": 9,
+              "width": 133,
+              "height": 29,
+              "text": "选将框数量",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
+            {
+              "_$id": "r1frxbpb",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "choosecount",
+              "active": true,
+              "x": 457,
+              "y": 5,
+              "width": 100,
+              "height": 34,
+              "visible": true,
+              "title": "Title",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25
+            },
+            {
+              "_$id": "2rb8n8gf",
+              "_$type": "GTextField",
+              "name": "txt_response",
+              "x": 23,
+              "y": 51,
+              "width": 154,
+              "height": 30,
+              "text": "响应时间(秒)",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
+            {
+              "_$id": "bbo17rbz",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "response",
+              "active": true,
+              "x": 183,
+              "y": 47,
+              "width": 100,
+              "height": 34,
+              "visible": true,
+              "title": "12",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25,
+              "items": [
+                "5",
+                "8",
+                "10",
+                "12",
+                "15",
+                "20"
+              ]
+            },
+            {
+              "_$id": "vdophzim",
+              "_$type": "GTextField",
+              "name": "txt_choose",
+              "x": 295,
+              "y": 51,
+              "width": 154,
+              "height": 30,
+              "text": "选将时间(秒)",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
+            {
+              "_$id": "hcvhfufg",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "choose",
+              "active": true,
+              "x": 457,
+              "y": 47,
+              "width": 100,
+              "height": 34,
+              "visible": true,
+              "title": "45",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25,
+              "items": [
+                "8",
+                "15",
+                "20",
+                "25",
+                "35",
+                "45"
+              ]
+            },
+            {
+              "_$id": "mxwrcqu8",
+              "_$type": "GTextField",
+              "name": "txt_luckcount",
+              "x": 23,
+              "y": 94,
+              "width": 133,
+              "height": 30,
+              "text": "手气卡次数",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
+            {
+              "_$id": "ma6u8y3s",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "luckcount",
+              "active": true,
+              "x": 183,
+              "y": 90,
+              "width": 100,
+              "height": 34,
+              "visible": true,
+              "title": "0",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25,
+              "items": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10"
+              ]
+            },
+            {
+              "_$id": "0safk0b4",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "randomseat",
+              "active": true,
+              "x": 23,
+              "y": 150,
+              "width": 140,
+              "visible": true,
+              "title": "随机座位",
+              "selected": true
+            },
+            {
+              "_$id": "b9x9gxsd",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "randomseat_tip",
+              "active": true,
+              "x": 157,
+              "y": 142,
+              "visible": true
+            },
+            {
+              "_$id": "qceozu6l",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "zuobi",
+              "active": true,
+              "x": 213,
+              "y": 150,
+              "width": 140,
+              "visible": true,
+              "title": "启用作弊"
+            },
+            {
+              "_$id": "g4e9ru9w",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "zuobi_tip",
+              "active": true,
+              "x": 347,
+              "y": 142,
+              "visible": true
+            },
+            {
+              "_$id": "foe1l6cx",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "deputy",
+              "active": true,
+              "x": 405,
+              "y": 150,
+              "width": 140,
+              "visible": true,
+              "title": "双将模式"
+            },
+            {
+              "_$id": "7do5ojss",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "deputy_tip",
+              "active": true,
+              "x": 539,
+              "y": 142,
+              "visible": true
+            },
+            {
+              "_$id": "hyr3nd6a",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "chat",
+              "active": true,
+              "x": 596,
+              "y": 150,
+              "width": 140,
+              "visible": true,
+              "title": "禁止聊天"
+            },
+            {
+              "_$id": "cup8n6bu",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "chat_tip",
+              "active": true,
+              "x": 730,
+              "y": 142,
+              "visible": true
+            },
+            {
+              "_$id": "j6mk5fx7",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "dianjiang",
+              "active": true,
+              "x": 575,
+              "y": 9,
+              "width": 140,
+              "visible": true,
+              "title": "启用点将"
+            },
+            {
+              "_$id": "yjd8g6l5",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "dianjiang_tip",
+              "active": true,
+              "x": 709,
+              "y": 1,
+              "visible": true,
+              "title": "启用点将"
             }
           ]
         },
@@ -451,9 +591,28 @@
           "x": 28,
           "y": 833,
           "visible": true,
+          "width": 228,
+          "height": 70,
+          "title": " 创建房间 ",
+          "_$child": [
+            {
+              "_$override": "x9lkyehy",
+              "fontSize": 40
+            }
+          ]
+        },
+        {
+          "_$id": "7rukki4l",
+          "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+          "_$var": true,
+          "name": "btn_create_alone",
+          "active": true,
+          "x": 256,
+          "y": 833,
+          "visible": true,
           "width": 268,
           "height": 70,
-          "title": "  创建房间  ",
+          "title": "创建单机房间",
           "_$child": [
             {
               "_$override": "x9lkyehy",
@@ -467,12 +626,12 @@
           "_$var": true,
           "name": "btn_create_cancle",
           "active": true,
-          "x": 317,
+          "x": 524,
           "y": 833,
           "visible": true,
-          "width": 268,
+          "width": 228,
           "height": 70,
-          "title": "    取消    ",
+          "title": "   取消   ",
           "_$child": [
             {
               "_$override": "x9lkyehy",
@@ -481,40 +640,609 @@
           ]
         },
         {
-          "_$id": "3wzahh21",
-          "_$type": "GTextField",
-          "name": "txt_maxplayer",
-          "x": 333,
-          "y": 67,
-          "width": 154,
-          "height": 30,
-          "text": "最大游戏人数",
-          "fontSize": 25,
-          "color": "#ffffff"
+          "_$id": "q41hid3c",
+          "_$type": "GWidget",
+          "name": "wars",
+          "y": 326,
+          "width": 777,
+          "height": 480,
+          "gears": [
+            {
+              "_$type": "GearDisplay",
+              "controller": {
+                "_$ref": "bhx329bj",
+                "_$ctrl": "mode"
+              },
+              "pages": [
+                0
+              ]
+            }
+          ],
+          "_$child": [
+            {
+              "_$id": "n0ymodtk",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "lord",
+              "active": true,
+              "x": 23,
+              "y": 9,
+              "width": 140,
+              "visible": true,
+              "title": "君主替换",
+              "selected": true
+            },
+            {
+              "_$id": "lgnc62ba",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "lord_tip",
+              "active": true,
+              "x": 157,
+              "y": 1,
+              "visible": true
+            },
+            {
+              "_$id": "vpopxp26",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "lordequip",
+              "active": true,
+              "x": 215,
+              "y": 9,
+              "width": 140,
+              "visible": true,
+              "title": "君主装备",
+              "selected": true
+            },
+            {
+              "_$id": "lylfxkb0",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "lordequip_tip",
+              "active": true,
+              "x": 349,
+              "y": 1,
+              "visible": true
+            },
+            {
+              "_$id": "rd59ewn9",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "watchnext",
+              "active": true,
+              "x": 406,
+              "y": 9,
+              "width": 140,
+              "visible": true,
+              "title": "观看下家",
+              "selected": true
+            },
+            {
+              "_$id": "kjvnhr7l",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "watchnext_tip",
+              "active": true,
+              "x": 540,
+              "y": 1,
+              "visible": true
+            },
+            {
+              "_$id": "6kjms4id",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "bancountry",
+              "active": true,
+              "x": 594,
+              "y": 9,
+              "width": 140,
+              "visible": true,
+              "title": "禁用势力",
+              "selected": true
+            },
+            {
+              "_$id": "85jkkmbp",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "bancountry_tip",
+              "active": true,
+              "x": 728,
+              "y": 1,
+              "visible": true
+            },
+            {
+              "_$id": "5ilj4nex",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "aozhan",
+              "active": true,
+              "x": 23,
+              "y": 56,
+              "width": 140,
+              "visible": true,
+              "title": "鏖战模式",
+              "selected": true
+            },
+            {
+              "_$id": "ziqjgx6x",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "aozhan_tip",
+              "active": true,
+              "x": 157,
+              "y": 48,
+              "visible": true
+            },
+            {
+              "_$id": "h6rw31ud",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "aozhan2",
+              "active": true,
+              "x": 215,
+              "y": 56,
+              "width": 186,
+              "visible": true,
+              "title": "特殊鏖战规则",
+              "selected": true
+            },
+            {
+              "_$id": "nbnh3x5p",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "aozhan2_tip",
+              "active": true,
+              "x": 401,
+              "y": 48,
+              "visible": true,
+              "title": "特殊鏖战规则"
+            },
+            {
+              "_$id": "hkmydukk",
+              "_$type": "GTextField",
+              "name": "txt_xianqu",
+              "x": 23,
+              "y": 110,
+              "width": 133,
+              "height": 30,
+              "text": "先驱奖励",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
+            {
+              "_$id": "iqg14una",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "xianqu",
+              "active": true,
+              "x": 130,
+              "y": 106,
+              "width": 100,
+              "height": 34,
+              "visible": true,
+              "title": "标记",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25,
+              "items": [
+                "无",
+                "标记",
+                "旧版"
+              ],
+              "values": [
+                "none",
+                "mark",
+                "old"
+              ]
+            },
+            {
+              "_$id": "v7sqli6o",
+              "_$type": "GTextField",
+              "name": "txt_yinyangyu",
+              "x": 246,
+              "y": 110,
+              "width": 133,
+              "height": 30,
+              "text": "阴阳鱼奖励",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
+            {
+              "_$id": "eorma7cs",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "yinyangyu",
+              "active": true,
+              "x": 377,
+              "y": 106,
+              "width": 100,
+              "height": 34,
+              "visible": true,
+              "title": "标记",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25,
+              "items": [
+                "无",
+                "标记",
+                "旧版"
+              ],
+              "values": [
+                "none",
+                "mark",
+                "old"
+              ]
+            },
+            {
+              "_$id": "l3f1a6uq",
+              "_$type": "GTextField",
+              "name": "txt_zhulianbihe",
+              "x": 486,
+              "y": 110,
+              "width": 204,
+              "height": 30,
+              "text": "珠联璧合奖励",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
+            {
+              "_$id": "op3l243u",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "zhulianbihe",
+              "active": true,
+              "x": 641,
+              "y": 106,
+              "width": 100,
+              "height": 34,
+              "visible": true,
+              "title": "标记",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25,
+              "items": [
+                "无",
+                "标记",
+                "旧版"
+              ],
+              "values": [
+                "none",
+                "mark",
+                "old"
+              ]
+            }
+          ]
         },
         {
-          "_$id": "fbvlsp3l",
-          "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
-          "_$var": true,
-          "name": "maxplayer",
-          "active": true,
-          "x": 493,
-          "y": 62,
-          "width": 83,
-          "height": 34,
-          "visible": true,
-          "title": "10",
-          "titleColor": "#ffffff",
-          "titleFontSize": 25,
-          "items": [
-            "4",
-            "5",
-            "6",
-            "7",
-            "8",
-            "9",
-            "10"
+          "_$id": "nm2ge5zx",
+          "_$type": "GWidget",
+          "name": "doudizhu",
+          "y": 326,
+          "width": 777,
+          "height": 480,
+          "gears": [
+            {
+              "_$type": "GearDisplay",
+              "controller": {
+                "_$ref": "bhx329bj",
+                "_$ctrl": "mode"
+              },
+              "pages": [
+                2
+              ]
+            }
+          ],
+          "_$child": [
+            {
+              "_$id": "4hdwlqhp",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "qiangyi",
+              "active": true,
+              "x": 23,
+              "y": 61,
+              "width": 140,
+              "visible": true,
+              "title": "启用强易"
+            },
+            {
+              "_$id": "jsbafuxl",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "qiangyi_tip",
+              "active": true,
+              "x": 157,
+              "y": 53,
+              "visible": true
+            },
+            {
+              "_$id": "phtfuqzg",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "shoupai",
+              "active": true,
+              "x": 215,
+              "y": 61,
+              "width": 188,
+              "visible": true,
+              "title": "农民互通手牌",
+              "selected": true
+            },
+            {
+              "_$id": "rubj8fya",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "shoupai_tip",
+              "active": true,
+              "x": 403,
+              "y": 53,
+              "visible": true
+            },
+            {
+              "_$id": "ahtxiobf",
+              "_$type": "GTextField",
+              "name": "txt_dizhu",
+              "x": 23,
+              "y": 9,
+              "width": 133,
+              "height": 30,
+              "text": "地主模式",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
+            {
+              "_$id": "51r1nnkl",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "dizhu",
+              "active": true,
+              "x": 130,
+              "y": 5,
+              "width": 100,
+              "height": 34,
+              "visible": true,
+              "title": "叫分",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25,
+              "items": [
+                "叫分",
+                "随机"
+              ],
+              "values": [
+                "score",
+                "random"
+              ]
+            },
+            {
+              "_$id": "ye6n3m32",
+              "_$type": "GTextField",
+              "name": "txt_yinyangyu",
+              "x": 246,
+              "y": 9,
+              "width": 154,
+              "height": 30,
+              "text": "农民死亡补偿",
+              "fontSize": 25,
+              "color": "#ffffff"
+            },
+            {
+              "_$id": "dhrl7nkj",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "nongmin",
+              "active": true,
+              "x": 404,
+              "y": 5,
+              "width": 100,
+              "height": 34,
+              "visible": true,
+              "title": "规则",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25,
+              "items": [
+                "规则",
+                "技能"
+              ],
+              "values": [
+                "rule",
+                "skill"
+              ]
+            }
           ]
+        },
+        {
+          "_$id": "6nj4p9tq",
+          "_$type": "GWidget",
+          "name": "role",
+          "y": 326,
+          "width": 777,
+          "height": 480,
+          "gears": [
+            {
+              "_$type": "GearDisplay",
+              "controller": {
+                "_$ref": "bhx329bj",
+                "_$ctrl": "mode"
+              },
+              "pages": [
+                1
+              ]
+            }
+          ],
+          "_$child": [
+            {
+              "_$id": "e7re3lc8",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "sixiang",
+              "active": true,
+              "x": 23,
+              "y": 9,
+              "width": 186,
+              "visible": true,
+              "title": "启用四象标记"
+            },
+            {
+              "_$id": "rmdvlr0g",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "aozhan_role",
+              "active": true,
+              "x": 213,
+              "y": 9,
+              "width": 140,
+              "visible": true,
+              "title": "启用鏖战"
+            },
+            {
+              "_$id": "d2gwya1s",
+              "_$prefab": "95e0bf29-9f51-41b7-a4c0-d2fa1e9c7ffc",
+              "_$var": true,
+              "name": "aozhan_role_tip",
+              "active": true,
+              "x": 347,
+              "y": 1,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "_$id": "b3mkmntt",
+          "_$type": "GWidget",
+          "name": "1v1",
+          "y": 326,
+          "width": 777,
+          "height": 480,
+          "gears": [
+            {
+              "_$type": "GearDisplay",
+              "controller": {
+                "_$ref": "bhx329bj",
+                "_$ctrl": "mode"
+              },
+              "pages": [
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "_$id": "2in5whw9",
+          "_$type": "GWidget",
+          "name": "3v3",
+          "y": 326,
+          "width": 777,
+          "height": 480,
+          "gears": [
+            {
+              "_$type": "GearDisplay",
+              "controller": {
+                "_$ref": "bhx329bj",
+                "_$ctrl": "mode"
+              },
+              "pages": [
+                4
+              ]
+            }
+          ],
+          "_$child": [
+            {
+              "_$id": "fqbnzh6l",
+              "_$prefab": "5af51fd9-cd82-4c6d-9a46-fffe4ace53bb",
+              "_$var": true,
+              "name": "tongshuai_3v3",
+              "active": true,
+              "x": 23,
+              "y": 9,
+              "width": 186,
+              "visible": false,
+              "title": "统率三军"
+            }
+          ]
+        },
+        {
+          "_$id": "g9xrphar",
+          "_$prefab": "0ba69d40-ac95-4706-bea8-cc25f9f0d051",
+          "_$var": true,
+          "name": "create_miyu",
+          "active": true,
+          "x": 804,
+          "y": 318,
+          "visible": true,
+          "width": 207,
+          "height": 46,
+          "title": "生成当前配置密语",
+          "titleFontSize": 22
+        },
+        {
+          "_$id": "bxcim69a",
+          "_$var": true,
+          "_$type": "GTextInput",
+          "name": "inputMiyu",
+          "x": 806,
+          "y": 11,
+          "width": 667,
+          "height": 298,
+          "_mouseState": 2,
+          "text": "",
+          "font": "res://4815de03-74c4-4d1e-8276-0c6d2a3cd1f6",
+          "fontSize": 35,
+          "color": "#FFFFFF",
+          "valign": "top",
+          "prompt": "输入密语",
+          "promptColor": "#A9A9A9",
+          "multiline": true,
+          "_$child": [
+            {
+              "_$id": "ipe30ds3",
+              "_$type": "GImage",
+              "name": "img",
+              "width": 667,
+              "height": 298,
+              "src": "res://efd88f85-6c10-4da2-976c-7cec59c23187",
+              "autoSize": false
+            }
+          ]
+        },
+        {
+          "_$id": "2pa934a4",
+          "_$prefab": "0ba69d40-ac95-4706-bea8-cc25f9f0d051",
+          "_$var": true,
+          "name": "templete",
+          "active": true,
+          "x": 1013,
+          "y": 318,
+          "visible": false,
+          "width": 163,
+          "height": 46,
+          "title": "套用热门方案",
+          "titleFontSize": 22
+        },
+        {
+          "_$id": "uz26zi1e",
+          "_$prefab": "0ba69d40-ac95-4706-bea8-cc25f9f0d051",
+          "_$var": true,
+          "name": "btn_createAtMiyu",
+          "active": true,
+          "x": 1355,
+          "y": 318,
+          "visible": true,
+          "width": 119,
+          "height": 46,
+          "title": "识别密语",
+          "titleFontSize": 22
+        },
+        {
+          "_$id": "3nmzotbb",
+          "_$prefab": "0ba69d40-ac95-4706-bea8-cc25f9f0d051",
+          "_$var": true,
+          "name": "btn_clearMiyu",
+          "active": true,
+          "x": 1232,
+          "y": 318,
+          "visible": true,
+          "width": 119,
+          "height": 46,
+          "title": "清空密语",
+          "titleFontSize": 22
         }
       ]
     },
@@ -733,6 +1461,560 @@
           "height": 48,
           "src": "res://efd88f85-6c10-4da2-976c-7cec59c23187",
           "autoSize": false
+        }
+      ]
+    },
+    {
+      "_$id": "umvquprb",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "zuobi_tip_txt",
+      "x": 4,
+      "y": 1090,
+      "width": 486,
+      "height": 33,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "启用作弊模式：任何人均可在出牌阶段作弊",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "9n36s3ca",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "deputy_tip_txt",
+      "x": 3,
+      "y": 1127,
+      "width": 486,
+      "height": 61,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "启用双将模式：每名玩家可选择两名武将进行游戏。请注意部分模式中不支持该选项",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "fqj3nkwh",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "chat_tip_txt",
+      "y": 1194,
+      "width": 488,
+      "height": 61,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "禁止聊天：所有玩家在游戏中不能发送消息。包括快捷语音 技能配音 鲜花/砸蛋",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "nrx0bb4k",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "dianjiang_tip_txt",
+      "y": 1262,
+      "width": 488,
+      "height": 61,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "启用点将：所有玩家可以在等待房间中进行点将。请注意部分模式中点将可能不会生效",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "wkjfwwyp",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "lord_tip_txt",
+      "y": 1332,
+      "width": 488,
+      "height": 89,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "君主替换：在首回合明置主将为君主武将的同名武将牌后，可以选择替换为对应的君主武将牌（君主规则请查看规则详解）",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "uz2g27zn",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "lordequip_tip_txt",
+      "y": 1431,
+      "width": 488,
+      "height": 64,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "君主装备：游戏开始后将替换对应的装备改为君主装备（替换规则请查看规则详解）",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "1keggzwq",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "watchnext_tip_txt",
+      "x": -1,
+      "y": 1505,
+      "width": 488,
+      "height": 64,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "观看下家：游戏开始前，所有玩家观看下家的副将武将牌",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "me81m2xo",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "bancountry_tip_txt",
+      "x": 495,
+      "y": 1092,
+      "width": 488,
+      "height": 64,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "禁用势力：在可用势力大于4的游戏开始前，随机禁用一个势力",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "f80s8ctd",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "aozhan_tip_txt",
+      "x": 493,
+      "y": 1162,
+      "width": 279,
+      "height": 33,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "鏖战模式：启用鏖战模式",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "osfs5uyi",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "aozhan2_tip_txt",
+      "x": 492,
+      "y": 1205,
+      "width": 490,
+      "height": 67,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "特殊鏖战规则：游戏人数为10人时，在第一次洗牌后的新一个回合开启鏖战模式",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "q2lwwod7",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "qiangyi_tip_txt",
+      "x": 491,
+      "y": 1281,
+      "width": 539,
+      "height": 38,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "启用强易：开启后地主会额外获得技能“强易”",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "jx9zx22a",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "shoupai_tip_txt",
+      "x": 493,
+      "y": 1329,
+      "width": 539,
+      "height": 61,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "农民互通手牌：开启后农民队友之间可以随时查看彼此的手牌",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "fq3cucea",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "randomseat_tip_txt",
+      "x": 494,
+      "y": 1406,
+      "width": 539,
+      "height": 145,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "随机座位：游戏开始后会打乱玩家座次顺序。若不开启则座次顺序等同于进入房间的顺序\n部分模式下座次顺序并不等同于行动顺序\n身份模式主公固定为1号位\n3v3模式中按照规则由双方主帅决定行动顺序",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "e3x9nnp9",
+      "_$var": true,
+      "_$type": "GTextField",
+      "name": "aozhan_role_tip_txt",
+      "y": 1573,
+      "width": 539,
+      "height": 145,
+      "background": {
+        "_$type": "Draw9GridTextureCmd",
+        "texture": {
+          "_$uuid": "efd88f85-6c10-4da2-976c-7cec59c23187",
+          "_$type": "Texture"
+        }
+      },
+      "text": "鏖战模式：来自于身份线下王者之战。当对局时间达到30分钟的新一回合开始时，所有的【桃】均视为【酒】；当对局时间达到50分钟时的新一回合开始时，每名角色的回合结束后，扣减1点体力（不触发技能）",
+      "font": "res://d90effa0-fe20-4203-b0d9-705db9aa4921",
+      "fontSize": 25,
+      "color": "#ffffff",
+      "ubb": true,
+      "wordWrap": true,
+      "padding": [
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "_$id": "meljld90",
+      "_$prefab": "7de278bf-6b12-4816-a1a7-ebb90d694b2f",
+      "_$var": true,
+      "name": "create_dialog",
+      "active": true,
+      "x": 1299,
+      "y": 1350,
+      "width": 402,
+      "height": 388,
+      "visible": true,
+      "_$child": [
+        {
+          "_$override": "utepb1fi",
+          "text": "创建房间"
+        },
+        {
+          "_$id": "4j035mhy",
+          "_$type": "GWidget",
+          "name": "content",
+          "x": 12,
+          "y": 38,
+          "width": 374,
+          "height": 329,
+          "_$child": [
+            {
+              "_$id": "5d6ksh69",
+              "_$var": true,
+              "_$type": "GTextInput",
+              "name": "Input_Fast_Account",
+              "x": 40,
+              "y": 10,
+              "width": 293,
+              "height": 44,
+              "text": "",
+              "fontSize": 25,
+              "color": "#ffffff",
+              "valign": "middle",
+              "prompt": "输入房间名",
+              "_$child": [
+                {
+                  "_$id": "2ovsjdvk",
+                  "_$type": "GImage",
+                  "name": "img",
+                  "width": 293,
+                  "height": 44,
+                  "src": "res://efd88f85-6c10-4da2-976c-7cec59c23187",
+                  "autoSize": false
+                }
+              ]
+            },
+            {
+              "_$id": "a81rk1ki",
+              "_$var": true,
+              "_$type": "GTextInput",
+              "name": "Input_Fast_Password",
+              "x": 40,
+              "y": 60,
+              "width": 293,
+              "height": 44,
+              "text": "",
+              "fontSize": 25,
+              "color": "#ffffff",
+              "valign": "middle",
+              "prompt": "输入密码(不填则没有)",
+              "_$child": [
+                {
+                  "_$id": "8kz7d9ra",
+                  "_$type": "GImage",
+                  "name": "img",
+                  "width": 294,
+                  "height": 44,
+                  "src": "res://efd88f85-6c10-4da2-976c-7cec59c23187",
+                  "autoSize": false
+                }
+              ]
+            },
+            {
+              "_$id": "52wugb87",
+              "_$prefab": "9c8c082d-8045-44b5-ae0b-a8772c1259c9",
+              "_$var": true,
+              "name": "fast_mode",
+              "active": true,
+              "x": 64,
+              "y": 120,
+              "width": 247,
+              "height": 38,
+              "visible": true,
+              "title": "Title",
+              "titleColor": "#ffffff",
+              "titleFontSize": 25
+            },
+            {
+              "_$id": "ta46tkdk",
+              "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+              "_$var": true,
+              "name": "btn_create_fast_confirm",
+              "active": true,
+              "x": 35,
+              "y": 181,
+              "visible": true,
+              "width": 148,
+              "height": 70,
+              "title": " 创建 ",
+              "_$child": [
+                {
+                  "_$override": "x9lkyehy",
+                  "fontSize": 40
+                }
+              ]
+            },
+            {
+              "_$id": "rpdh1rql",
+              "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+              "_$var": true,
+              "name": "btn_create_fast_taoyong",
+              "active": true,
+              "x": 195,
+              "y": 181,
+              "visible": true,
+              "width": 148,
+              "height": 70,
+              "title": " 套用 ",
+              "_$child": [
+                {
+                  "_$override": "x9lkyehy",
+                  "fontSize": 40
+                }
+              ]
+            },
+            {
+              "_$id": "yv50m8f2",
+              "_$prefab": "ceb9e840-7bc0-4391-b135-62a0353dc1b5",
+              "_$var": true,
+              "name": "btn_create_fast_zidingyi",
+              "active": true,
+              "x": 35,
+              "y": 255,
+              "visible": true,
+              "width": 308,
+              "height": 70,
+              "title": "创建自定义房间",
+              "_$child": [
+                {
+                  "_$override": "x9lkyehy",
+                  "fontSize": 40
+                }
+              ]
+            }
+          ]
         }
       ]
     }

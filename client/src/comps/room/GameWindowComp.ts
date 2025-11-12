@@ -4,6 +4,7 @@ import { General } from '../../core/general/general';
 import { MsgWindow } from '../../core/message/message.window';
 import { UIGameRoom } from '../../ui/UIGameRoom';
 import { UIWindow } from '../../ui/UIWindow';
+import { GameWindow } from '../window';
 import { RoomGameComp } from './RoomGameComp';
 
 const { regClass, property } = Laya;
@@ -18,12 +19,12 @@ export class GameWindowComp extends Laya.Script {
         this.game = this.owner.getComponent(RoomGameComp);
     }
 
-    public windows: UIWindow[] = [];
+    public windows: GameWindow<UIWindow>[] = [];
 
     public serverWindow(_data: MsgWindow) {
         const { options, data, create, close } = _data;
         if (!options?.id) return;
-        let window = this.getWindow(options.id);
+        let window = this.getWindow(options.id)?.content;
         if (close) {
             this.close(window);
             return;
@@ -44,6 +45,12 @@ export class GameWindowComp extends Laya.Script {
                 if (data.type === 'items') {
                     window.setItems(data.datas);
                 }
+                if (data.type === '1v1') {
+                    window.set1v1Datas(data);
+                }
+                if (data.type === '3v3') {
+                    window.set3v3Datas(data);
+                }
             }
             window.setOptions(options);
         }
@@ -51,26 +58,38 @@ export class GameWindowComp extends Laya.Script {
 
     public open(window: UIWindow) {
         if (!window) return;
-        if (window.parent === this.owner.windows) return;
-        this.owner.windows.addChild(window);
-        this.windows.push(window);
+        // if (window.parent === this.owner.windows) return;
+        // this.owner.windows.addChild(window);
+        let win = this.windows.find((v) => v.content === window);
+        if (!win) {
+            win = new GameWindow(window);
+            window.win = win;
+            win.show();
+            this.windows.push(win);
+        }
     }
 
     public close(window: UIWindow) {
-        window?.destroy();
-        lodash.remove(this.windows, (w) => w === window);
+        if (!window) return;
+        const win = this.windows.find((v) => v.content === window);
+        if (win) {
+            window.destroy();
+            win.hide();
+            win.destroy();
+        }
+        lodash.remove(this.windows, (w) => w.content === window);
     }
 
     public getWindow(id: number) {
         if (id === undefined) return;
-        return this.windows.find((v) => v.id === id);
+        return this.windows.find((v) => v.content.id === id);
     }
 
     public showCardsWindow(
         title: string,
         cards: (GameCard | General | number)[]
     ) {
-        if (this.windows.find((v) => v.title.text === title)) return;
+        if (this.windows.find((v) => v.content.txt.text === title)) return;
         const window = UIWindow.create(this.game, {
             title,
             showCloseButton: true,
@@ -80,12 +99,18 @@ export class GameWindowComp extends Laya.Script {
     }
 
     public showReserveWindow(title: string) {
-        if (this.windows.find((v) => v.title.text === title)) return;
+        if (this.windows.find((v) => v.content.txt.text === title)) return;
         const window = UIWindow.create(this.game, {
             title,
             showCloseButton: true,
         });
         window.setRows(this.game.game.getReserveRowDatas());
         this.open(window);
+    }
+
+    onDestroy(): void {
+        this.windows.slice().forEach((v) => {
+            this.close(v.content);
+        });
     }
 }

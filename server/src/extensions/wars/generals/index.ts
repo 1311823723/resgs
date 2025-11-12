@@ -170,16 +170,55 @@ import { chenhuiqian } from './kangli/chenhuiqian';
 import { shichong } from './kangli/shichong';
 import { lvzhu } from './kangli/lvzhu';
 import { zhonghui } from './ex/zhonghui';
+import { caoang } from './heng/caoang';
+import { xushu } from './heng/xushu';
+import { guyong } from './heng/guyong';
+import { liru } from './heng/liru';
+import { simayou } from './yang/simayou';
+import { Gender } from '../../../core/general/general.type';
+import { zhugejin } from './yang/zhugejin';
+import { shibao as xl_shibao } from './heng/shibao';
+import { wangyi } from './zhi/wangyi';
+import { guanyinping } from './zhi/guanyinping';
+import { chengong } from './zhi/chengong';
+import { jianggan } from './sp/jianggan';
+import { zhangchunhua } from './heng/zhangchunhua';
+import { shitao } from './heng/shitao';
+import { chengpu } from './heng/chengpu';
+import { gongsunzan } from './heng/gongsunzan';
+import { jiachong as xl_jiachong } from './zhi/jiachong';
 
-const WarsDefaultGenerals = sgs.Package('WarsDefaultGenerals');
+const WarsDefaultGenerals = sgs.Package('WarsDefaultGenerals', '');
 WarsDefaultGenerals.addGenerals([shibingn, shibingv]);
 
-const WarsStandardGenerals_Wei = sgs.Package('WarsStandard.Wei');
-const WarsStandardGenerals_Shu = sgs.Package('WarsStandard.Shu');
-const WarsStandardGenerals_Wu = sgs.Package('WarsStandard.Wu');
-const WarsStandardGenerals_Qun = sgs.Package('WarsStandard.Qun');
-const WarsStandardGenerals_Jin = sgs.Package('WarsStandard.Jin');
-const WarsStandardGenerals_XlJin = sgs.Package('WarsStandard.XlJin');
+const WarsStandardGenerals_Wei = sgs.Package(
+    'WarsStandard.Wei',
+    'WarsStandardGenerals'
+);
+const WarsStandardGenerals_Shu = sgs.Package(
+    'WarsStandard.Shu',
+    'WarsStandardGenerals'
+);
+const WarsStandardGenerals_Wu = sgs.Package(
+    'WarsStandard.Wu',
+    'WarsStandardGenerals'
+);
+const WarsStandardGenerals_Qun = sgs.Package(
+    'WarsStandard.Qun',
+    'WarsStandardGenerals'
+);
+const WarsStandardGenerals_v2019 = sgs.Package(
+    'WarsStandard.v2019',
+    'WarsStandardGenerals'
+);
+const WarsStandardGenerals_Jin = sgs.Package(
+    'WarsStandard.Jin',
+    'WarsStandardGenerals'
+);
+const WarsStandardGenerals_XlJin = sgs.Package(
+    'WarsStandard.XlJin',
+    'WarsStandardGenerals'
+);
 //wei
 WarsStandardGenerals_Wei.addGenerals([
     caocao,
@@ -207,7 +246,7 @@ WarsStandardGenerals_Shu.addGenerals([
     zhaoyun,
     machao,
     huangyueying,
-    huangzhong,
+    huangzhong_v2025,
     weiyan,
     pangtong,
     wolong,
@@ -215,7 +254,6 @@ WarsStandardGenerals_Shu.addGenerals([
     menghuo,
     zhurong,
     ganfuren,
-    huangzhong_v2025,
 ]);
 //wu
 WarsStandardGenerals_Wu.addGenerals([
@@ -225,7 +263,7 @@ WarsStandardGenerals_Wu.addGenerals([
     huanggai,
     zhouyu,
     daqiao,
-    luxun,
+    luxun_v2025,
     sunshangxiang,
     sunjian,
     xiaoqiao,
@@ -234,7 +272,6 @@ WarsStandardGenerals_Wu.addGenerals([
     lusu,
     zhangzhaozhanghong,
     dingfeng,
-    luxun_v2025,
 ]);
 //qun
 WarsStandardGenerals_Qun.addGenerals([
@@ -249,13 +286,10 @@ WarsStandardGenerals_Qun.addGenerals([
     caiwenji,
     mateng,
     kongrong,
-    jiling,
-    tianfeng,
-    panfeng,
-    zoushi,
     jiling_v2025,
-    panfeng_v2025,
     tianfeng_v2025,
+    panfeng_v2025,
+    zoushi,
 ]);
 //jin
 WarsStandardGenerals_Jin.addGenerals([
@@ -292,6 +326,14 @@ WarsStandardGenerals_XlJin.addGenerals([
     zhongyan,
     tangbin,
     huliehuyuan,
+]);
+//2019旧版本
+WarsStandardGenerals_v2019.addGenerals([
+    huangzhong,
+    luxun,
+    jiling,
+    panfeng,
+    tianfeng,
 ]);
 
 const WarsPowerZhenGenerals = sgs.Package('WarsPower.Zhen');
@@ -401,8 +443,178 @@ WarsKangLiGenerals.addGenerals([
     lvzhu,
 ]);
 
+const WarsHengGenerals = sgs.Package('WarsSp.Heng');
+WarsHengGenerals.addGenerals([
+    caoang,
+    zhangchunhua,
+    xushu,
+    shitao,
+    chengpu,
+    guyong,
+    gongsunzan,
+    liru,
+    xl_shibao,
+    sgs.General({
+        name: 'xl.chenqian',
+        kingdom: 'jin',
+        hp: 1.5,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+]);
+
+const WarsYangGenerals = sgs.Package('WarsSp.Yang');
+WarsYangGenerals.addGenerals([
+    sgs.General({
+        name: 'xl.guohuai',
+        kingdom: 'wei',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.chengyu',
+        kingdom: 'wei',
+        hp: 1.5,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.maliang',
+        kingdom: 'shu',
+        hp: 1.5,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.chendao',
+        kingdom: 'shu',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    zhugejin,
+    sgs.General({
+        name: 'xl.quancong',
+        kingdom: 'wu',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.huangfusong',
+        kingdom: 'qun',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.chendeng',
+        kingdom: 'qun',
+        hp: 1.5,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.xunxu',
+        kingdom: 'jin',
+        hp: 1.5,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    simayou,
+]);
+
+const WarsZhiGenerals = sgs.Package('WarsSp.Zhi');
+WarsZhiGenerals.addGenerals([
+    sgs.General({
+        name: 'xl.caozhang',
+        kingdom: 'wei',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    wangyi,
+    sgs.General({
+        name: 'xl.tianyu',
+        kingdom: 'wei',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.liaohua',
+        kingdom: 'shu',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    guanyinping,
+    sgs.General({
+        name: 'xl.yiji',
+        kingdom: 'shu',
+        hp: 1.5,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.sunluban',
+        kingdom: 'wu',
+        hp: 1.5,
+        gender: Gender.Female,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.sunhuan',
+        kingdom: 'wu',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.zhuhuan',
+        kingdom: 'wu',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    chengong,
+    sgs.General({
+        name: 'xl.liufuren',
+        kingdom: 'qun',
+        hp: 1.5,
+        gender: Gender.Female,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.duanwei',
+        kingdom: 'qun',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+    xl_jiachong,
+    sgs.General({
+        name: 'xl.xinxianying',
+        kingdom: 'jin',
+        hp: 1.5,
+        gender: Gender.Female,
+        isWars: true,
+    }),
+    sgs.General({
+        name: 'xl.zhouchu',
+        kingdom: 'jin',
+        hp: 2,
+        gender: Gender.Male,
+        isWars: true,
+    }),
+]);
+
 const WarsSpGenerals = sgs.Package('WarsSp.Other');
 WarsSpGenerals.addGenerals([jiananfeng, xiahouhui, kl_zhongyan, kl_wanghun]);
+
+const WarsXianDing = sgs.Package('WarsSp.XianDing');
+WarsXianDing.addGenerals([jianggan]);
 
 export {
     WarsDefaultGenerals,
@@ -412,6 +624,7 @@ export {
     WarsStandardGenerals_Qun,
     WarsStandardGenerals_Jin,
     WarsStandardGenerals_XlJin,
+    WarsStandardGenerals_v2019,
     WarsPowerZhenGenerals,
     WarsPowerShiGenerals,
     WarsPowerBianGenerals,

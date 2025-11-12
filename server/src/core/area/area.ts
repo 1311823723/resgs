@@ -89,6 +89,7 @@ export class Area {
         pos: 'top' | 'bottom' = 'bottom'
     ) {
         cards.forEach((v) => {
+            if (!v) return;
             v.area = this;
             if (v instanceof GameCard) {
                 if (!this._cards.includes(v)) {
@@ -115,6 +116,7 @@ export class Area {
     /** 从区域中移除牌 */
     public remove(cards: (GameCard | General)[]) {
         cards.forEach((v) => {
+            if (!v) return;
             v.area = undefined;
             if (v instanceof GameCard) {
                 lodash.remove(this._cards, (c) => c === v);
@@ -133,10 +135,28 @@ export class Area {
         }
     }
 
-    /** 将此区域内的牌洗混 */
-    public shuffle() {
-        sgs.utils.shuffle(this._cards);
-        sgs.utils.shuffle(this._generals);
+    /** 将此区域内的牌洗混
+     * @param cards 如果提供该参数，则只会将提供的牌打乱到随机位置
+     */
+    public shuffle(cards?: GameCard[] | General[]) {
+        if (cards && cards.length) {
+            if (cards[0] instanceof GameCard) {
+                cards.forEach((card) => {
+                    const index = sgs.utils.randomInt(0, this.count - 2);
+                    lodash.remove(this._cards, (c) => c === card);
+                    this._cards.splice(index, 0, card as GameCard);
+                });
+            } else {
+                cards.forEach((card) => {
+                    const index = sgs.utils.randomInt(0, this.generalCount - 2);
+                    lodash.remove(this._generals, (c) => c === card);
+                    this._generals.splice(index, 0, card as General);
+                });
+            }
+        } else {
+            sgs.utils.shuffle(this._cards);
+            sgs.utils.shuffle(this._generals);
+        }
     }
 
     /**
