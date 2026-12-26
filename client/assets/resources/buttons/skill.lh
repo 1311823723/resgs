@@ -88,7 +88,7 @@
       "_$id": "x9lkyehy",
       "_$var": true,
       "_$type": "GTextField",
-      "name": "title",
+      "name": "skillTitle",
       "x": 32,
       "y": 7,
       "width": 44,

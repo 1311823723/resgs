@@ -89,6 +89,13 @@ async function start() {
     // );
     // const app = transport['expressApp'];
     const app = express();
+    if (process.env.SANDBOX_PORT) {
+        // 独立检出使用仓库内的启动器，原双版本沙盒仍使用外层资源。
+        const web = process.env.KELE_STANDALONE === '1'
+            ? require('../../runtime/web.cjs')
+            : require('../../../runtime/web.cjs');
+        web(app, express);
+    }
     const port = 12699;
 
     const allowedOrigin = [

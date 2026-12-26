@@ -47,7 +47,7 @@ export class UISkillButton extends UISkillButtonBase {
         if (this.img.url !== image) {
             this.img.loadImage(image);
         }
-        this.title.text = sgs.getTranslation(skill.name);
+        this.skillTitle.text = sgs.getTranslation(skill.name);
         this.width = mode === 1 ? 85 : 173;
     }
 
@@ -68,7 +68,7 @@ export class UISkillButton extends UISkillButtonBase {
             this.item.setSelected(false);
         }
         this.offAll(Laya.Event.CLICK);
-        this.title.text = ``;
+        this.skillTitle.text = ``;
     }
 
     destroy(): void {

@@ -146,31 +146,26 @@ export abstract class PlayerComp extends Laya.Script {
             this.renderHandCardCount();
             this._dirtyFlags.handCardCount = false;
         }
-        if (this._dirtyFlags.campMode) {
+        const flags = this._dirtyFlags;
+        const kingdomDirty = flags.kingdom || flags.campMode || flags.general ||
+            flags.head || flags.deputy;
+        if (flags.campMode) {
             this.renderCampMode();
-            this.renderKingdom();
             this.renderHpmax();
             this.renderIntHp();
             this._dirtyFlags.campMode = false;
         }
-        if (this._dirtyFlags.general) {
+        if (flags.general) {
+            // renderGeneral 已经更新主将和副将。
             this.renderGeneral();
-            this.renderKingdom();
-            this._dirtyFlags.general = false;
+        } else {
+            if (flags.head) this.renderHead();
+            if (flags.deputy) this.renderDeputy();
         }
-        if (this._dirtyFlags.head) {
-            this.renderHead();
+        flags.head = flags.deputy = flags.general = false;
+        if (kingdomDirty) {
             this.renderKingdom();
-            this._dirtyFlags.head = false;
-        }
-        if (this._dirtyFlags.deputy) {
-            this.renderDeputy();
-            this.renderKingdom();
-            this._dirtyFlags.deputy = false;
-        }
-        if (this._dirtyFlags.kingdom) {
-            this.renderKingdom();
-            this._dirtyFlags.kingdom = false;
+            flags.kingdom = false;
         }
         if (this._dirtyFlags.role) {
             this.renderRole();
@@ -834,6 +829,8 @@ export abstract class PlayerComp extends Laya.Script {
                     sprite.addComponent(Laya.Spine2DRenderNode);
                 spine.source = config.url;
                 spine.skinName = config.skinName ?? 'default';
+                // 切换渲染方式会重播当前动画，新节点要先设置动画名。
+                spine.animationName = config.animName ?? 'play';
                 spine.useFastRender = config.useFastRender ?? true;
                 sprite.once(Laya.Event.STOPPED, () => {
                     sprite.removeSelf();

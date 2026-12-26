@@ -1,0 +1,14 @@
+{
+    "enabled": true,
+    "revision": 1,
+    "featured": "LTKHeroCard1664186236832",
+    "cards": [
+        {
+            "id": "LTKHeroCard1664186236832",
+            "gender": "male",
+            "skills": { "龙吟": "guanping.longyin" },
+            "companions": { "关羽": "wars.guanyu" },
+            "portrait": [111, 62, 604, 706]
+        }
+    ]
+}

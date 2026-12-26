@@ -696,6 +696,12 @@ export class UseCardEvent extends EventProcess {
         this.triggerNot = false;
         if (this.current.offset) {
             if (
+                this.card.custom.kele === '豪烈' &&
+                ((this.current as any).keleDodges = ((this.current as any).keleDodges || 0) + 1) < this.card.custom.dodgeCount
+            ) {
+                this.current.offset = undefined;
+                this.insert([EventTriggers.CardEffectBefore]);
+            } else if (
                 this.current.wushuang.includes(this.from) &&
                 this.card.name === 'sha'
             ) {

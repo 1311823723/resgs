@@ -56,7 +56,10 @@ export class RoomGeneralMixin {
         }
         this.generalArea.shuffle();
         const map = new Map<GamePlayer | 'unUse', string[]>();
-        for (const player of this.players) {
+        const order = this.players.slice();
+        const first = order.findIndex(p => p.playerId === this.draftPriority);
+        if (first > 0) order.unshift(...order.splice(first, 1));
+        for (const player of order) {
             const selectable: string[] = [];
             for (let a = 0; a < this.options.chooseGeneralCount; a++) {
                 if (player.prechooses && player.prechooses.length) {
@@ -70,6 +73,21 @@ export class RoomGeneralMixin {
                 }
                 const name = names.shift();
                 selectable.push(name);
+            }
+            // 尅乐的双势力牌只能担任副将。五选一对时，纯双势力选项可能没有主将。
+            if (this.options.settings.datamode === 'wars_kele' && selectable.length >= 2) {
+                const choices = selectable.map(n => this.getGeneralByName(n)[0]);
+                const legal = choices.some(a => !a.isDual() &&
+                    choices.some(b => a !== b && a.sameAs(b)));
+                if (!legal) {
+                    const i = names.findIndex(n => {
+                        const g = this.getGeneralByName(n)[0];
+                        return !g.isDual() && choices.slice(0,-1).some(b=>g.sameAs(b));
+                    });
+                    if (i < 0) throw Error('尅乐发将缺少合法主将');
+                    const last = selectable.length - 1;
+                    [selectable[last],names[i]] = [names[i],selectable[last]];
+                }
             }
             map.set(
                 player,

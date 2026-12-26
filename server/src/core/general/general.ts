@@ -2,7 +2,8 @@ import { Area } from '../area/area';
 import { CardPut } from '../card/card.types';
 import { Custom, SetMark } from '../custom/custom';
 import { GameRoom } from '../room/room';
-import { Gender, GeneralData, GeneralId } from './general.type';
+import { Gender, GeneralData, GeneralId, generalKingdoms } from './general.type';
+import { SkillTag } from '../skill/skill.types';
 
 export class General {
     public constructor(room: GameRoom, protected data: GeneralData) {
@@ -26,13 +27,9 @@ export class General {
             packages: data.package.slice(),
         };
         //kingdom
-        if (Array.isArray(this.data.kingdom)) {
-            this.sourceData.kingdom = this.data.kingdom[0];
-            this.sourceData.kingdom2 = this.data.kingdom[1];
-        } else {
-            this.sourceData.kingdom = this.sourceData.kingdom2 =
-                this.data.kingdom;
-        }
+        const [first, second = first] = generalKingdoms(data.kingdom);
+        this.sourceData.kingdom = first;
+        this.sourceData.kingdom2 = second;
         //hp
         if (Array.isArray(this.data.hp)) {
             this.sourceData.hp = this.data.hp[0];
@@ -117,6 +114,22 @@ export class General {
     /** 初始体力上限 */
     public get hpmax() {
         return this.sourceData.hpmax;
+    }
+
+    /** 按印刷值和开局规则预览，换位、重绘和重连都不会再次扣减。 */
+    public slotHpmax(slot: 'head' | 'deputy') {
+        if (!this.isWars || !slot) return this.hpmax;
+        const tag = slot === 'head' ? SkillTag.Head : SkillTag.Deputy;
+        let total = Array.isArray(this.data.hp) ? this.data.hp[1] : this.data.hp;
+        for (const name of this.data.skills) {
+            for (const key of sgs.getSkill(name)?.effects ?? []) {
+                const effect = sgs.getEffect(key);
+                if (effect && 'yinyangCost' in effect && effect.yinyangCost && effect.tag.includes(tag)) {
+                    total -= effect.yinyangCost;
+                }
+            }
+        }
+        return Math.min(this.hpmax, total);
     }
 
     /** 初始护盾 */

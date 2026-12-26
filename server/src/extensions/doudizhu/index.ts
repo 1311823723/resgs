@@ -178,7 +178,8 @@ game_doudizhu_rules.addEffect(
             });
             room.setProperty('updateSeat', 1);
             await room.delay(1);
-            room.currentTurn.player = dizhu;
+            // 准备阶段尚未创建首个回合。首回合会按照上面排好的座位从一号位开始。
+            if (room.currentTurn) room.currentTurn.player = dizhu;
             //给地主额外两张武将牌
             const newGenerals = generals
                 .get('unUse')

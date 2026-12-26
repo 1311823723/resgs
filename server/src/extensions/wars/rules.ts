@@ -121,7 +121,7 @@ hezong.addEffect(
     })
 );
 
-//奥秘技，减少一个阴阳鱼。
+// 默认扣半鱼，技能可以指定整鱼。选将预览读取同一份数据。
 export const reduce_yinyangyu = sgs.TriggerEffect({
     audio: [],
     tag: [SkillTag.Secret],
@@ -131,10 +131,11 @@ export const reduce_yinyangyu = sgs.TriggerEffect({
         return this.isOwner(player) && this.skill && this.skill.sourceGeneral;
     },
     async cost(room, data, context) {
-        this.skill.sourceGeneral.sourceData.hpmax -= 0.5;
+        this.skill.sourceGeneral.sourceData.hpmax -= this.data.yinyangCost;
         return true;
     },
 });
+reduce_yinyangyu.yinyangCost = 0.5;
 
 sgs.common_rules.set('reduce_yinyangyu', reduce_yinyangyu);
 

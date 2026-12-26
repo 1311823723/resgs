@@ -239,7 +239,7 @@ game_wars_rules.addEffect(
                                 selecte_type: 'dual',
                                 windowOptions: {
                                     title: '请选择两张势力相同的武将牌',
-                                    timebar: 45,
+                                    timebar: room.options.chooseGeneralTIme ?? 45,
                                     buttons: ['confirm'],
                                 },
                                 onChange(type, item, selected) {
@@ -690,7 +690,7 @@ game_wars_rules.addEffect(
     sgs.TriggerEffect({
         name: 'gamerule_gameover1',
         priorityType: PriorityType.GlobalRule,
-        trigger: EventTriggers.StateChanged,
+        trigger: [EventTriggers.StateChanged, 'KeleFactionChanged'],
         getSelectors(room, context) {
             const from = context.from;
             return {

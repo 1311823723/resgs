@@ -1,6 +1,7 @@
 import { CardSuit, CardColor, CardSubType, CardType } from './card/card.types';
 import { ChooseResultCount } from './choose/choose.types';
 import { CustomString } from './custom/custom.type';
+import { generalKingdoms } from './general/general.type';
 
 export class Utils {
     public static mixins(cur: any, item: any[]) {
@@ -96,11 +97,9 @@ export class Utils {
         }
         const g1 = sgs.generals.get(general1);
         const g2 = sgs.generals.get(general2);
-        if (g1.lord) {
-            return g2.kingdom.includes(g1.kingdom);
-        }
-        if (g2.lord) {
-            return g1.kingdom.includes(g2.kingdom);
+        if (g1.lord || g2.lord) {
+            const factions = generalKingdoms(g1.kingdom);
+            return generalKingdoms(g2.kingdom).some(k => factions.includes(k));
         }
         return false;
     }

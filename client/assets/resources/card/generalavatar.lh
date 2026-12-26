@@ -19,6 +19,7 @@
       "_$var": true,
       "_$type": "GImage",
       "name": "img",
+      "autoSize": false,
       "x": -13,
       "width": 250,
       "height": 292,

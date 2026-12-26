@@ -145,6 +145,8 @@ export type TriggerEffectContext = {
 };
 
 export interface TriggerEffectData {
+    /** 指定位置的开局阴阳鱼消耗 */
+    yinyangCost?: number;
     /** 效果名 */
     name: string;
     /** 技能标签 */

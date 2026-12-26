@@ -9,6 +9,7 @@ import { UISkillAudio } from './UISkillAudio';
 @regClass()
 export class UIGeneralInfoDialog extends UIGeneralInfoDialogBase {
     public general: General | GeneralData;
+    private roomVersion?: string;
     public translation_type = 1;
 
     onAwake(): void {
@@ -16,7 +17,7 @@ export class UIGeneralInfoDialog extends UIGeneralInfoDialogBase {
             this.translation_type = this.translation_type === 1 ? 2 : 1;
             this.ttype.title =
                 this.translation_type === 1 ? '标准描述' : '规则描述';
-            this.set(this.general);
+            this.set(this.general, this.roomVersion);
         });
 
         this.set_avatar.on(Laya.Event.CLICK, () => {
@@ -25,8 +26,9 @@ export class UIGeneralInfoDialog extends UIGeneralInfoDialogBase {
         });
     }
 
-    public set(general: General | GeneralData) {
+    public set(general: General | GeneralData, roomVersion?: string) {
         if (!general) return;
+        this.roomVersion = roomVersion;
         this.general = general;
         //武将名
         const prefix = sgs.getTranslation(`@prefix:${general.id}`);
@@ -36,27 +38,22 @@ export class UIGeneralInfoDialog extends UIGeneralInfoDialogBase {
             .setVar('prefix', prefix_text)
             .setVar('name', sgs.getTranslation(trueName));
         this.card.setGeneral(general);
+        if (roomVersion) this.card.pkgname.text = roomVersion;
         this.info_list.children.forEach((v) => v.destroy());
         this.info_list.removeChildren();
+        // 缺少署名或语音时，翻译接口可能原样返回内部键。
+        const field = (name: string) => {
+            const key = `@${name}:${general.id}`;
+            const text = sgs.getTranslation(key);
+            return text && text !== key ? text : '';
+        };
         this.infos
-            .setVar('id', sgs.getTranslation(`@id:${general.id}`) ?? '0')
-            .setVar(
-                'title',
-                sgs.getTranslation(`@title:${general.id}`) ?? '暂无'
-            )
-            .setVar(
-                'designer',
-                sgs.getTranslation(`@designer:${general.id}`) ?? '三国杀'
-            )
-            .setVar(
-                'painter',
-                sgs.getTranslation(`@painter:${general.id}`) ?? '三国杀'
-            )
-            .setVar('cv', sgs.getTranslation(`@cv:${general.id}`) ?? '三国杀')
-            .setVar(
-                'script',
-                sgs.getTranslation(`@script:${general.id}`) ?? '归零'
-            );
+            .setVar('id', field('id') || '—')
+            .setVar('title', field('title') || '—')
+            .setVar('designer', field('designer') || '—')
+            .setVar('painter', field('painter') || '—')
+            .setVar('cv', field('cv') || '—')
+            .setVar('script', field('script') || '—');
         this.g_enable.visible = !general.enable;
         if (general.isWars) {
             const zlbh = sgs.getTranslation(`@rs:${general.id}`);
@@ -121,11 +118,11 @@ export class UIGeneralInfoDialog extends UIGeneralInfoDialogBase {
         txt.fitContent = Laya.TextFitContent.Height;
         txt.text = `\n`;
         this.info_list.addChild(txt);
-        const btn = UISkillAudio.create(
-            `阵亡\n${sgs.getTranslation(`@death:${general.name}`)}`
-        );
-        this.info_list.addChild(btn);
         const death = sgs.generalAssets[general.name]?.death;
+        const line = field('death');
+        if (!line && (!death || general.id.startsWith('diy.'))) return;
+        const btn = UISkillAudio.create(`阵亡\n${line}`);
+        this.info_list.addChild(btn);
         if (death) {
             btn.on(Laya.Event.CLICK, () => {
                 S.ui.playAudio(`${ServerConfig.res_url}/${death}.mp3`);

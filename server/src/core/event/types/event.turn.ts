@@ -156,6 +156,7 @@ export class TurnEvent extends EventProcess {
                 phase.executor = this.player;
             }
             if (this.skipPhases.includes(phase.phase)) {
+                await this.notifySkipped(phase);
                 continue;
             }
             await this.room.delay(0.2);
@@ -174,6 +175,15 @@ export class TurnEvent extends EventProcess {
     }
 
     /** 跳过本回合的阶段 */
+    public async notifySkipped(phase: {executor?: GamePlayer; phase: Phase; isExtra: boolean}) {
+        if (this.room.options.settings.datamode !== 'wars_kele' || this.isEnd) return;
+        const event = this.room.createEventData(PhaseEvent, {
+            phase: phase.phase, isExtra: phase.isExtra, executor: phase.executor || this.player,
+            source: this, reason: 'skip_phase',
+        });
+        await this.room.trigger('KelePhaseSkipped', event, [event.executor]);
+    }
+
     public async skipPhase(phase?: Phase | Phase[]) {
         const current = this.room.getCurrentPhase();
         if (phase) {
@@ -306,11 +316,13 @@ export class PhaseEvent extends EventProcess {
 
     /** 跳过当前阶段 */
     public async skip() {
+        if (this.isComplete) return this;
         this.isComplete = true;
         this.triggerable = false;
         if (!this.isExtra) {
             this.room.currentTurn.skipPhases.push(this.phase);
         }
+        await this.room.currentTurn.notifySkipped(this);
         return this;
     }
 

@@ -61,3 +61,22 @@ Thumbs.db
 # Misc
 *.tgz
 *.tar.gz
+
+# 国战·尅乐本机沙盒和自备美术资源
+/runtime/diy-assets/
+/runtime/laya/
+/runtime/tmp/
+/runtime/www/client.js
+/runtime/*.exe
+/runtime/*.stop
+/runtime/stop.request
+/.kele-db/
+/check-data/
+/logs/
+/自制角色/
+/原画/
+/LTKHeroCard/
+**/LTKHeroCard*.jpg
+**/LTKHeroCard*.png
+*.log
+__pycache__/

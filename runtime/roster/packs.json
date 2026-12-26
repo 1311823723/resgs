@@ -1,0 +1,116 @@
+{
+  "packs": [
+    {
+      "name": "经纬",
+      "series": "三国",
+      "now": [
+        "LTKHeroCard1651658579859",
+        "LTKHeroCard1667026686494",
+        "LTKHeroCard1652170869163",
+        "LTKHeroCard1652321417346",
+        "LTKHeroCard1664185714427",
+        "LTKHeroCard1670305815357",
+        "LTKHeroCard1653969559754",
+        "LTKHeroCard1667025233841"
+      ]
+    },
+    {
+      "name": "守望",
+      "series": "三国",
+      "now": [
+        "LTKHeroCard1655880353938",
+        "LTKHeroCard1653968143575",
+        "LTKHeroCard1655879604922",
+        "LTKHeroCard1664186236832",
+        "LTKHeroCard1653970328482",
+        "LTKHeroCard1655881742753",
+        "LTKHeroCard1667029909614",
+        "LTKHeroCard1656088772974"
+      ]
+    },
+    {
+      "name": "同契",
+      "series": "合卷",
+      "now": [
+        "LTKHeroCard1651389229950",
+        "LTKHeroCard1651810372911",
+        "LTKHeroCard1651659831029",
+        "LTKHeroCard1651660115993",
+        "LTKHeroCard1653630302944",
+        "LTKHeroCard1625035903664",
+        "LTKHeroCard1615298387183",
+        "LTKHeroCard1759141793519"
+      ],
+      "loan": {
+        "id": "LTKHeroCard1759141793519",
+        "vacancy": "待设计·群1"
+      }
+    },
+    {
+      "name": "初逢",
+      "series": "颍",
+      "now": [
+        "LTKHeroCard1652872821991",
+        "LTKHeroCard1680591951056",
+        "LTKHeroCard1652368354572",
+        "LTKHeroCard1681369731436",
+        "LTKHeroCard1651387829600",
+        "LTKHeroCard1759141693597",
+        "LTKHeroCard1651735401745",
+        "LTKHeroCard1653547666323"
+      ]
+    },
+    {
+      "name": "星火",
+      "series": "安工",
+      "now": [
+        "LTKHeroCard1714797319825",
+        "LTKHeroCard1759131900014",
+        "LTKHeroCard1714720767701",
+        "LTKHeroCard1759140064552",
+        "LTKHeroCard1714533362334",
+        "LTKHeroCard1759141760585",
+        "LTKHeroCard1714393192171",
+        "LTKHeroCard1714717808712"
+      ]
+    },
+    {
+      "name": "锋镝",
+      "series": "三国",
+      "now": [
+        "LTKHeroCard1687085433910",
+        "LTKHeroCard1670306820162",
+        "LTKHeroCard1687072852933",
+        "LTKHeroCard1670426160256",
+        "LTKHeroCard1687085755824",
+        "LTKHeroCard1687085117511"
+      ]
+    },
+    {
+      "name": "易帜",
+      "series": "合卷",
+      "now": [
+        "LTKHeroCard1655281179225",
+        "LTKHeroCard1687074642697",
+        "LTKHeroCard1656489481587",
+        "LTKHeroCard1652322132241",
+        "LTKHeroCard1670308660984",
+        "LTKHeroCard1654843752918"
+      ]
+    }
+  ],
+  "forming": {
+    "series": "颍",
+    "name": "新章",
+    "slots": [
+      "LTKHeroCard1667024651527",
+      "LTKHeroCard1759141776754",
+      "LTKHeroCard1667029356946",
+      "待设计·蜀1",
+      "LTKHeroCard1654688353696",
+      "待设计·吴1",
+      "LTKHeroCard1759141648598",
+      "LTKHeroCard1759141793519"
+    ]
+  }
+}

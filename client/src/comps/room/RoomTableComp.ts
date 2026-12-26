@@ -7,6 +7,7 @@ import { UIRoom } from '../../ui/UIRoom';
 import { UITablePlayer } from '../../ui/UITablePlayer';
 import { TablePlayerComp } from '../player/TablePlayerComp';
 import { RoomGameComp } from './RoomGameComp';
+import { readLayout } from '../../extensions/diy/packs';
 
 const { regClass, property } = Laya;
 
@@ -43,6 +44,17 @@ export class RoomTableComp extends Laya.Script {
     public _spectates: string[] = [];
 
     public currentUserName: string;
+
+    private showKelePacks(settings: any, generals: string[], refresh = false) {
+        if (settings.datamode !== 'wars_kele') return false;
+        const layout = readLayout(settings.keleLayout);
+        if (!layout) return false;
+        const host = [...this.state.players.values()].some(p =>
+            p.playerId === this.owner.selfId && p.isOwner);
+        S.ui.generals_pool_dialog.content.showKele(layout, generals, host ?
+            action => this.room.send('kele_packs', action) : undefined, refresh);
+        return true;
+    }
 
     onAwake(): void {
         this.owner.getController('state').selectedPage = 'wait';
@@ -107,7 +119,10 @@ export class RoomTableComp extends Laya.Script {
         this.owner.btn_generals_pool.on(Laya.Event.CLICK, () => {
             const generals: string[] =
                 JSON.parse(this.room.state.options.generals) ?? [];
-            S.ui.generals_pool_dialog.content.init([], 'preview', generals);
+            const settings = JSON.parse(this.room.state.options.settings);
+            if (!this.showKelePacks(settings, generals)) {
+                S.ui.generals_pool_dialog.content.init([], 'preview', generals);
+            }
             S.ui.generals_pool_dialog.show();
         });
 
@@ -231,6 +246,7 @@ export class RoomTableComp extends Laya.Script {
                 console.log(value);
                 const settings = JSON.parse(value.settings);
                 const generals = JSON.parse(value.generals);
+                this.showKelePacks(settings, generals, true);
                 const cardpkgs = JSON.parse(value.extensions) as string[];
                 const cardCount = cardpkgs.reduce<number>((total, pkg) => {
                     return total + (sgs.getPackage(pkg)?.cards?.length ?? 0);
@@ -244,7 +260,7 @@ export class RoomTableComp extends Laya.Script {
                     .setVar('responsetime', value.responseTime)
                     .setVar('choosetime', value.chooseGeneralTIme)
                     .setVar('choosecount', value.chooseGeneralCount)
-                    .setVar('choosetime', value.luckyCardCount)
+                    .setVar('luckycount', value.luckyCardCount)
                     .setVar('generals', generals?.length ?? 0)
                     .setVar('cards', cardCount);
                 const randomSeat = settings.randomSeat ? '随机' : '固定';
@@ -301,12 +317,10 @@ export class RoomTableComp extends Laya.Script {
                             node.img.loadImage(
                                 'resources/room/texture/table/hall_seat_bg.png'
                             );
-                            node.role.visible = true;
-                            node.role.loadImage(
-                                `resources/room/texture/game/figure/${node.seattag.slice(
-                                    0,
-                                    node.seattag.length - 1
-                                )}.png`
+                            const role = node.seattag.replace(/\d+$/, '');
+                            node.role.visible = !!role;
+                            if (role) node.role.loadImage(
+                                `resources/room/texture/game/figure/${role}.png`
                             );
                             const comp = node.getComponent(TablePlayerComp);
                             comp.room = this;
@@ -409,6 +423,7 @@ export class RoomTableComp extends Laya.Script {
     }
 
     on_confirm_start(sw: boolean = true) {
+        S.ui.generals_pool_dialog.hide();
         this.backThis();
         this._frame = 0;
         if (sw) {
@@ -476,7 +491,7 @@ export class RoomTableComp extends Laya.Script {
         message.forEach((v) => {
             if (
                 v.roomId === this.owner.room.roomId &&
-                !Reflect.has(this._message, v.msgId)
+                !this._message.has(v.msgId)
             ) {
                 this._message.set(v.msgId, v);
             }

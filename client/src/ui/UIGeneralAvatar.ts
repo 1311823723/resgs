@@ -30,11 +30,19 @@ export class UIGeneralAvatar extends UIGeneralAvatarBase {
         const prefix = sgs.getTranslation(`@prefix:${data.name}`);
         const prefix_text = prefix.includes('@prefix:') ? '' : prefix;
         const tureName = data.name.split('.').at(-1);
+        const name = sgs.getTranslation(tureName);
+        const units = (prefix_text + name).replace(/[^\x00-\xff]/g, 'xx').length;
+        this.general_name.fontSize = Math.min(20, Math.floor(192 / Math.max(1, units)));
         this.general_name
             .setVar('prefix', prefix_text)
-            .setVar('name', sgs.getTranslation(tureName));
+            .setVar('name', name);
         //插画
-        let asset = sgs.generalAssets[data.name];
+        const asset = sgs.generalAssets[data.name];
+        // 头像反复从对象池取用，原版武将也要还原为默认窗口。
+        const [x, y, side] = asset?.avatarCrop ?? [28, 2, 196];
+        const scale = 98 / side;
+        this.img.mask.pos(x, y).size(side, side);
+        this.img.scale(scale, scale).pos(1 - x * scale, 1 - y * scale);
         const url = !!asset
             ? `${asset.image}.png`
             : `generals/shibingn/image.png`;

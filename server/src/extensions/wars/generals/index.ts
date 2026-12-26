@@ -336,7 +336,7 @@ WarsStandardGenerals_v2019.addGenerals([
     tianfeng,
 ]);
 
-const WarsPowerZhenGenerals = sgs.Package('WarsPower.Zhen');
+const WarsPowerZhenGenerals = sgs.Package('WarsPower.Zhen', 'WarsPowerZhenGenerals');
 WarsPowerZhenGenerals.addGenerals([
     dengai,
     caohong,
@@ -352,7 +352,7 @@ WarsPowerZhenGenerals.addGenerals([
     xl_duyu,
 ]);
 
-const WarsPowerShiGenerals = sgs.Package('WarsPower.Shi');
+const WarsPowerShiGenerals = sgs.Package('WarsPower.Shi', 'WarsPowerShiGenerals');
 WarsPowerShiGenerals.addGenerals([
     lidian,
     zangba,
@@ -401,7 +401,7 @@ WarsPowerQuanGenerals.addGenerals([
     xl_yanghuiyu,
 ]);
 
-const WarsLordsGenerals = sgs.Package('WarsPower.Lords');
+const WarsLordsGenerals = sgs.Package('WarsPower.Lords', 'WarsLordsGenerals');
 WarsLordsGenerals.addGenerals([
     lord_liubei,
     lord_zhangjiao,

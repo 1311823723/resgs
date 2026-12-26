@@ -69,6 +69,13 @@ export class GameRoom {
     public msgids = 0;
     /** 询问自增ID */
     public requestids = 0;
+    /** 仅供试将房预留候选，不改变实际座次。 */
+    public draftPriority?: PlayerId;
+    /** 由外层房间注入。没有练习席时，沿用原来的操作与超时逻辑。 */
+    public practice?: {
+        seats: ReadonlySet<string>;
+        choose: (request: GameRequest) => boolean;
+    };
     /** 窗口自增ID */
     public windowids = 1;
     /** 数据ID */
@@ -615,7 +622,7 @@ export class GameRoom {
             spectate,
         });
         this.players.forEach((v) => {
-            if (v.playerId.includes('robot')) {
+            if (v.playerId.includes('robot') && !this.practice?.seats.has(v.playerId)) {
                 v.setMark('__offline', true, { visible: true });
             }
         });
@@ -960,7 +967,14 @@ export class GameRoom {
                                 skillsMapPool.set(k, v);
                             }
                         });
-                        if (skillsMapPool.size > 0) {
+                        // 主副将开局扣鱼均为必付费用，逐项执行，不要求玩家挑选顺序。
+                        if (
+                            trigger === EventTriggers.InitProperty &&
+                            skillsMapPool.size > 0 &&
+                            [...skillsMapPool.keys()].every(k => k.data.yinyangCost)
+                        ) {
+                            exec = skillsMapPool.keys().next().value;
+                        } else if (skillsMapPool.size > 0) {
                             let result = await this.askForSkillInvoke(
                                 primaryPlayer,
                                 skillsMapPool

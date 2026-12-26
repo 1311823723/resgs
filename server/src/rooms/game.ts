@@ -18,6 +18,10 @@ import { UserManager } from '../UserManager';
 import { UserService } from '../db/services/UserService';
 import { GeneralStatsService } from '../db/services/GeneralStateServices';
 import { ReputationService } from '../db/services/ReputationService';
+import { choosePracticeAction } from '../practice';
+import { keleId, wars2019, warsId, warsKele } from '../wars2019';
+import { diyId, diyOptions, prepareDiyDraft } from '../diy-room';
+import { PackAction, readLayout, updateLayout } from '../extensions/diy/packs';
 
 export class GameRoom extends Room<RoomState, RoomMetedata> {
     private userService = new UserService();
@@ -30,10 +34,21 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
     private timeout: NodeJS.Timeout;
 
     private robotid = 0;
+    private readonly robots = new Set<string>();
 
     private chatMessages: any[] = [];
+    private updatingPacks = false;
 
     async onCreate(options: RoomJoinData) {
+        if (options.options?.settings?.datamode === warsId) {
+            options.options = wars2019(options.options.name, options.options.password);
+        } else if (options.options?.settings?.datamode === keleId) {
+            options.options = warsKele(options.options.name, options.options.password);
+        } else if (options.options?.settings?.datamode === diyId) {
+            options.options = diyOptions(options.options.name, options.options.password);
+        } else if (options.options?.generals?.some(id => id.startsWith('diy.'))) {
+            throw new Error('自制武将仅在自制测试房启用');
+        }
         this.roomId = generateRoomId();
         this.state = new RoomState();
         this.setSeatReservationTime(60);
@@ -53,7 +68,11 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         this.onMessage('getMessage', this.getMessage.bind(this));
         this.onMessage('response', (client, message) => {
             if (this.state.game) {
-                this.state.game.response(message);
+                const request = this.state.game.requests.find(r => r.id === message?.id);
+                if (!request || request.complete) return;
+                const seat = this.state.players.values().find(p => p.client === client);
+                if (seat && (request.player.controlId || request.player.playerId) === seat.playerId)
+                    this.state.game.response(message);
             }
         });
         this.onMessage('response_luckcard', (client, message) => {
@@ -78,6 +97,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         this.onMessage('chat', this.chat.bind(this));
         this.onMessage('prechoose', this.prechoose.bind(this));
         this.onMessage('addai', this.addai.bind(this));
+        this.onMessage('kele_packs', this.changePacks.bind(this));
         this.onMessage('game_surrender', this.surrender.bind(this));
         this.onMessage('game_tuoguan', this.tuoguan.bind(this));
         this.onMessage('skill_preshow', this.preshow.bind(this));
@@ -257,7 +277,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
             token,
             playerId: playerId ?? client.sessionId,
         });
-        if (options.create) {
+        if (options.create || !this.state.players.values().find(v => v.isOwner)) {
             player.ready = true;
             player.isOwner = true;
         }
@@ -331,7 +351,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
                 if (player.isOwner) {
                     const newOnwer = this.state.players
                         .values()
-                        .find((v) => !!v);
+                        .find((v) => !!v.client);
                     if (newOnwer) {
                         newOnwer.isOwner = true;
                         newOnwer.ready = true;
@@ -431,6 +451,22 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         if (msg) this.broadcast('chat', msg);
     }
 
+    private async changePacks(client: Client, action: PackAction) {
+        if (this.metadata.state !== 'wait' || this.state.game || this.updatingPacks) return;
+        if (!this.state.players.values().find(p => p.client === client && p.isOwner)) return;
+        const room = this.metadata.options;
+        if (room.settings.datamode !== keleId) return;
+        const current = readLayout(room.settings.keleLayout);
+        const next = current && updateLayout(current, action);
+        if (!next || JSON.stringify(next) === room.settings.keleLayout) return;
+        this.updatingPacks = true;
+        try {
+            await this.updateOptions(warsKele(room.name, room.password, next));
+        } finally {
+            this.updatingPacks = false;
+        }
+    }
+
     private prechoose(client: Client, message: any) {
         const { token, generals } = message;
         const player = this.state.players
@@ -456,7 +492,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         if (player) {
             this.state.players.delete(player.key);
             if (player.isOwner) {
-                const newOnwer = this.state.players.values().find((v) => !!v);
+                const newOnwer = this.state.players.values().find((v) => !!v.client);
                 if (newOnwer) {
                     newOnwer.isOwner = true;
                     newOnwer.ready = true;
@@ -571,6 +607,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
 
     private addai(client: Client, message: any) {
         if (this.metadata.state !== 'wait') return;
+        if (!this.state.players.values().find(p => p.client === client && p.isOwner)) return;
         if (this.state.players.size < this.state.options.playerCountMax) {
             const player = new PlayerState();
             const tags =
@@ -586,6 +623,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
             );
             player.token = `robot${this.robotid++}`;
             player.playerId = player.token;
+            this.robots.add(player.playerId);
             player.username = player.token;
             player.avatar = 'http://res.resgs.com/generals/shibingn/image.png';
             player.total = 0;
@@ -764,7 +802,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
     }
 
     private handleStart(client: Client, message: any) {
-        if (this.metadata.state !== 'wait') return;
+        if (this.metadata.state !== 'wait' || this.updatingPacks) return;
         const player = this.state.players
             .values()
             .find((v) => v.client === client);
@@ -792,11 +830,18 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
                         this.handleGameOver.bind(this),
                         this.sendMessage.bind(this)
                     );
+                    if (this.robots.size && ['wars', 'doudizhu'].includes(this.metadata.options.mode)) {
+                        this.state.game.practice = {
+                            seats: new Set(this.robots),
+                            choose: choosePracticeAction,
+                        };
+                    }
                     this.broadcast('confirm_start', {});
                     setTimeout(() => {
                         this.state.game.initStart([
                             ...this.state.players.values(),
                         ]);
+                        prepareDiyDraft(this.state.game, player.playerId);
                         this.state.game.startGame([
                             ...this.state.spectates.values(),
                         ]);
@@ -820,6 +865,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
                 .find((v) => v.playerId === message.player);
             if (player && player !== handler) {
                 if (player.playerId.includes('robot')) {
+                    this.robots.delete(player.playerId);
                     this.state.players.delete(player.playerId);
                 } else {
                     player.client.leave(3001, 'owner handle');
@@ -847,7 +893,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         players.forEach((v) => {
             const to = this.state.players
                 .values()
-                .find((v) => v.playerId === v.playerId);
+                .find((seat) => seat.playerId === v.playerId);
             if (to && to.client) {
                 to.client.send(type, data);
             }
@@ -942,16 +988,21 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
             }
         }
         this.state.game = undefined;
-        this.state.players.forEach((v) => {
-            if (!v.playerId.includes('robot')) {
-                v.playerId = v.client.sessionId;
+        for (const v of [...this.state.players.values()]) {
+            if (!this.robots.has(v.playerId)) {
+                // 重连后的会话 ID 只在结算时切换，下一局的席位键也要同步。
+                if (v.key !== v.client.sessionId) {
+                    this.state.players.delete(v.key);
+                    v.key = v.playerId = v.client.sessionId;
+                    this.state.players.set(v.key, v);
+                }
                 v.prechooses = undefined;
                 if (v.isOwner) v.ready = true;
                 else v.ready = false;
             } else {
                 v.ready = true;
             }
-        });
+        }
         this.setMetadata({ state: 'wait' }).then(() => updateLobby(this));
         Object.keys(UserManager.inst.onlinePlayers).forEach((v) => {
             const player = UserManager.inst.onlinePlayers[v];
@@ -993,6 +1044,7 @@ export class GameRoom extends Room<RoomState, RoomMetedata> {
         options.mode = option.mode;
         options.playerCountMax = option.playerCountMax;
         options.responseTime = option.responseTime;
+        options.chooseGeneralTIme = option.chooseGeneralTIme ?? option.responseTime;
         options.chooseGeneralCount = option.chooseGeneralCount;
         options.luckyCardCount = option.luckyCardCount;
         options.extensions = JSON.stringify(option.extensions);

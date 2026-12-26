@@ -332,7 +332,7 @@ export class UseSkillEvent extends EventProcess {
             this.context.cost = cost;
             this.used = true;
             await this.room.trigger(EventTriggers.BeCost, this);
-            await this.use_skill.data.effect.call(
+            if (!this.context.kelePrevented) await this.use_skill.data.effect.call(
                 this.use_skill,
                 this.room,
                 this.source,

@@ -2,6 +2,7 @@ import { Room } from 'colyseus.js';
 import { CustomString } from '../../core/custom/custom.type';
 import { Message } from '../../core/message/message';
 import { GameRoom } from '../../core/room/room';
+import type { General } from '../../core/general/general';
 import { UIGameRoom } from '../../ui/UIGameRoom';
 import { PlayerComp } from '../player/PlayerComp';
 import { GameMessageComp } from './GameMessageComp';
@@ -149,7 +150,10 @@ export class RoomGameComp extends Laya.Script {
 
     // 游戏循环状态
     private _lastRenderTime = Date.now();
-    protected _bigrender = 0;
+    private tableDirty = false;
+    private lastTableRefresh = 0;
+    private lastClockSecond = -1;
+    private seatViews = new WeakMap<PlayerComp, string>();
 
     onAwake(): void {
         this.owner.stands.itemRenderer = this.refreshListItem.bind(this);
@@ -384,16 +388,11 @@ export class RoomGameComp extends Laya.Script {
             this.handleReconnect();
             return;
         }
-        this._bigrender++;
-        if (this._bigrender >= 60) {
-            // console.log('刷新大数据');
-            this._bigrender = 0;
+        // 牌堆和标记在同批消息结束后合并刷新。空闲时不重复加载头像。
+        if (this.tableDirty && this.game && Date.now() - this.lastTableRefresh >= 120) {
+            this.tableDirty = false;
+            this.lastTableRefresh = Date.now();
             this.renderCardText();
-            this.players.forEach((v) => {
-                v._dirtyFlags.kingdom = true;
-                v._dirtyFlags.head = true;
-                v._dirtyFlags.deputy = true;
-            });
         }
         if (this._pause) return;
         const now = Date.now();
@@ -420,13 +419,18 @@ export class RoomGameComp extends Laya.Script {
                 }
             }
         } else {
-            const messagesToProcessThisFrame = Math.ceil(delta / (1000 / 30));
+            // 正常流量逐条按序执行，积压时每帧多处理几条，避免切回标签页时卡顿。
+            const pending = this.table._message.size - (this._msgId - this._initMsgId);
+            const messagesToProcessThisFrame = Math.min(12, Math.max(
+                1, Math.ceil(delta / (1000 / 30)), Math.ceil(pending / 4)
+            ));
+            const deadline = performance.now() + 4;
 
             for (let i = 0; i < messagesToProcessThisFrame; i++) {
                 this._msgId++;
                 try {
                     const ret = this.handleMessage();
-                    if (ret) break;
+                    if (ret || this._pause || performance.now() >= deadline) break;
                 } catch (e) {
                     console.log(e);
                 }
@@ -472,6 +476,8 @@ export class RoomGameComp extends Laya.Script {
         // console.log(`messageId=${this._msgId} is handle`, msg);
         const isExcept = msg.except && msg.except.includes(this.selfId);
         let { audio, log, propertyChanges, markChanges } = msg.data;
+        if (propertyChanges?.length || markChanges?.length || msg.data.type !== 'None')
+            this.tableDirty = true;
         this._messaged.push(lodash.cloneDeep(msg));
         if (this.game) {
             this.game.messages.push(msg);
@@ -783,6 +789,8 @@ export class RoomGameComp extends Laya.Script {
             });
         }
         this.message.onMarkChange(marks);
+        this.seatViews = new WeakMap();
+        this.tableDirty = true;
         this.players.forEach((v) => (v.refreshMark = true));
         this._reconnecting_data = undefined;
         this._pause = false;
@@ -821,6 +829,9 @@ export class RoomGameComp extends Laya.Script {
             const start = this.startTime;
             const now = Date.now();
             const timeDiff = Math.abs(start - now);
+            const second = Math.floor(timeDiff / 1000);
+            if (second === this.lastClockSecond) return;
+            this.lastClockSecond = second;
             // 计算差值的小时、分钟和秒数
             const hours = Math.floor(timeDiff / (1000 * 60 * 60));
             const minutes = Math.floor(
@@ -851,7 +862,19 @@ export class RoomGameComp extends Laya.Script {
             this.game.getReserveDownCards().length
         }`;
         this.owner.houbeiqu.visible = this.game.reserveArea.count > 0;
+        const watched = this.game.getData<Set<General>>('watch_generals');
         this.players.forEach((v) => {
+            // 包含其他席位变化引起的大势力、潜伏及已看过的暗将变化。
+            const p = v.player;
+            const view = [p._head, p._deputy, p.headOpen, p.deputyOpen, p.kingdom,
+                p.general_mode, p.camp_mode, p.death, p.isBigKingdom(),
+                watched?.has(p.head), watched?.has(p.deputy),
+                v.isSelf && p.head && this.game.kingdomIsGreaterThenHalf(p.head.kingdom, true)
+            ].join('|');
+            if (this.seatViews.get(v) !== view) {
+                this.seatViews.set(v, view);
+                v._dirtyFlags.head = v._dirtyFlags.deputy = v._dirtyFlags.kingdom = true;
+            }
             v.refreshMark = true;
             const maxhand = v.player.maxhand;
             if (maxhand !== v.player.inthp) {

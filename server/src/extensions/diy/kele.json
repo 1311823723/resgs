@@ -1,0 +1,785 @@
+{
+  "revision": 7,
+  "portrait": [
+    136,
+    86,
+    522,
+    610
+  ],
+  "cards": [
+    {
+      "id": "LTKHeroCard1615298387183",
+      "avatar": [0, 0, 250],
+      "gender": "male",
+      "skills": {
+        "舔狗": "diy.k87183.s0",
+        "枭雄": "diy.k87183.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1624877801668",
+      "avatar": [53, 10, 162],
+      "gender": "female",
+      "skills": {
+        "惑心": "diy.k01668.s0",
+        "天机": "diy.k01668.s1"
+      },
+      "companions": [
+        "diy.LTKHeroCard1652872821991"
+      ],
+      "descriptions": {
+        "惑心": "出牌阶段，你可以展示两张同颜色手牌，分别交给两名其他角色，令其拼点。没赢的角色将自己的拼点牌置于武将牌上，称为“魅”。其他角色的回合开始时，若其有至少两张“魅”，你可以弃置其全部“魅”，操控其本回合。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1625035903664",
+      "avatar": [65, 13, 157],
+      "gender": "male",
+      "skills": {
+        "傲才": "zhugeke.aocai",
+        "黩武": "diy.k03664.s1"
+      },
+      "companions": [],
+      "portrait": [
+        128,
+        82,
+        528,
+        618
+      ]
+    },
+    {
+      "id": "LTKHeroCard1651387829600",
+      "avatar": [27, 15, 223],
+      "gender": "male",
+      "skills": {
+        "觉醒": "diy.k29600.s0",
+        "家园": "diy.k29600.s1"
+      },
+      "companions": [
+        "diy.LTKHeroCard1654688353696"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1651389229950",
+      "avatar": [42, 24, 208],
+      "gender": "female",
+      "skills": {
+        "背刺": "diy.k29950.s0",
+        "破敌": "diy.k29950.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1651658579859",
+      "avatar": [40, 35, 210],
+      "gender": "male",
+      "skills": {
+        "盗书": "diy.k79859.s0",
+        "妄谈": "diy.k79859.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1651659831029",
+      "avatar": [0, 13, 168],
+      "gender": "male",
+      "skills": {
+        "征南": "diy.k31029.s0",
+        "撷芳": "diy.k31029.s1"
+      },
+      "companions": [
+        "diy.LTKHeroCard1651660115993"
+      ],
+      "portrait": [
+        118,
+        77,
+        524,
+        612
+      ]
+    },
+    {
+      "id": "LTKHeroCard1651660115993",
+      "avatar": [14, 11, 185],
+      "gender": "female",
+      "skills": {
+        "武娘": "diy.k15993.s0",
+        "许身": "diy.k15993.s1",
+        "镇南": "diy.k15993.s2"
+      },
+      "companions": [
+        "diy.LTKHeroCard1651659831029"
+      ],
+      "portrait": [
+        118,
+        68,
+        542,
+        634
+      ],
+      "descriptions": {
+        "许身": "限定技，其他男性角色用【桃】令你脱离濒死且关索不在场时，其可将副将换为关索。无论是否换将，你均回复1点体力并获得“镇南”，然后由救人者指定你们中的一人将势力改为与另一人相同。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1651735401745",
+      "avatar": [63, 32, 135],
+      "gender": "female",
+      "skills": {
+        "幻化": "diy.k01745.s0"
+      },
+      "companions": [
+        "diy.LTKHeroCard1653547666323",
+        "diy.LTKHeroCard1654843752918"
+      ],
+      "portrait": [
+        147,
+        109,
+        510,
+        596
+      ],
+      "descriptions": {
+        "幻化": "出牌阶段限一次、结束阶段开始时或受到伤害后，你可从本房本次能借用技能的武将中随机展示至多三名，选择一名发动一项符合条件的技能。每个技能每局限以此法发动一次。当前仅开放可独立结算的技能。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1651810372911",
+      "avatar": [0, 32, 250],
+      "gender": "male",
+      "skills": {
+        "灭刚": "diy.k72911.s0",
+        "三陈": "diy.k72911.s1"
+      },
+      "companions": [
+        "diy.LTKHeroCard1651389229950"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1652170869163",
+      "avatar": [20, 5, 170],
+      "gender": "male",
+      "skills": {
+        "穆盟": "diy.k69163.s0",
+        "纳蛮": "diy.k69163.s1"
+      },
+      "companions": [
+        "wars.zhugeliang"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1652321417346",
+      "avatar": [42, 17, 193],
+      "gender": "male",
+      "skills": {
+        "统度": "diy.k17346.s0",
+        "制法": "diy.k17346.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1652322132241",
+      "avatar": [90, 11, 160],
+      "gender": "male",
+      "skills": {
+        "聪察": "diy.k32241.s0",
+        "公清": "diy.k32241.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1652368354572",
+      "avatar": [0, 0, 250],
+      "gender": "male",
+      "skills": {
+        "结盟": "diy.k54572.s0",
+        "背弃": "diy.k54572.s1",
+        "屈降": "diy.k54572.s2"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1652872821991",
+      "avatar": [63, 13, 140],
+      "gender": "male",
+      "skills": {
+        "肠粉": "diy.k21991.s0",
+        "辣度": "diy.k21991.s1",
+        "开饭": "diy.k21991.s2"
+      },
+      "companions": [
+        "diy.LTKHeroCard1680591951056",
+        "diy.LTKHeroCard1624877801668"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1653547666323",
+      "avatar": [0, 17, 250],
+      "gender": "male",
+      "skills": {
+        "鼓隆": "diy.k66323.s0",
+        "雷神": "diy.k66323.s1"
+      },
+      "companions": [
+        "diy.LTKHeroCard1651735401745"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1653630302944",
+      "avatar": [58, 14, 165],
+      "gender": "male",
+      "skills": {
+        "缓释": "wars.zhugejin.huanshi",
+        "弘援": "wars.zhugejin.hongyuan",
+        "明哲": "diy.k02944.s2"
+      },
+      "companions": [
+        "wars.sunquan"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1653968143575",
+      "avatar": [33, 5, 190],
+      "gender": "female",
+      "skills": {
+        "果决": "diy.k43575.s0",
+        "伤逝": "xl.zhangchunhua.shangshi"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1653969559754",
+      "avatar": [21, 13, 208],
+      "gender": "male",
+      "skills": {
+        "决策": "diy.k59754.s0",
+        "灭计": "diy.k59754.s1",
+        "焚城": "xl.liru.fencheng"
+      },
+      "companions": [
+        "wars.dongzhuo"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1653970328482",
+      "avatar": [41, 16, 188],
+      "gender": "male",
+      "skills": {
+        "疠火": "diy.k28482.s0",
+        "元从": "diy.k28482.s1"
+      },
+      "companions": [
+        "wars.zhouyu"
+      ],
+      "portrait": [
+        151,
+        104,
+        506,
+        590
+      ],
+      "descriptions": {
+        "元从": "出牌阶段限一次，你可令一名不同势力的角色执行军令。若其不执行，你可令一名角色获得“疠火”直到其下个回合结束，然后摸一张牌。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1654688353696",
+      "factions": ["吴"],
+      "avatar": [112, 14, 138],
+      "gender": "male",
+      "skills": {
+        "炼气": "diy.k53696.s0",
+        "流星": "diy.k53696.s1",
+        "诛天": "diy.k53696.s2"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1654843752918",
+      "avatar": [0, 18, 250],
+      "gender": "male",
+      "skills": {
+        "链接": "diy.k52918.s0",
+        "黑暗": "diy.k52918.s1"
+      },
+      "companions": [],
+      "descriptions": {
+        "链接": "其他角色回合结束时，若你本回合失去过最后的手牌或以【闪】抵消过【杀】，你可以令其执行军令。若其不执行，你获得其一张牌，或视为对其使用一张无距离限制的【杀】。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1655281179225",
+      "avatar": [22, 21, 228],
+      "gender": "male",
+      "skills": {
+        "死眼": "diy.k79225.s0",
+        "肺痨": "diy.k79225.s1",
+        "救赎": "diy.k79225.s2"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1655879604922",
+      "avatar": [48, 29, 200],
+      "gender": "male",
+      "skills": {
+        "当先": "diy.k04922.s0"
+      },
+      "companions": [
+        "wars.guanyu"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1655880353938",
+      "avatar": [63, 25, 187],
+      "gender": "male",
+      "skills": {
+        "精策": "diy.k53938.s0"
+      },
+      "companions": [
+        "wars.xiahouyuan"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1655881742753",
+      "avatar": [43, 16, 165],
+      "gender": "female",
+      "skills": {
+        "安恤": "diy.k42753.s0",
+        "追忆": "bulianshi.zhuiyi"
+      },
+      "companions": [
+        "wars.sunquan"
+      ],
+      "portrait": [
+        156,
+        92,
+        480,
+        560
+      ]
+    },
+    {
+      "id": "LTKHeroCard1656088772974",
+      "avatar": [54, 1, 152],
+      "gender": "male",
+      "skills": {
+        "伐柔": "diy.k72974.s0",
+        "忠节": "diy.k72974.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1656489481587",
+      "avatar": [22, 49, 228],
+      "gender": "male",
+      "skills": {
+        "错玉": "diy.k81587.s0",
+        "封存": "diy.k81587.s1"
+      },
+      "companions": [],
+      "descriptions": {
+        "封存": "受到伤害后，你可令伤害来源所属势力的至多X名角色各展示一张手牌，然后你可用自己的手牌与展示的牌一对一交换。X为你当前体力值。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1664185714427",
+      "avatar": [71, 2, 155],
+      "gender": "female",
+      "skills": {
+        "谮毁": "diy.k14427.s0",
+        "弄权": "diy.k14427.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1664186236832",
+      "avatar": [13, 13, 163],
+      "portrait": [111, 62, 604, 706],
+      "gender": "male",
+      "skills": {
+        "龙吟": "guanping.longyin"
+      },
+      "companions": [
+        "wars.guanyu"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1667024651527",
+      "avatar": [13, 40, 203],
+      "gender": "male",
+      "skills": {
+        "狩猎": "diy.k51527.s0",
+        "断空": "diy.k51527.s1",
+        "处决": "diy.k51527.s2"
+      },
+      "companions": [],
+      "portrait": [
+        138,
+        72,
+        510,
+        596
+      ]
+    },
+    {
+      "id": "LTKHeroCard1667025233841",
+      "avatar": [59, 18, 175],
+      "gender": "male",
+      "skills": {
+        "自守": "diy.k33841.s0",
+        "宗室": "diy.k33841.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1667026686494",
+      "avatar": [48, 38, 198],
+      "gender": "male",
+      "skills": {
+        "英才": "diy.k86494.s0",
+        "豆萁": "diy.k86494.s1",
+        "诗赋": "diy.k86494.s2"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1667029356946",
+      "title": "旷野勇者",
+      "skillNames": {"子弹": "瞬避", "反击": "回击"},
+      "painter": "AI 绘制",
+      "factions": ["蜀"],
+      "artwork": "原画/LTKHeroCard1667029356946.png",
+      "avatar": [88, 10, 136],
+      "gender": "male",
+      "skills": {
+        "子弹": "diy.k56946.s0",
+        "反击": "diy.k56946.s1"
+      },
+      "companions": [],
+      "portrait": [0, 38, 1122, 1310]
+    },
+    {
+      "id": "LTKHeroCard1667029909614",
+      "avatar": [57, 45, 193],
+      "gender": "male",
+      "skills": {
+        "陷阵": "diy.k09614.s0",
+        "禁酒": "diy.k09614.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1670305815357",
+      "avatar": [35, 11, 160],
+      "gender": "female",
+      "skills": {
+        "贞特": "wars.luyusheng.zhente",
+        "至微": "diy.k15357.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1670306820162",
+      "avatar": [32, 36, 203],
+      "gender": "male",
+      "skills": {
+        "椎锋": "diy.k20162.s0",
+        "冲坚": "diy.k20162.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1670308660984",
+      "avatar": [37, 16, 183],
+      "gender": "male",
+      "skills": {
+        "剑歌": "diy.k60984.s0",
+        "侠望": "diy.k60984.s1"
+      },
+      "companions": [],
+      "portrait": [
+        122,
+        69,
+        524,
+        612
+      ]
+    },
+    {
+      "id": "LTKHeroCard1670426160256",
+      "avatar": [47, 18, 167],
+      "gender": "female",
+      "skills": {
+        "良助": "diy.k60256.s0",
+        "骑射": "diy.k60256.s1"
+      },
+      "companions": [
+        "wars.liubei",
+        "wars.sunquan"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1679901185742",
+      "avatar": [48, 22, 167],
+      "gender": "male",
+      "skills": {
+        "谲计": "diy.k85742.s0",
+        "奔臣": "diy.k85742.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1680591951056",
+      "avatar": [0, 30, 250],
+      "gender": "male",
+      "skills": {
+        "再生": "diy.k51056.s0",
+        "赫子": "diy.k51056.s1",
+        "互食": "diy.k51056.s2"
+      },
+      "companions": [
+        "diy.LTKHeroCard1652872821991"
+      ]
+    },
+    {
+      "id": "LTKHeroCard1681369731436",
+      "avatar": [36, 33, 192],
+      "gender": "female",
+      "skills": {
+        "龙裔": "diy.k31436.s0",
+        "阵绝": "diy.k31436.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1687072852933",
+      "avatar": [18, 20, 182],
+      "gender": "female",
+      "skills": {
+        "音律": "diy.k52933.s0",
+        "哀婉": "diy.k52933.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1687074642697",
+      "avatar": [58, 17, 150],
+      "gender": "male",
+      "skills": {
+        "称臣": "diy.k42697.s0",
+        "吴王": "diy.k42697.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1687085117511",
+      "avatar": [60, 0, 163],
+      "gender": "male",
+      "skills": {
+        "义烈": "diy.k17511.s0",
+        "藏玺": "diy.k17511.s1"
+      },
+      "companions": [],
+      "descriptions": {
+        "藏玺": "出牌阶段，若场上有其他角色装备的【玉玺】，你可弃置自己的所有手牌和装备牌，获得之。锁定技，若场上没有【玉玺】，取消以你为目标的【知己知彼】。你可将手牌或装备区的【玉玺】当不可响应的【火烧连营】使用，任选至少一名其他角色为目标。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1687085433910",
+      "avatar": [24, 32, 185],
+      "gender": "male",
+      "skills": {
+        "虚降": "diy.k33910.s0",
+        "扶蜀": "diy.k33910.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1687085755824",
+      "avatar": [41, 3, 152],
+      "gender": "male",
+      "skills": {
+        "追击": "diy.k55824.s0",
+        "誓仇": "diy.k55824.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1714393192171",
+      "avatar": [35, 18, 180],
+      "gender": "female",
+      "artwork": "原画/LTKHeroCard1714393192171.png",
+      "skills": {
+        "火球": "diy.k92171.s0",
+        "混沌": "diy.k92171.s1",
+        "炽热": "diy.k92171.s2"
+      },
+      "companions": [],
+      "portrait": [
+        0,
+        0,
+        1122,
+        1310
+      ]
+    },
+    {
+      "id": "LTKHeroCard1714533362334",
+      "avatar": [55, 13, 183],
+      "gender": "male",
+      "skills": {
+        "业障": "diy.k62334.s0",
+        "风轮": "diy.k62334.s1",
+        "灭苦": "diy.k62334.s2",
+        "傩舞": "diy.k62334.s3"
+      },
+      "companions": [],
+      "portrait": [
+        161,
+        78,
+        482,
+        562
+      ]
+    },
+    {
+      "id": "LTKHeroCard1714717808712",
+      "avatar": [60, 157, 135],
+      "gender": "male",
+      "skills": {
+        "睡觉": "diy.k08712.s0",
+        "横财": "diy.k08712.s1",
+        "天帝": "diy.k08712.s2"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1714720767701",
+      "avatar": [103, 127, 147],
+      "gender": "male",
+      "skills": {
+        "神威": "diy.k67701.s0",
+        "护身": "diy.k67701.s1"
+      },
+      "companions": [],
+      "descriptions": {
+        "护身": "锁定技，成为其他角色技能的目标时，若双方均有手牌，你与其拼点。若你赢，此技能对你无效。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1714797319825",
+      "avatar": [37, 22, 173],
+      "gender": "female",
+      "artwork": "原画/LTKHeroCard1714797319825.png",
+      "skills": {
+        "镇神": "diy.k19825.s0",
+        "气合": "diy.k19825.s1",
+        "万变": "diy.k19825.s2"
+      },
+      "companions": [
+        "diy.LTKHeroCard1759131900014"
+      ],
+      "portrait": [
+        0,
+        0,
+        1122,
+        1310
+      ]
+    },
+    {
+      "id": "LTKHeroCard1759131900014",
+      "avatar": [47, 56, 203],
+      "gender": "male",
+      "skills": {
+        "画斩": "diy.k00014.s0",
+        "饕餮": "diy.k00014.s1",
+        "贪狼": "diy.k00014.s2"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1759140064552",
+      "avatar": [0, 46, 243],
+      "gender": "male",
+      "skills": {
+        "铁臂": "diy.k64552.s0",
+        "踏破": "diy.k64552.s1",
+        "豪烈": "diy.k64552.s2"
+      },
+      "companions": [
+        "diy.LTKHeroCard1655281179225"
+      ],
+      "portrait": [
+        140,
+        79,
+        488,
+        570
+      ],
+      "descriptions": {
+        "豪烈": "限定技，出牌阶段，你可弃置所有手牌，视为对攻击范围内的所有其他角色使用一张【杀】。若弃牌中有【闪】，本次攻击范围加1。每名目标均需使用X张【闪】抵消此【杀】，X为弃牌数。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1759141648598",
+      "avatar": [0, 42, 250],
+      "gender": "male",
+      "skills": {
+        "寻谋": "diy.k48598.s0",
+        "王牌": "diy.k48598.s1"
+      },
+      "companions": [],
+      "descriptions": {
+        "王牌": "每回合限一次，你可将至少两张牌当一张与其点数之和相同的“谋”使用或打出，复制其牌名和点数。若点数是A、J、Q或K，你可移动场上一张牌。"
+      }
+    },
+    {
+      "id": "LTKHeroCard1759141693597",
+      "avatar": [31, 27, 202],
+      "gender": "female",
+      "skills": {
+        "轻食": "diy.k93597.s0",
+        "食用": "diy.k93597.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1759141760585",
+      "avatar": [24, 70, 222],
+      "gender": "male",
+      "skills": {
+        "水息": "diy.k60585.s0",
+        "守心": "diy.k60585.s1",
+        "神乐": "diy.k60585.s2"
+      },
+      "companions": [],
+      "portrait": [
+        165,
+        98,
+        464,
+        542
+      ]
+    },
+    {
+      "id": "LTKHeroCard1759141776754",
+      "avatar": [28, 37, 213],
+      "gender": "female",
+      "skills": {
+        "契约": "diy.k76754.s0",
+        "守护": "diy.k76754.s1"
+      },
+      "companions": []
+    },
+    {
+      "id": "LTKHeroCard1759141793519",
+      "avatar": [23, 69, 223],
+      "gender": "male",
+      "skills": {
+        "橡胶": "diy.k93519.s0",
+        "斗争": "diy.k93519.s1"
+      },
+      "companions": [],
+      "portrait": [
+        150,
+        92,
+        504,
+        590
+      ],
+      "descriptions": {
+        "斗争": "出牌阶段限一次，你可将所有锦囊手牌当一张【决斗】使用。此牌对目标角色造成伤害后，你可以摸X张牌，X为本次转化使用的锦囊牌数。"
+      }
+    }
+  ]
+}

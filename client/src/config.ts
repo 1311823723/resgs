@@ -1,8 +1,8 @@
 export const ServerConfig = {
     // host: '192.168.0.102',
-    host: '47.93.84.143',
-    port: 12699,
-    res_url: 'http://res.resgs.com',
+    host: '127.0.0.1',
+    port: 27691,
+    res_url: '.',
 };
 
 export const playerPos: {

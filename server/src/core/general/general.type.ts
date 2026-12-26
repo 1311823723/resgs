@@ -1,7 +1,11 @@
 /** 武将ID */
 export type GeneralId = string;
 /** 武将势力 可以用,分割多个势力 */
-export type GeneralKingdom = string;
+export type GeneralKingdom = string | string[];
+
+export function generalKingdoms(value: GeneralKingdom): string[] {
+    return Array.isArray(value) ? value : value.split(',');
+}
 /** 武将体力 其中数组代表[初始体力值,初始体力上限,初始护盾] */
 export type GeneralHp = number | [number, number] | [number, number, number];
 

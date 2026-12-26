@@ -119,8 +119,19 @@ export class RoomChooseMixin {
                     maxms = 0.1;
                 else if (req.player.hasMark('__trustship')) maxms = 1;
             }
+            const bot = this.practice?.seats.has(req.player.controlId || req.player.playerId);
             setTimeout(() => {
                 if (!req.complete) {
+                    if (bot && this.gameState === GameState.Gaming) {
+                        try {
+                            if (this.practice.choose(req)) {
+                                req.resolve?.(undefined);
+                                return;
+                            }
+                        } catch (error) {
+                            console.warn('练习席改用默认选择', selectorId, error);
+                        }
+                    }
                     this.response({
                         id: req.id,
                         timeout: true,
@@ -128,7 +139,7 @@ export class RoomChooseMixin {
                         results: {},
                     } as any);
                 }
-            }, (maxms + 1) * 1000);
+            }, bot ? (req.options.isPlayPhase ? 560 : 320) : (maxms + 1) * 1000);
         }).then(() => {
             req.resolve = undefined;
             req.complete = true;

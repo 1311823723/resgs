@@ -1,5 +1,7 @@
 const { regClass } = Laya;
 import { S } from '../singleton';
+import { KelePanel } from './KelePanel';
+import { KeleLayout, PackAction } from '../extensions/diy/packs';
 import { UIGeneralAvatar } from './UIGeneralAvatar';
 import { UIGeneralsPoolDialogBase } from './UIGeneralsPoolDialog.generated';
 
@@ -12,6 +14,28 @@ export class UIGeneralsPoolDialog extends UIGeneralsPoolDialogBase {
     public generals_pool: string[] = [];
 
     public pageMode: 'edit' | 'preview';
+    private kelePanel?: KelePanel;
+
+    showKele(layout: KeleLayout, generals: string[], action?: (a: PackAction) => void, refresh = false) {
+        if (!this.kelePanel && refresh) return;
+        if (!this.kelePanel) {
+            this.generals.parent.visible = false;
+            this.kelePanel = new KelePanel();
+            this.addChild(this.kelePanel);
+        }
+        this.kelePanel.set(layout, generals, action);
+    }
+
+    clearKele() {
+        if (!this.kelePanel) return;
+        this.kelePanel.dispose();
+        this.kelePanel = undefined;
+        this.generals.parent.visible = true;
+    }
+
+    onDisable() {
+        this.clearKele();
+    }
 
     onAwake(): void {
         this.btn_generals_selectedAll.on(Laya.Event.CLICK, () => {
@@ -33,6 +57,7 @@ export class UIGeneralsPoolDialog extends UIGeneralsPoolDialogBase {
         mode: 'edit' | 'preview' = 'edit',
         generals: string[] = []
     ) {
+        this.clearKele();
         this.pageMode = mode;
         this.generals_pool.length = 0;
         this.generals_pkg_name.length = 0;

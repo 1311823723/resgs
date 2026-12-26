@@ -7,7 +7,7 @@
 export class UISkillButtonBase extends Laya.GButton {
     public img!: Laya.GImage;
     public avatar!: Laya.GImage;
-    public title!: Laya.GTextField;
+    public skillTitle!: Laya.GTextField;
     public isSelected!: Laya.GLoader;
 }
 

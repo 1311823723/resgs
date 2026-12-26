@@ -173,6 +173,8 @@ export type SkillTranslationData = {
 };
 
 export type GeneralAssetsMappingType = {
+    /** 小头像在 250 × 292 插画中的 [左, 上, 边长] */
+    avatarCrop?: [number, number, number];
     /** 扩展包icon，默认使用所在的第一个扩展包的icon */
     extensions_url?: string;
     /** 武将插画资源 默认为image */
@@ -394,6 +396,7 @@ class RESGS {
             require(`../extensions/1v1/index`);
             require(`../extensions/3v3/index`);
             require(`../extensions/lang/index`);
+            require('../extensions/diy/index').installDiy();
         }
         //处理额外武将
         this.packages.forEach((v) => {
@@ -1001,6 +1004,7 @@ class RESGS {
             skins = oldmap?.skins ?? [],
         } = map;
         this.generalAssets[name] = {
+            avatarCrop: map.avatarCrop ?? oldmap?.avatarCrop,
             extensions_url,
             image,
             image_dual,

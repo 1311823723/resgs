@@ -43,7 +43,8 @@ export class UILoad extends UILoadBase {
     onComplete() {
         this.onProgress(1);
         this.txt.text = '加载完成';
-        Laya.timer.once(1800, this, () => {
+        // 等当前帧的资源回调结束即可，不额外阻塞登录。
+        Laya.timer.frameOnce(1, this, () => {
             S.ui.closeScene(ScenesEnum.Load);
             S.ui.openScene(ScenesEnum.Entry);
         });

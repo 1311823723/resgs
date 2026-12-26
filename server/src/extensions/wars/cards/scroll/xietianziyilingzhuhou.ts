@@ -85,7 +85,9 @@ export const xietianzi = sgs.CardUse({
         return room.createChoosePlayer({
             count: 1,
             filter(item, selected) {
-                return item === from && item.isBigKingdom();
+                return item === from && (item.isBigKingdom() ||
+                    (room.options.settings.datamode === 'wars_kele' &&
+                     room.skills.some(s => s.player === from && s.name === 'diy.k72974.s1' && s.check() && s.isOpen())));
             },
             auto: true,
         });

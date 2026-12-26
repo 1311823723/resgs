@@ -1,4 +1,5 @@
 import { Bezier } from '../Bezier';
+import { readLayout, roomPackLabel } from '../extensions/diy/packs';
 import { ChooseItemComp } from '../comps/ChooseItemComp';
 import { ServerConfig } from '../config';
 import { CardAni } from '../core/ani.config';
@@ -13,7 +14,7 @@ import {
 } from '../core/card/card.types';
 import { VirtualCard } from '../core/card/vcard';
 import { General } from '../core/general/general';
-import { GeneralData } from '../core/general/general.type';
+import { GeneralData, generalKingdoms } from '../core/general/general.type';
 import { Skill } from '../core/skill/skill';
 import { EntityTypeEnum } from '../enums';
 import { S } from '../singleton';
@@ -44,9 +45,9 @@ export class UICard extends UICardBase implements ObjectPoolItem {
         return node;
     }
     /** 创建一张武将牌 */
-    public static createGeneral(card: General, visible: boolean = true) {
+    public static createGeneral(card: General, visible = true, slot?: 'head' | 'deputy') {
         const node = this._create();
-        node.setGeneral(card, visible);
+        node.setGeneral(card, visible, slot);
         return node;
     }
     /** 创建一张军令牌 */
@@ -77,6 +78,7 @@ export class UICard extends UICardBase implements ObjectPoolItem {
     public vcard: VirtualCardData;
     public general: General;
     public general_data: GeneralData;
+    private generalSlot?: 'head' | 'deputy';
     public command: number;
     public skill: Skill;
 
@@ -95,7 +97,7 @@ export class UICard extends UICardBase implements ObjectPoolItem {
             if (this.card) this.setCard(this.card, visible);
             if (this.vcard) this.setCard(this.vcard, visible);
         }
-        if (this.type === 'general') this.setGeneral(this.general, visible);
+        if (this.type === 'general') this.setGeneral(this.general ?? this.general_data, visible, this.generalSlot);
         if (this.type === 'command') this.setCommand(this.command, visible);
     }
 
@@ -388,216 +390,87 @@ export class UICard extends UICardBase implements ObjectPoolItem {
         }
     }
 
-    /** 设置武将牌数据 */
-    public setGeneral(general: General | GeneralData, visible: boolean = true) {
+    /** 将池传入注册数据，选将与牌桌传入房间实例。两处共用同一套卡面。 */
+    public setGeneral(general: General | GeneralData, visible = true, slot?: 'head' | 'deputy') {
         this.type = 'general';
-        if (!general) {
-            this.general = this.general_data = undefined;
-            return;
+        this.general = general instanceof General ? general : undefined;
+        this.general_data = general instanceof General ? undefined : general;
+        this.generalSlot = slot;
+        this.general_back.visible = !visible || !general;
+        if (!visible || !general) return;
+
+        const live = general instanceof General;
+        const prefix = sgs.getTranslation(`@prefix:${general.id}`);
+        const prefixText = prefix.includes('@prefix:') ? '' : prefix;
+        const name = sgs.getTranslation(live ? general.trueName : general.name.split('.').at(-1));
+        const length = (prefixText + name).length;
+        const size = Math.min(30, Math.floor(124 / Math.max(1, length)));
+        this.general_name.fontSize = size;
+        this.general_name.setVar('prefix', prefixText).setVar('name',
+            length > 4 ? Array.from(name).join('\n') : name);
+        const roomVersion = live && general.id.startsWith('diy.')
+            ? roomPackLabel(readLayout(general.room?.options?.settings?.keleLayout), general.id)
+            : undefined;
+        const version = roomVersion ?? sgs.getTranslation(`@version:${general.id}`);
+        this.pkgname.visible = version !== `@version:${general.id}`;
+        this.pkgname.text = this.pkgname.visible ? version : '';
+        const pkg = sgs.getPackage((live ? general.sourceData.packages : general.package).at(0));
+        this.pkg_icon.loadImage(
+            `${ServerConfig.res_url}/image/icon/${pkg?.icon_url ?? 'StandardGenerals'}.png`
+        );
+        const image = live ? general.getAssetsUrl('image')
+            : (sgs.generalAssets[general.name]?.image ?? 'generals/shibingn/image') + '.png';
+        this.general_image.loadImage(`${ServerConfig.res_url}/${image}`);
+
+        const lord = live ? general.isLord() : general.lord;
+        const [first, second] = live
+            ? [general.kingdom, general.kingdom2]
+            : generalKingdoms(general.kingdom);
+        const dual = !!second && second !== first;
+        const golden = lord || first === 'god' || second === 'god';
+        this.border.loadImage(golden
+            ? 'resources/card/texture/general/general_border_0.png'
+            : 'resources/card/texture/general/general_border.png');
+        const icons = 'resources/card/texture/general/kingdom/';
+        const badge = lord ? (general.isWars ? 'jun' : first + '2') : first;
+        this.kingdom.loadImage(icons + badge + '.png');
+        // 第二枚徽章同时受预制件的显示控制器和 visible 控制。
+        (this.kingdom2.parent as Laya.GWidget).getController('kingdom').selectedIndex = dual ? 1 : 0;
+        this.kingdom2.visible = dual;
+        if (dual) {
+            this.kingdom2.pos(34, 0);
+            this.kingdom2.loadImage(icons + second + '.png');
         }
-        this.general_back.visible = !visible;
-        if (general instanceof General) {
-            this.general = general;
-            if (!visible) return;
-            //武将名
-            const prefix = sgs.getTranslation(`@prefix:${general.id}`);
-            const prefix_text = prefix.includes('@prefix:') ? '' : prefix;
-            this.general_name
-                .setVar('prefix', prefix_text)
-                .setVar('name', sgs.getTranslation(general.trueName));
-            //版本标识
-            const version = sgs.getTranslation(`@version:${general.id}`);
-            if (version === `@version:${general.id}`) {
-                this.pkgname.visible = false;
-            } else {
-                this.pkgname.visible = true;
-                this.pkgname.text = version;
-            }
-            const pkg = sgs.getPackage(general.sourceData.packages.at(0));
-            if (pkg) {
-                this.pkg_icon.loadImage(
-                    `${ServerConfig.res_url}/image/icon/${pkg.icon_url}.png`
-                );
-            } else {
-                this.pkg_icon.loadImage(
-                    `${ServerConfig.res_url}/image/icon/StandardGenerals.png`
-                );
-            }
-            const golden =
-                general.isLord() ||
-                general.kingdom === 'god' ||
-                general.kingdom2 === 'god';
-            //边框
-            this.border.loadImage(
-                golden
-                    ? 'resources/card/texture/general/general_border_0.png'
-                    : 'resources/card/texture/general/general_border.png'
-            );
-            //武将图
-            this.general_image.loadImage(
-                `${ServerConfig.res_url}/${general.getAssetsUrl('image')}`
-            );
-            //体力
-            this.hps.removeChildren();
-            const kingdom =
-                general.isLord() || general.kingdom === 'god'
-                    ? 'lord'
-                    : general.kingdom;
-            if (general.hpmax > 5) {
-                this.hps.addChild(
-                    UIGeneralHp.create(
-                        kingdom,
-                        general.sourceData.isWars ? 1 : 0.1
-                    )
-                );
-                this.hp_label.visible = true;
-                this.hp_label.text = `${general.hp}/${general.hpmax}`;
-            } else {
-                this.hp_label.visible = false;
-                const floor = Math.floor(general.hpmax);
-                for (let i = 0; i < floor; i++) {
-                    this.hps.addChild(
-                        UIGeneralHp.create(
-                            kingdom,
-                            general.sourceData.isWars ? 1 : 0.1,
-                            floor - general.hp >= floor - i ? 0.45 : 1
-                        )
-                    );
-                }
-                if (general.hpmax % 1 !== 0) {
-                    this.hps.addChild(
-                        UIGeneralHp.create(
-                            kingdom,
-                            general.sourceData.isWars ? 0.5 : 0.1
-                        )
-                    );
-                }
-            }
-            //势力
-            if (general.isDual()) {
-                this.kingdom2.visible = true;
-                this.kingdom2.loadImage(
-                    `resources/card/texture/general/kingdom/${general.kingdom2}.png`
-                );
-            } else {
-                this.kingdom2.visible = false;
-            }
-            if (general.isLord()) {
-                if (general.sourceData.isWars) {
-                    this.kingdom.loadImage(
-                        `resources/card/texture/general/kingdom/jun.png`
-                    );
-                } else {
-                    this.kingdom.loadImage(
-                        `resources/card/texture/general/kingdom/${general.kingdom}2.png`
-                    );
-                }
-            } else {
-                this.kingdom.loadImage(
-                    `resources/card/texture/general/kingdom/${general.kingdom}.png`
-                );
-            }
-            //护甲
-            this.shield.visible = general.shield > 0;
-            this.shield_label.text = general.shield.toString();
+        this.hps.x = dual ? 70 : 36;
+        const kingdom = golden ? 'lord' : dual ? [first, second] : first;
+        const hp = Array.isArray(general.hp) ? general.hp[0] : general.hp;
+        let hpmax: number, shield: number;
+        if (live) {
+            const owner = general.area?.player;
+            const position = slot ?? (owner?.head === general ? 'head'
+                : owner?.deputy === general ? 'deputy' : undefined);
+            hpmax = position ? general.slotHpmax(position) : general.hpmax;
+            shield = general.shield;
         } else {
-            this.general_data = general;
-            if (!visible) return;
-            //武将名
-            const prefix = sgs.getTranslation(`@prefix:${general.id}`);
-            const prefix_text = prefix.includes('@prefix:') ? '' : prefix;
-            const trueName = general.name.split('.').at(-1);
-            this.general_name
-                .setVar('prefix', prefix_text)
-                .setVar('name', sgs.getTranslation(trueName));
-            //包名
-            // this.pkgname.text = sgs.getTranslation(
-            //     general.sourceData.packages.at(0)
-            // );
-            const pkg = sgs.getPackage(general.package.at(0));
-            if (pkg) {
-                this.pkg_icon.loadImage(
-                    `${ServerConfig.res_url}/image/icon/${pkg.icon_url}.png`
-                );
-            } else {
-                this.pkg_icon.loadImage(
-                    `${ServerConfig.res_url}/image/icon/StandardGenerals.png`
-                );
-            }
-            const golden = general.lord || general.kingdom.includes('god');
-            //边框
-            this.border.loadImage(
-                golden
-                    ? 'resources/card/texture/general/general_border_0.png'
-                    : 'resources/card/texture/general/general_border.png'
-            );
-            //武将图
-            let asset = sgs.generalAssets[general.name];
-            const url = !!asset
-                ? `${asset.image}.png`
-                : `generals/shibingn/image.png`;
-            this.general_image.loadImage(`${ServerConfig.res_url}/${url}`);
-            //体力
-            this.hps.removeChildren();
-            const kingdom = golden ? 'lord' : general.kingdom;
-            const shield = (Array.isArray(general.hp) ? general.hp[2] : 0) ?? 0;
-            const hpmax = Array.isArray(general.hp)
-                ? general.hp[1]
-                : general.hp;
-            const hp = Array.isArray(general.hp) ? general.hp[0] : general.hp;
-            if (hpmax > 5) {
-                this.hps.addChild(
-                    UIGeneralHp.create(kingdom, general.isWars ? 1 : 0.1)
-                );
-                this.hp_label.visible = true;
-                this.hp_label.text = `${hp}/${hpmax}`;
-            } else {
-                this.hp_label.visible = false;
-                const floor = Math.floor(hpmax);
-                for (let i = 0; i < floor; i++) {
-                    this.hps.addChild(
-                        UIGeneralHp.create(
-                            kingdom,
-                            general.isWars ? 1 : 0.1,
-                            floor - hp >= floor - i ? 0.45 : 1
-                        )
-                    );
-                }
-                if (hpmax % 1 !== 0) {
-                    this.hps.addChild(
-                        UIGeneralHp.create(kingdom, general.isWars ? 0.5 : 0.1)
-                    );
-                }
-            }
-            //势力
-            const kingdoms = general.kingdom.split(',');
-            if (kingdoms.length > 1) {
-                this.kingdom2.visible = true;
-                this.kingdom2.loadImage(
-                    `resources/card/texture/general/kingdom/${kingdoms[1]}.png`
-                );
-            } else {
-                this.kingdom2.visible = false;
-            }
-            if (general.lord) {
-                if (general.isWars) {
-                    this.kingdom.loadImage(
-                        `resources/card/texture/general/kingdom/jun.png`
-                    );
-                } else {
-                    this.kingdom.loadImage(
-                        `resources/card/texture/general/kingdom/${kingdoms[0]}2.png`
-                    );
-                }
-            } else {
-                this.kingdom.loadImage(
-                    `resources/card/texture/general/kingdom/${kingdoms[0]}.png`
-                );
-            }
-            //护甲
-            this.shield.visible = shield > 0;
-            this.shield_label.text = shield.toString();
+            hpmax = Array.isArray(general.hp) ? general.hp[1] : general.hp;
+            shield = Array.isArray(general.hp) ? general.hp[2] ?? 0 : 0;
         }
+        this.hps.children.slice().forEach(v => v.destroy());
+        this.hp_label.visible = hpmax > 5;
+        if (hpmax > 5) {
+            this.hps.addChild(UIGeneralHp.create(kingdom, general.isWars ? 1 : 0.1));
+            this.hp_label.text = `${hp}/${hpmax}`;
+        } else {
+            for (let i = 0; i < hpmax; i++) {
+                this.hps.addChild(UIGeneralHp.create(
+                    kingdom,
+                    general.isWars ? (i + 1 > hpmax ? 0.5 : 1) : 0.1,
+                    i >= hp ? 0.45 : 1
+                ));
+            }
+        }
+        this.shield.visible = shield > 0;
+        this.shield_label.text = shield.toString();
     }
 
     public setZhulian(kingdom?: string) {

@@ -1,3 +1,39 @@
+# 国战·尅乐 · RESGS V1
+
+本分支从 [lilystudent2016/resgs 的 V1 备份](https://github.com/lilystudent2016/resgs/commit/75f4bc76c73bb81a373b9ecb765dfbf59ef668f2) 继续开发，保留上游历史和 [LICENSE](LICENSE)。上游项目为 [WentaoHu/resgs](https://github.com/WentaoHu/resgs)。
+
+「国战·尅乐」基于国战 2019 阵势规则，去掉君主。默认将池包含 76 名基础武将和 52 名扩展武将。七个正式包可分别启停，另有两张轮换牌和五张只供预览的筹备牌。59 名自制武将共 132 个技能位，部分技能仍在验证中。
+
+本分支提供本地测试用的网页入口。自制立绘和原始卡稿保存在本地，缺图时显示势力题签。这里不包含本地账户、数据库、对局记录或运行库安装包。
+
+## 在 Windows 上运行这个分支
+
+使用 Windows x64、Node.js 24、Python 3.10 以上版本及 npm。在仓库根目录执行以下命令。构建脚本会同步共享源码，无需手动创建符号链接。
+
+```powershell
+npm ci --prefix server
+npm ci --prefix client
+python runtime/build.py
+.\Check-V1-Gameplay.cmd
+```
+
+运行网页还需要准备以下本地依赖。
+
+1. 从 [LayaAir 3.3.0](https://github.com/layabox/LayaAir/releases/tag/v3.3.0) 的运行库中将 `laya.core.js`、`laya.webgl_2D.js`、`laya.ui2.js`、`spine-core-3.8.js`、`laya.spine.js`、`laya.ani.js` 放入 `runtime/laya/`。
+2. 将 [MongoDB Community](https://www.mongodb.com/try/download/community) 的 Windows x64 版 `mongod.exe` 放入 `runtime/`。本地测试使用 8.0.16。
+3. 执行 `python runtime/run.py`，看到启动成功后访问 [本机游戏](http://127.0.0.1:27691/)，创建房间并选择「国战·尅乐」。用 Ctrl+C 停止本次沙盒。启动器仅监听本机，游戏和数据库分别使用 27691、27698 端口，数据保存在 `.kele-db/`。
+
+有 Microsoft Edge 的开发机可执行 `npm ci --prefix runtime/webtest` 和 `node runtime/webtest/kele-web-check.cjs`，检查牌面、头像裁剪、势力标记和体力显示。
+
+### 开发位置
+
+- 武将和技能配置在 `server/src/extensions/diy/kele.json`，技能行为在同目录的 `kele.ts` 和 `kele-kit.ts`。
+- 实装武将资料与分包清单在 `runtime/roster/`。修改后运行 `python runtime/build.py`，由脚本生成客户端和服务端共用的数据文件。
+- 自备立绘放在 `runtime/diy-assets/`，文件名匹配 `runtime/roster/cards.json` 的 `file` 字段。该文件夹已加入忽略规则。
+- 现有双版本沙盒继续使用外层的启动器。两种启动方式使用相同端口，请分别运行。
+
+---
+
 ## RESGS - 实时三国杀游戏服务器
 
 RESGS是一个基于TypeScript和Node.js开发的实时多人三国杀游戏服务器及客户端实现。本项目使用Colyseus作为实时游戏服务器框架，提供稳定、可扩展的游戏体验。

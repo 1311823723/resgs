@@ -189,7 +189,7 @@ aocai.addEffect(
         },
         async effect(room, data: NeedUseCardData, context) {
             const { from } = context;
-            const cards = await room.getNCards(from.hasHandCards() ? 2 : 4);
+            const cards = await room.getNCards(room.options.settings.datamode === 'wars_kele' || from.hasHandCards() ? 2 : 4);
             sgs.DataType.WatchHandData.temp(from, cards);
             context.cards = cards;
             data.used = (await room.preUseCard(
@@ -276,7 +276,7 @@ aocai.addEffect(
         },
         async effect(room, data: NeedPlayCardData, context) {
             const { from } = context;
-            const cards = await room.getNCards(from.hasHandCards() ? 2 : 4);
+            const cards = await room.getNCards(room.options.settings.datamode === 'wars_kele' || from.hasHandCards() ? 2 : 4);
             sgs.DataType.WatchHandData.temp(from, cards);
             context.cards = cards;
             context.can_play_cards = data.cards;

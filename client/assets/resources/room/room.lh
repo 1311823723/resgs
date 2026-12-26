@@ -335,7 +335,7 @@
                   "name": "roominfo_txt",
                   "width": 392,
                   "height": 549,
-                  "text": "房间ID：{roomId=1000}\n游戏模式：{mode=国战}\n双将模式：{deputy=否}\n启用聊天：{chat=开启}\n最大人数：{playerCount=10}\n响应时间：{responsetime=10}\n选将时间：{choosetime=10}\n选将数量：{choosecount=10}\n手气卡：{choosetime=10}\n\n将池：{generals=1000}将\n\n牌堆：{cards=1000}张",
+                  "text": "房间ID：{roomId=1000}\n游戏模式：{mode=国战}\n双将模式：{deputy=否}\n启用聊天：{chat=开启}\n最大人数：{playerCount=10}\n响应时间：{responsetime=10}\n选将时间：{choosetime=10}\n选将数量：{choosecount=10}\n手气卡：{luckycount=10}\n\n将池：{generals=1000}将\n\n牌堆：{cards=1000}张",
                   "fontSize": 30,
                   "color": "#ffffff",
                   "templateVars": true

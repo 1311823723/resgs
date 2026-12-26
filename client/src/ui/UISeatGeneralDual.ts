@@ -6,6 +6,12 @@ import { UISeatGeneralDualBase } from './UISeatGeneralDual.generated';
 @regClass()
 export class UISeatGeneralDual extends UISeatGeneralDualBase {
     public setImage(general?: General | string) {
+        // 双将席位只显示 121 像素宽的竖条，按头像中心横移，保留原图高度。
+        const crop = general instanceof General && sgs.generalAssets[general.name]?.avatarCrop;
+        const left = crop ? Math.max(0, Math.min(129, Math.round(crop[0] + (crop[2] - 121) / 2))) : 73;
+        this.img.mask.x = left;
+        this.img.x = -45 + (73 - left) * this.img.scaleX;
+        this.img_dual.visible = false;
         if (typeof general === 'string') {
             if (general.includes('@dynamic:')) {
                 const url = general.slice(9);
